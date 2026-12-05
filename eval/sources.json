@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "note": "Every external file the evaluation set is built from. `python -m eval.fetch --verify` re-checks the pinned digests; audio itself is never committed (D-003).",
+  "sources": {
+    "librispeech-dev-clean": {
+      "kind": "tar.gz",
+      "url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "mirrors": [
+        "https://openslr.trmal.net/resources/12/dev-clean.tar.gz",
+        "https://openslr.elda.org/resources/12/dev-clean.tar.gz"
+      ],
+      "target": "archives/dev-clean.tar.gz",
+      "extract_to": "corpus/librispeech",
+      "size_bytes": 337926286,
+      "md5": "42e2234ba48799c1f50f24a7926300a1",
+      "license": "CC BY 4.0",
+      "attribution": "LibriSpeech ASR corpus, Panayotov et al. 2015, via OpenSLR SLR12 (https://www.openslr.org/12). Speech read from LibriVox public-domain audiobooks.",
+      "homepage": "https://www.openslr.org/12"
+    },
+    "clartts-test": {
+      "kind": "parquet",
+      "url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "mirrors": [],
+      "target": "corpus/clartts/test-00000-of-00001.parquet",
+      "extract_to": null,
+      "size_bytes": 68693804,
+      "sha256": "544164c6a4d48d6f2aff2c88419d7dcd453db93ff17948d7612f0099f238cd88",
+      "license": "CC BY 4.0",
+      "attribution": "ClArTTS: an open-source Classical Arabic text-to-speech corpus, MBZUAI (https://huggingface.co/datasets/MBZUAI/ClArTTS). Studio recordings of Modern Standard Arabic by a single professional speaker.",
+      "homepage": "https://huggingface.co/datasets/MBZUAI/ClArTTS"
+    }
+  }
+}

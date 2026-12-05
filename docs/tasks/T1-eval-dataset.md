@@ -121,7 +121,7 @@ this file.
       8 categories `ok`, `total: 50 clips`, exit 0; deleting one lecture clip → exit 1 with
       `manifest.clips: category 'lecture-music' has 7 clip(s), target is 8`.
 
-- [ ] **1.2 Source registry + resumable fetcher**
+- [x] **1.2 Source registry + resumable fetcher**
       change: `eval/sources.json` (LibriSpeech URL + published md5; ClArTTS parquet URL + sha256
       measured on first successful fetch; licence + attribution strings) and `eval/fetch.py`
       (`urllib` with `Range` resume, checksum verify, tar/zip extraction, `--dry-run`, `--only`,
@@ -131,6 +131,13 @@ this file.
       `pytest tests/unit/test_fetch.py -q` covers checksum mismatch, resume offset, and that a
       missing licence in a registry entry is a hard error.
       done: deleting `eval/data/archives` and re-running reproduces identical sha256s.
+      evidence: `pytest tests/unit/test_fetch.py -q` → 20 passed. Real fetch on this machine:
+      `--only clartts-test` finished in 0.4 s with the sha256 verified; the full run hit the
+      container's 5-minute cap at 222 MB of LibriSpeech, and re-running the same command
+      **resumed** from that offset, verified md5 `42e2234…`, unpacked 2 703 FLAC files;
+      `--verify` then re-checked both files, and `du -sh eval/data` → 733 MB (D-018 budget).
+      A `.part` file left by the interrupted run was reused, which is the case the shell cap
+      makes routine here.
 
 - [ ] **1.3 Speech bank**
       change: `eval/speech_bank.py` — decode LibriSpeech FLAC and ClArTTS parquet (`pyarrow` from

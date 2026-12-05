@@ -19,3 +19,6 @@ models/*.th
 models/*.pt
 models/*.tflite
 *.part
+
+# Local run logs (detached jobs)
+.logs/
