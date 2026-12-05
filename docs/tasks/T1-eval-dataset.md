@@ -252,7 +252,12 @@ this file.
       deviation: the `eval/local` fragment is merged in-process through `load_local()`, the same
       function `--emit` writes from, so there is no intermediate file to get stale.
 
-- [ ] **1.7 Audit, report, one-command reproduction**
+- [x] **1.7 Audit, report, one-command reproduction**
+      plan: (a) `report.py` renders `docs/reports/dataset.md` from the manifest and re-checks every
+      file hash instead of trusting it; (b) `make_dataset.py` calls each stage's own CLI entry
+      point in order and stops at the first failure; (c) prove it by wiping `eval/data/` and
+      rebuilding with that one command, then comparing hashes; (d) tests for the report's audit
+      claims and for the stage order and failure behaviour.
       change: `eval/make_dataset.py` (runs 1.2→1.6 and the validator), `eval/report.py` →
       `docs/reports/dataset.md` (per-category counts, licence table with attribution,       total bytes, longest clip, SNR verification table), `.gitignore` for `eval/data/` and
       `eval/results/` (`eval/local/` stays tracked — it is the one committed audio folder, D-022).
@@ -260,6 +265,28 @@ this file.
       exit 0; `git status --short` shows no audio; `du -sh eval/data` under 1.5 GB; report
       regenerates identically.
       done: the evidence block below is filled with the real command output.
+      evidence: `pytest -q` → **231 passed** (12 report tests, 9 pipeline tests). `eval/data/` was
+      moved away entirely (`ls eval/data` → no such file), then one command rebuilt it:
+      `python -m eval.make_dataset` → `[dataset] 6 stage(s) in 46.9s`
+      (fetch 23.1 s, speech_bank 7.8 s, music 9.3 s, mix 6.5 s, build_manifest 0.1 s,
+      report 0.1 s), ending with `[dataset] report: ok`. The result is byte-identical to what was
+      committed before the wipe: `eval/manifest.json` sha256 `9b16ca69…` and
+      `docs/reports/dataset.md` sha256 `e72471db…`, both unchanged; comparing every file in the
+      data tree gave **2 991 files on both sides, TREES IDENTICAL**. `python -m eval.report --check`
+      → `report unchanged`, exit 0. `du -sh eval/data` → 1000M (under the 1.5 GB budget), and
+      `git status --short` shows no audio — only `eval/data/` is ignored and nothing from it is
+      tracked.
+      deviation: each stage is invoked through its own module CLI (`fetch.main`, `mix.main`, …)
+      rather than re-implemented here, so there is exactly one copy of the fetch, bank and mixing
+      logic; the orchestrator only decides the order and stops on a non-zero exit.
+      deviation: the report re-hashes all 50 files and reports missing files and checksum
+      mismatches in their own section, rather than restating what the manifest claims.
+      deviation: the report resolves generated clips through the data directory it is reporting on,
+      which is also why the "missing file" test is honest — a repo-relative fallback would have
+      made a wiped data directory look present.
+      deviation: `--check` renders in memory and compares, so checking a report never rewrites it.
+      deviation: the previous `eval/data/` was moved to `/tmp` (not deleted) before the rebuild and
+      removed only after both hashes matched.
 
 ## 6. Evidence (filled while executing)
 
@@ -344,6 +371,42 @@ this file.
   wrong index version, user clip whose path is outside eval/local/.
   an accepted clip becomes `usr-ar-01` with sha256 of the file, source_url
   "user-provided", and re-validates clean through eval.schema.validate_manifest.
+```
+
+```
+1.7 audit, report, one-command reproduction
+  $ .venv/bin/pytest -q
+  231 passed in 7.73s
+  $ mv eval/data /tmp/eval-data-before      # empty the set completely
+  $ ls eval/data
+  ls: cannot access 'eval/data': No such file or directory
+  $ .venv/bin/python -m eval.make_dataset
+  librispeech-dev-clean: verified .../dev-clean.tar.gz
+  librispeech-dev-clean: unpacking into .../corpus/librispeech
+  clartts-test: verified .../clartts/test-00000-of-00001.parquet
+  [dataset] fetch: ok in 23.1s
+  en: 60 segments, 22.6 min / ar: 45 segments, 14.8 min
+  [dataset] speech_bank: ok in 7.8s
+  music: 24 beds, 40 s each
+  [dataset] music: ok in 9.3s
+  mixes: 50 clips, 21.4 min
+  [dataset] mix: ok in 6.5s
+  manifest: 50 clips (every category at target)
+  [dataset] build_manifest: ok in 0.1s
+  report: docs/reports/dataset.md
+  [dataset] report: ok in 0.1s
+  [dataset] 6 stage(s) in 46.9s
+  $ sha256sum eval/manifest.json docs/reports/dataset.md
+  9b16ca69f25dcdb49a7aef35dbe37afcf5f8a1b13b8abcfb96ca46b21a745a5e  eval/manifest.json
+  e72471dbd4b3ffc24b2a6262a346f36fac0a35dfbed6204418fb8a8b37ae3e92  docs/reports/dataset.md
+  (both identical to the hashes recorded before the wipe)
+  old files: 2991, new files: 2991
+  TREES IDENTICAL
+  $ .venv/bin/python -m eval.report --check
+  report unchanged: docs/reports/dataset.md
+  exit=0
+  $ du -sh eval/data
+  1000M
 ```
 
 ## 7. Risks and how T1 handles them
