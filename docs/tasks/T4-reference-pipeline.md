@@ -1,0 +1,55 @@
+# T4 — Reference pipeline (the product engine)
+
+**Branch:** `feat/T4-reference-pipeline` · **Depends on:** T3 · **Gate:** F1–F7 satisfied by tests; section 4 measured
+
+Acceptance: full pipeline (work statement §5) as a CLI with the 3 sensitivity levels;
+meets §4 targets on desktop for ≥ 90 % of clips.
+
+## Pipeline contract
+
+```
+probe → validate → decode (streaming, ffmpeg) → resample
+      → chunk (10 s / 1 s overlap, sample-exact)
+      → separate (model, per sensitivity preset)
+      → post-process (residual-music gate w/ smooth fades, high-pass, de-ess-free)
+      → stitch (COLA cross-fade) → loudness match to input → encode (+ remux for video)
+```
+
+* Output sample count equals input sample count (no trim, no pad beyond codec framing).
+* Cancellation: cooperative token checked between chunks; partial temp files removed;
+  exit code 130; no half-written output ever appears at the destination.
+* Atomic output: write `*.part` then rename.
+* Progress: `--progress json` (one JSON object per chunk) and human progress bar.
+* Sensitivity presets are a versioned table (D-005): `{blend, gate_threshold, min_gain,
+  post_filter, music_only_attenuation_target}` for gentle/balanced/strict.
+
+## Mini-steps
+
+- [ ] 4.1 `AudioInfo` + decode path: video (mp4/webm) and audio (mp3/wav/m4a), mono/stereo,
+      16–48 kHz, 8 kHz phone recordings accepted via resample.
+      check: `pytest tests/unit/test_decode.py` (format matrix), memory stays flat on a 10-min file.
+- [ ] 4.2 Chunker + stitcher, sample-exact.
+      check: `pytest tests/unit/test_chunker.py` — reconstructed passthrough equals input
+      exactly (0-sample diff) for odd lengths; cross-fade sums to unity.
+- [ ] 4.3 Separator invocation per preset; blend between original and isolated voice.
+      check: `tests/pipeline/test_pipeline_fake.py` with FakeSeparator (identity, silence,
+      attenuate-by-6 dB) asserting expected gains.
+- [ ] 4.4 Post-processing: residual-music gate with smooth fades (no hard cuts), gain floor,
+      optional high-pass; silence passthrough.
+      check: gate never produces a > X dB step within 5 ms; silence stays silent (no noise floor boost).
+- [ ] 4.5 Loudness match: integrated LUFS of output within ±1 LU of input (speech-only controls).
+      check: `test_loudness.py` on synthetic speech-like signal.
+- [ ] 4.6 Encode: WAV (default, same sample rate) + MP3 (lameenc), correct metadata.
+      check: ffprobe duration matches within one codec frame; bit depth/rate reported.
+- [ ] 4.7 Video path: extract → process → remux with original video stream copy; audio offset 0.
+      check: `test_video.py` — output has video stream byte-identical, audio duration matches.
+- [ ] 4.8 Cancellation + progress.
+      check: cancel at 40 % → no destination file, temp cleaned, exit 130; progress JSON parses.
+- [ ] 4.9 CLI UX: `voiceiso run in.mp4 -o out.wav -s balanced`, `--overwrite`, `--json`.
+      check: `test_cli_run.py` golden-path + error paths (F7 messages).
+- [ ] 4.10 Full-harness evaluation in all three levels; write `docs/reports/phase1-quality.md`.
+      check: §4 table filled with real harness numbers; any miss reported as achieved value + cause.
+
+## Notes
+`voiceiso probe`, `run`, `compare` (A/B two files for your listening) are the whole CLI.
+No GUI on desktop — the app is the UI.
