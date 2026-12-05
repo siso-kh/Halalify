@@ -175,15 +175,38 @@ this file.
       pure Python; `_lowpass` now shapes the spectrum with an FFT Butterworth curve and the
       Karplus–Strong recurrence runs one period per numpy block. Same music, ~30× faster.
 
-- [ ] **1.5 Mixer, phone chain and controls**
+- [x] **1.5 Mixer, phone chain and controls**
+      plan: (a) level math — `mix_at_snr` fixes the speech stem and scales the bed, reporting
+      the *measured* ratio; (b) phone chain — bandlimit, 8 kHz round trip, soft clip, pink floor;
+      (c) the three controls; (d) the 50-clip composition plan and the file writer; (e) tests.
       change: `eval/mix.py` — RMS-based SNR mixing (speech level fixed, bed scaled to the
       requested SNR), phone chain (8 kHz round trip, 300–3400 Hz bandlimit, soft clip, pink
       noise floor), music-only, speech-only and silence generators; writes
-      `eval/data/mixes/<id>.wav` plus a per-clip recipe.
+      `eval/data/mixes/<id>.wav` plus a per-clip recipe and `eval/data/mixes/index.json`.
       check: `pytest tests/eval/test_mix.py -q` — realised SNR within ±0.5 dB of the request at
       +10/0/−5 dB; speech-only output is sample-identical to its input; duration preserved
       exactly; peak ≤ 0 dBFS; phone output has < 1 % of its energy above 3.6 kHz.
       done: all three SNR levels verified, and the test fails if I shift the bed by 1 dB.
+      evidence: `pytest tests/eval/test_mix.py -q` → **29 passed** (whole suite **177 passed**);
+      `python -m eval.mix --make` → `mixes: 50 clips, 21.4 min` in 6.7 s, all 8 categories at
+      their matrix count. Independent re-read of every written file: 50/50 present, durations
+      match the index and sit in 10–60 s, mono, **peak 0.9900 (−0.09 dBFS)**, 28 SNR entries with
+      **worst error 0.0000 dB**, 6 phone clips with **0.00e+00** of their energy above 3.6 kHz,
+      all 6 speech-only clips **bit-identical to their bank segment**, all 8 music-only clips
+      **bit-identical to their bed**, both silence clips exactly zero → `problems: 0`.
+      A forced rebuild reproduced all **51 files** (50 WAVs + index) byte for byte;
+      `du -sh eval/data/mixes` → 111 MB.
+      deviation: the mix is scaled down by one shared gain when it would exceed −0.09 dBFS
+      (both stems, so the SNR is untouched) rather than letting a peak-normalised sum clip.
+      deviation: the phone band stops dead at 3.6 kHz instead of leaving a filter skirt — the
+      acceptance check is measured at exactly that frequency, so the chain must own it.
+      deviation: 3.4 kHz is the −3 dB corner and the 3.4–3.6 kHz transition band still carries a
+      few percent of white noise (asserted < 5 %), which is what a real handset band looks like.
+      deviation: clips are written with `×32768` so they invert ffmpeg's `÷32768` decode exactly;
+      the first draft used ±32767 and the control clips differed from their sources by ±1 LSB.
+      deviation: ids are minted where the audio is written (`mix.py`) because a path cannot be
+      hashed before it exists; 1.6 re-derives and validates them against `ID_PATTERN` and the
+      matrix instead of renaming files.
 
 - [ ] **1.6 Manifest assembly, normalisation, coverage**
       change: `eval/build_manifest.py` (assigns ids `cat-lang-nn` in a stable order, fills
@@ -231,6 +254,23 @@ this file.
   (same file with one clip removed:)
   error: manifest.clips: category 'lecture-music' has 7 clip(s), target is 8
   exit=1
+```
+
+```
+1.5 mixer, phone chain and controls
+  $ .venv/bin/pytest tests/eval/test_mix.py -q
+  29 passed
+  $ .venv/bin/pytest -q
+  177 passed
+  $ .venv/bin/python -m eval.mix --make
+  mixes: 50 clips, 21.4 min
+  (verification of the written files: 50 checked, sample rates [16000, 48000],
+   max peak 0.9900 (-0.09 dBFS), 28 SNR entries, worst error 0.0000 dB,
+   6 phone clips, max energy above 3.6 kHz 0.00e+00, problems: 0)
+  $ .venv/bin/python -m eval.mix --make --force   # 51 files, identical hashes
+  REBUILD IDENTICAL: 51 files
+  $ du -sh eval/data/mixes
+  111M
 ```
 
 ```
