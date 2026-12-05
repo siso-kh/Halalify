@@ -518,6 +518,15 @@ def render_job(job: Job, *, load_segment=_load_segment, load_bed=_load_bed) -> t
 # -- writer ------------------------------------------------------------------
 
 
+def speakers_for(category: str, kind: str) -> int:
+    """How many voices the clip contains: none for a bare bed, two for a conversation."""
+    if category in ("music-only", "silence"):
+        return 0
+    if kind == "conversation":
+        return 2
+    return 1
+
+
 def _entry_for(
     job: Job,
     samples: np.ndarray,
@@ -525,15 +534,13 @@ def _entry_for(
     sample_rate: int,
     relative: Path,
 ) -> dict[str, Any]:
+    speakers = speakers_for(job.category, job.kind)
     if job.kind == "silence":
         transcript = None
-        speakers = 0
     elif job.kind == "conversation":
         transcript = " ".join(segment.get("transcript") or "" for segment in job.segments).strip() or None
-        speakers = 2
     else:
         transcript = job.segments[0].get("transcript") if job.segments else None
-        speakers = 1
 
     source_ids: list[str] = []
     for segment in job.segments:

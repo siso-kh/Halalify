@@ -1,0 +1,1520 @@
+{
+  "version": 1,
+  "generated_by": "eval.build_manifest",
+  "clips": [
+    {
+      "id": "lec-ar-01",
+      "path": "eval/data/mixes/lec-ar-01.wav",
+      "category": "lecture-music",
+      "language": "ar",
+      "duration_s": 14.563,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_02_arabic_tts_dataset_130.wav",
+        "clartts:ch_02_arabic_tts_dataset_192.wav",
+        "clartts:ch_02_arabic_tts_dataset_276.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "f58cf3066ebd26f9b8984f12ee9da106ea532bdf6cddf2374233bd55b37ce2c8",
+      "transcript": "\u0644\u0650\u064a\u064e\u062d\u0652\u0645\u0650\u0644\u064e \u0647\u064e\u0630\u064e\u0627 \u0627\u0644\u0652\u0639\u0650\u0644\u0652\u0645\u064e \u0645\u0650\u0646\u0652 \u0643\u064f\u0644\u0650\u0651 \u062e\u064e\u0644\u064e\u0641\u064d \u0639\u064f\u062f\u064f\u0648\u0644\u064f\u0647\u064f \u0641\u064e\u0625\u0650\u0646\u064e\u0651 \u0627\u0644\u0652\u0645\u064e\u0631\u0652\u0621\u064e \u0639\u064e\u062f\u064f\u0648\u064f\u0651 \u0645\u064e\u0627 \u062c\u064e\u0647\u0650\u0644\u064e \u0648\u064e\u0623\u064e\u0646\u064e\u0627 \u0623\u064e\u0643\u0652\u0631\u064e\u0647\u064f \u0623\u064e\u0646\u0652 \u062a\u064e\u0643\u064f\u0648\u0646\u064e \u0639\u064e\u062f\u064f\u0648\u064e\u0651 \u0634\u064e\u064a\u0652\u0621\u064d \u0645\u0650\u0646\u0652 \u0627\u0644\u0652\u0639\u0650\u0644\u0652\u0645\u0650 \u0648\u064e\u0647\u064e\u0630\u064e\u0627 \u0648\u064e\u0625\u0650\u0646\u0652 \u0643\u064e\u0627\u0646\u064e \u0623\u064e\u0639\u0652\u0630\u064e\u0631\u064e \u0645\u0650\u0646\u0652 \u063a\u064e\u064a\u0652\u0631\u0650\u0647\u0650 \u0645\u064e\u0639\u064e \u0623\u064e\u0646\u064e\u0651\u0647\u064f",
+      "music_type": "percussion-bass",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-percussion-bass-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -31.26,
+        "requested_snr_db": 10.0,
+        "seed": 1,
+        "snr_db": 10.0,
+        "source": "seg-ar-001",
+        "speech_rms_dbfs": -21.26
+      }
+    },
+    {
+      "id": "lec-ar-02",
+      "path": "eval/data/mixes/lec-ar-02.wav",
+      "category": "lecture-music",
+      "language": "ar",
+      "duration_s": 20.823,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_04_arabic_tts_dataset_161.wav",
+        "clartts:ch_04_arabic_tts_dataset_191.wav",
+        "clartts:ch_04_arabic_tts_dataset_202.wav",
+        "clartts:ch_04_arabic_tts_dataset_24.wav",
+        "clartts:ch_04_arabic_tts_dataset_315.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "254274c7e80a4e6e693460991977dc8b04674ca0dfac0f11cbd2a6624f697e1d",
+      "transcript": "\u0641\u064e\u0630\u064e\u0644\u0650\u0643\u064e \u062c\u064e\u0627\u0647\u0650\u0644\u064c \u0641\u064e\u0627\u0631\u0652\u0641\u064f\u0636\u064f\u0648\u0647\u064f \u0648\u064e\u0623\u064e\u0646\u0652\u0634\u064e\u062f\u064e \u0645\u0650\u0646\u0652 \u062a\u064e\u0645\u064e\u0627\u0645\u0650 \u0627\u0644\u0652\u0639\u0650\u0644\u0652\u0645 \u0627\u0633\u0652\u062a\u0650\u0639\u0652\u0645\u064e\u0627\u0644\u064f\u0647\u064f \u0648\u064e\u0645\u0650\u0646\u0652 \u062a\u064e\u0645\u064e\u0627\u0645\u0650 \u0627\u0644\u0652\u0639\u064e\u0645\u064e\u0644\u0650 \u0627\u0633\u0652\u062a\u0650\u0642\u0652\u0644\u064e\u0627\u0644\u064f\u0647\u064f \u0644\u0650\u0623\u064e\u0646\u064e\u0651 \u0645\u064e\u0631\u0652\u062a\u064e\u0628\u064e\u0629\u064e \u0627\u0644\u0652\u0639\u0650\u0644\u0652\u0645\u0650 \u0642\u064e\u0628\u0652\u0644\u064e \u0645\u064e\u0631\u0652\u062a\u064e\u0628\u064e\u0629\u0650 \u0627\u0644\u0652\u0642\u064e\u0648\u0652\u0644\u0650 \u0648\u064e\u0645\u064e\u0646\u0652 \u062a\u064e\u0648\u064e\u0627\u0636\u064e\u0639\u064e \u0628\u0650\u0639\u0650\u0644\u0652\u0645\u0650\u0647\u0650 \u0631\u064e\u0641\u064e\u0639\u064e\u0647\u064f \u0628\u0650\u0647\u0650 \u0633\u064e\u0628\u064e\u0628\u064f \u0648\u064e\u0625\u0650\u0646\u0652 \u0644\u064e\u0645\u0652 \u064a\u064e\u0643\u064f\u0646\u0652 \u0645\u064f\u0628\u0652\u062a\u064e\u062f\u0650\u0626\u064b\u0627 \u0628\u0650\u0647\u0650 \u0641\u0650\u064a \u0623\u064e\u0648\u064e\u0651\u0644\u0650 \u062d\u064e\u0627\u0644\u064d \u0648\u064e\u0642\u064e\u062f\u0652 \u062d\u064f\u0643\u0650\u064a\u064e \u0639\u064e\u0646\u0652 \u0633\u064f\u0641\u0652\u064a\u064e\u0627\u0646\u064e \u0627\u0644\u062b\u064e\u0651\u0648\u0652\u0631\u0650\u064a\u0650\u0651 \u0623\u064e\u0646\u064e\u0651\u0647\u064f \u0642\u064e\u0627\u0644\u064e",
+      "music_type": "pad-chords",
+      "snr_db": 0.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pad-chords-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -26.43,
+        "requested_snr_db": 0.0,
+        "seed": 2,
+        "snr_db": 0.0,
+        "source": "seg-ar-002",
+        "speech_rms_dbfs": -26.43
+      }
+    },
+    {
+      "id": "lec-ar-03",
+      "path": "eval/data/mixes/lec-ar-03.wav",
+      "category": "lecture-music",
+      "language": "ar",
+      "duration_s": 25.638,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_05_arabic_tts_dataset_106.wav",
+        "clartts:ch_05_arabic_tts_dataset_163.wav",
+        "clartts:ch_05_arabic_tts_dataset_164.wav",
+        "clartts:ch_05_arabic_tts_dataset_275.wav",
+        "clartts:ch_05_arabic_tts_dataset_392.wav",
+        "clartts:ch_05_arabic_tts_dataset_412.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "5546ad712be80e3ccf492d833c7e9462b6c7a2a4ca57c33fa8c7a369d0206032",
+      "transcript": "\u0648\u064e\u0627\u0628\u0652\u062a\u0650\u0647\u064e\u0627\u0644\u064d \u0625\u0644\u064e\u064a\u0652\u0647\u0650 \u0648\u064e\u0627\u0644\u0650\u0627\u0628\u0652\u062a\u0650\u0647\u064e\u0627\u0644\u064f \u0625\u0644\u064e\u064a\u0652\u0647\u0650 \u0631\u064e\u063a\u0652\u0628\u064e\u0629\u064c \u0641\u0650\u064a\u0647\u0650 \u0645\u064f\u0648\u064e\u0627\u0633\u064e\u0627\u0629\u064b \u0644\u0650\u0644\u0652\u0641\u064f\u0642\u064e\u0631\u064e\u0627\u0621\u0650 \u0648\u064e\u0645\u064e\u0639\u064f\u0648\u0646\u064e\u0629\u064b \u0644\u0650\u0630\u064e\u0648\u0650\u064a \u0627\u0644\u0652\u062d\u064e\u0627\u062c\u064e\u0627\u062a\u0650 \u062a\u064e\u0643\u064f\u0641\u064f\u0651\u0647\u064f\u0645\u0652 \u0639\u064e\u0646\u0652 \u0627\u0644\u0652\u0628\u064e\u063a\u0652\u0636\u064e\u0627\u0621\u0650 \u0648\u064e\u062a\u064e\u0645\u0652\u0646\u064e\u0639\u064f\u0647\u064f\u0645\u0652 \u0645\u0650\u0646\u0652 \u0627\u0644\u062a\u064e\u0651\u0642\u064e\u0627\u0637\u064f\u0639\u0650 \u064a\u064e\u0631\u0652\u062a\u064e\u062f\u0650\u0639\u064f \u0628\u0650\u0647\u0650 \u0627\u0644\u0652\u062c\u064e\u0631\u0650\u064a\u0621\u064f \u0648\u064e\u0627\u0644\u062b\u064e\u0651\u0627\u0646\u0650\u064a \u0648\u064e\u0639\u0650\u064a\u062f\u064c \u0622\u062c\u0650\u0644\u064c \u0641\u064e\u064a\u064e\u062f\u064e\u0639\u064f\u0643\u064f\u0645\u064f \u0647\u064e\u062a\u064b\u0651\u0627 \u0628\u064e\u062a\u064b\u0651\u0627 \u0627\u0644\u0652\u0647\u064e\u062a\u064f\u0651 \u0627\u0644\u0652\u0643\u064e\u0633\u0652\u0631\u064f \u0641\u064e\u0642\u064e\u0627\u0644\u064e \u0646\u064e\u0639\u064e\u0645\u0652 \u0641\u064e\u0642\u064e\u0627\u0644\u064e \u0643\u064e\u064a\u0652\u0641\u064e \u0643\u064f\u0646\u0652\u062a\u064e \u062a\u064e\u0635\u0652\u0646\u064e\u0639\u064f",
+      "music_type": "pluck-oud",
+      "snr_db": -5.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pluck-oud-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -20.34,
+        "requested_snr_db": -5.0,
+        "seed": 3,
+        "snr_db": -5.0,
+        "source": "seg-ar-003",
+        "speech_rms_dbfs": -25.34
+      }
+    },
+    {
+      "id": "lec-ar-04",
+      "path": "eval/data/mixes/lec-ar-04.wav",
+      "category": "lecture-music",
+      "language": "ar",
+      "duration_s": 23.149,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_06_arabic_tts_dataset_122.wav",
+        "clartts:ch_06_arabic_tts_dataset_271.wav",
+        "clartts:ch_06_arabic_tts_dataset_42.wav",
+        "clartts:ch_06_arabic_tts_dataset_451.wav",
+        "clartts:ch_06_arabic_tts_dataset_458.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "264d1191932e15e97773d2936b97c1e7750a441721d469a00f7f11b404d1f678",
+      "transcript": "\u0648\u064e\u0623\u064e\u0646\u0652\u062a\u064e \u0622\u0646\u064e\u0633\u064e \u0645\u064e\u0627 \u062a\u064e\u0643\u064f\u0648\u0646\u064f \u0628\u0650\u0647\u064e\u0627 \u0641\u064e\u0625\u0650\u0646\u064e\u0651 \u0635\u064e\u0627\u062d\u0650\u0628\u064e\u0647\u064e\u0627 \u0643\u064f\u0644\u064e\u0651\u0645\u064e\u0627 \u0627\u0637\u0652\u0645\u064e\u0623\u064e\u0646\u064e\u0651 \u0645\u0650\u0646\u0652\u0647\u064e\u0627 \u0625\u0644\u064e\u0649 \u0633\u064f\u0631\u064f\u0648\u0631\u064d \u0634\u064e\u0628\u064e\u0627\u0628\u0650\u0647\u0650 \u0641\u0650\u064a\u0645\u064e\u0627 \u0623\u064e\u0628\u0652\u0644\u064e\u0627\u0647\u064f \u0648\u064e\u0639\u064f\u0645\u064f\u0631\u0650\u0647\u0650 \u0641\u0650\u064a\u0645\u064e\u0627 \u0623\u064e\u0641\u0652\u0646\u064e\u0627\u0647\u064f \u0648\u064e\u0623\u064e\u0646\u0652\u0634\u064e\u062f\u064e\u0646\u0650\u064a \u0628\u064e\u0639\u0652\u0636\u064f \u0623\u064e\u0647\u0652\u0644\u0650 \u0627\u0644\u0652\u0623\u064e\u062f\u064e\u0628\u0650 \u0644\u0650\u0623\u064e\u0628\u0650\u064a \u0628\u064e\u0643\u0652\u0631\u064d \u0627\u0644\u0652\u062e\u064f\u0648\u064e\u0627\u0631\u0650\u0632\u0652\u0645\u0650\u064a\u0650\u0651 \u0648\u064e\u0631\u064f\u0648\u0650\u064a\u064e \u0639\u064e\u0646\u0652 \u0639\u064e\u0644\u0650\u064a\u0650\u0651 \u0628\u0652\u0646\u0650 \u0623\u064e\u0628\u0650\u064a \u0637\u064e\u0627\u0644\u0650\u0628\u064d \u0631\u064e\u0636\u0650\u064a\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0646\u0652\u0647\u064f \u0623\u064e\u0646\u064e\u0651\u0647\u064f \u0642\u064e\u0627\u0644\u064e \u0648\u064e\u0625\u0650\u0646\u0652 \u062a\u064e\u0645\u064e\u0646\u064e\u0651\u0639\u0652\u062a\u064e \u0648\u064e\u0627\u0644\u0652\u062d\u064e\u0631\u064e\u0633\u0650 \u0648\u064e\u0627\u0639\u0652\u0644\u064e\u0645\u0652 \u0628\u0650\u0623\u064e\u0646\u064e\u0651 \u0633\u0650\u0647\u064e\u0627\u0645\u064e \u0627\u0644\u0652\u0645\u064e\u0648\u0652\u062a\u0650 \u0642\u064e\u0627\u0635\u0650\u062f\u064e\u0629\u064c",
+      "music_type": "bowed-strings",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-bowed-strings-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -35.37,
+        "requested_snr_db": 10.0,
+        "seed": 4,
+        "snr_db": 10.0,
+        "source": "seg-ar-004",
+        "speech_rms_dbfs": -25.37
+      }
+    },
+    {
+      "id": "lec-en-01",
+      "path": "eval/data/mixes/lec-en-01.wav",
+      "category": "lecture-music",
+      "language": "en",
+      "duration_s": 24.09,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:1272-128104-0000",
+        "librispeech:1272-128104-0001",
+        "librispeech:1272-128104-0002"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "cd82b1aa850e1fc5eb498be643d0f4c6de8f3c4dfec74fc5d57889f5a30e815e",
+      "transcript": "MISTER QUILTER IS THE APOSTLE OF THE MIDDLE CLASSES AND WE ARE GLAD TO WELCOME HIS GOSPEL NOR IS MISTER QUILTER'S MANNER LESS INTERESTING THAN HIS MATTER HE TELLS US THAT AT THIS FESTIVE SEASON OF THE YEAR WITH CHRISTMAS AND ROAST BEEF LOOMING BEFORE US SIMILES DRAWN FROM EATING AND ITS RESULTS OCCUR MOST READILY TO THE MIND",
+      "music_type": "percussion-bass",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-percussion-bass-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -31.75,
+        "requested_snr_db": 10.0,
+        "seed": 1,
+        "snr_db": 10.0,
+        "source": "seg-en-001",
+        "speech_rms_dbfs": -21.75
+      }
+    },
+    {
+      "id": "lec-en-02",
+      "path": "eval/data/mixes/lec-en-02.wav",
+      "category": "lecture-music",
+      "language": "en",
+      "duration_s": 18.881,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:1462-170138-0000",
+        "librispeech:1462-170138-0001"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "6b6d2d10d2902d718804f2958939f7ae4563d869b5f839a943957c2e237dd544",
+      "transcript": "HE HAD WRITTEN A NUMBER OF BOOKS HIMSELF AMONG THEM A HISTORY OF DANCING A HISTORY OF COSTUME A KEY TO SHAKESPEARE'S SONNETS A STUDY OF THE POETRY OF ERNEST DOWSON ET CETERA HUGH'S WRITTEN A DELIGHTFUL PART FOR HER AND SHE'S QUITE INEXPRESSIBLE",
+      "music_type": "pad-chords",
+      "snr_db": -0.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pad-chords-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -20.41,
+        "requested_snr_db": 0.0,
+        "seed": 2,
+        "snr_db": -0.0,
+        "source": "seg-en-002",
+        "speech_rms_dbfs": -20.41
+      }
+    },
+    {
+      "id": "lec-en-03",
+      "path": "eval/data/mixes/lec-en-03.wav",
+      "category": "lecture-music",
+      "language": "en",
+      "duration_s": 29.097,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:1673-143396-0000",
+        "librispeech:1673-143396-0001"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "720719d25d4f601cd69f3957e5fa426b22d0cffca6faf553dc91bbcae648c48f",
+      "transcript": "A LAUDABLE REGARD FOR THE HONOR OF THE FIRST PROSELYTE HAS COUNTENANCED THE BELIEF THE HOPE THE WISH THAT THE EBIONITES OR AT LEAST THE NAZARENES WERE DISTINGUISHED ONLY BY THEIR OBSTINATE PERSEVERANCE IN THE PRACTICE OF THE MOSAIC RITES THEIR CHURCHES HAVE DISAPPEARED THEIR BOOKS ARE OBLITERATED THEIR OBSCURE FREEDOM MIGHT ALLOW A LATITUDE OF FAITH AND THE SOFTNESS OF THEIR INFANT CREED WOULD BE VARIOUSLY MOULDED BY THE ZEAL OR PRUDENCE OF THREE HUNDRED YEARS",
+      "music_type": "pluck-oud",
+      "snr_db": -5.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pluck-oud-01",
+        "generator": "eval.mix",
+        "headroom_db": -3.249,
+        "kind": "mix",
+        "music_rms_dbfs": -18.71,
+        "requested_snr_db": -5.0,
+        "seed": 3,
+        "snr_db": -5.0,
+        "source": "seg-en-003",
+        "speech_rms_dbfs": -23.71
+      }
+    },
+    {
+      "id": "lec-en-04",
+      "path": "eval/data/mixes/lec-en-04.wav",
+      "category": "lecture-music",
+      "language": "en",
+      "duration_s": 25.734,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:174-168635-0000",
+        "librispeech:174-168635-0001",
+        "librispeech:174-168635-0002"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "c66b174daa7594a464ffddc99b6aba6b59fa1b22cc80405af90a12fbbc78c11d",
+      "transcript": "HE HAD NEVER BEEN FATHER LOVER HUSBAND FRIEND THE HEART OF THAT EX CONVICT WAS FULL OF VIRGINITY HIS SISTER AND HIS SISTER'S CHILDREN HAD LEFT HIM ONLY A VAGUE AND FAR OFF MEMORY WHICH HAD FINALLY ALMOST COMPLETELY VANISHED HE HAD MADE EVERY EFFORT TO FIND THEM AND NOT HAVING BEEN ABLE TO FIND THEM HE HAD FORGOTTEN THEM",
+      "music_type": "bowed-strings",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-bowed-strings-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -36.04,
+        "requested_snr_db": 10.0,
+        "seed": 4,
+        "snr_db": 10.0,
+        "source": "seg-en-004",
+        "speech_rms_dbfs": -26.04
+      }
+    },
+    {
+      "id": "news-ar-01",
+      "path": "eval/data/mixes/news-ar-01.wav",
+      "category": "news-bed",
+      "language": "ar",
+      "duration_s": 23.502,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_08_arabic_tts_dataset_178.wav",
+        "clartts:ch_08_arabic_tts_dataset_201.wav",
+        "clartts:ch_08_arabic_tts_dataset_271.wav",
+        "clartts:ch_08_arabic_tts_dataset_289.wav",
+        "clartts:ch_08_arabic_tts_dataset_313.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "ce3d3e4bc5c81ca20c3667e4455d676688f9bb98a0efbe11da0926eb28c25a81",
+      "transcript": "\u0641\u064e\u0647\u0650\u064a\u064e \u0633\u064f\u0644\u0652\u0637\u064e\u0627\u0646\u064c \u0642\u064e\u0627\u0647\u0650\u0631\u064c \u062a\u064e\u062a\u064e\u0623\u064e\u0644\u064e\u0651\u0641\u064f \u0645\u0650\u0646\u0652 \u0631\u064e\u0647\u0652\u0628\u064e\u062a\u0650\u0647\u0650 \u0627\u0644\u0652\u0623\u064e\u0647\u0652\u0648\u064e\u0627\u0621\u064f \u064a\u064e\u0630\u064f\u0628\u064f\u0651\u0648\u0646\u064e \u0639\u064e\u0646\u0652 \u0627\u0644\u0646\u064e\u0651\u0627\u0633\u0650 \u0648\u064e\u0631\u064f\u0648\u0650\u064a\u064e \u0639\u064e\u0646\u0652 \u0627\u0644\u0646\u064e\u0651\u0628\u0650\u064a\u0650\u0651 \u0635\u064e\u0644\u064e\u0651\u0649 \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0644\u064e\u064a\u0652\u0647\u0650 \u0648\u064e\u0633\u064e\u0644\u064e\u0651\u0645\u064e \u0623\u064e\u0646\u064e\u0651\u0647\u064f \u0642\u064e\u0627\u0644\u064e \u062a\u064e\u0642\u0652\u062f\u0650\u064a\u0631\u064f \u0645\u064e\u0627 \u064a\u064e\u062a\u064e\u0648\u064e\u0644\u064e\u0651\u0627\u0647\u064f \u0645\u0650\u0646\u0652 \u0627\u0644\u0652\u0623\u064e\u0645\u0652\u0648\u064e\u0627\u0644\u0650 \u0628\u0650\u0633\u064f\u0646\u064e\u0646\u0650 \u0627\u0644\u062f\u0650\u0651\u064a\u0646\u0650 \u0648\u064e\u0627\u064e\u0644\u064e\u0651\u0630\u0650\u064a \u0645\u0650\u0646\u0652 \u062a\u064e\u062d\u0652\u062a\u0650 \u0623\u064e\u0631\u0652\u062c\u064f\u0644\u0650\u0647\u0650\u0645\u0652 \u0639\u064e\u0628\u0650\u064a\u062f\u064f \u0627\u0644\u0633\u064f\u0651\u0648\u0621\u0650 \u0648\u064e\u0647\u064e\u0630\u064e\u0627 \u0642\u064e\u0648\u0652\u0644\u064f \u0627\u0628\u0652\u0646\u0650 \u0639\u064e\u0628\u064e\u0651\u0627\u0633\u064d \u0631\u064e\u0636\u0650\u064a\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0646\u0652\u0647\u064f\u0645\u064e\u0627 \u0641\u064e\u0644\u0650\u0630\u064e\u0644\u0650\u0643\u064e \u0643\u064e\u0627\u0646\u064e\u062a\u0652 \u0645\u064e\u062d\u064e\u0628\u064e\u0651\u062a\u064f\u0647\u064f\u0645\u0652 \u062f\u064e\u0644\u0650\u064a\u0644\u064b\u0627 \u0639\u064e\u0644\u064e\u0649 \u062e\u064e\u064a\u0652\u0631\u0650\u0647\u0650 \u0648\u064e\u062e\u064e\u0634\u0652\u064a\u064e\u062a\u0650\u0647\u0650",
+      "music_type": "pad-chords",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pad-chords-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -35.6,
+        "requested_snr_db": 10.0,
+        "seed": 1,
+        "snr_db": 10.0,
+        "source": "seg-ar-005",
+        "speech_rms_dbfs": -25.6
+      }
+    },
+    {
+      "id": "news-ar-02",
+      "path": "eval/data/mixes/news-ar-02.wav",
+      "category": "news-bed",
+      "language": "ar",
+      "duration_s": 27.668,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_09_arabic_tts_dataset_11.wav",
+        "clartts:ch_09_arabic_tts_dataset_121.wav",
+        "clartts:ch_09_arabic_tts_dataset_161.wav",
+        "clartts:ch_09_arabic_tts_dataset_235.wav",
+        "clartts:ch_09_arabic_tts_dataset_25.wav",
+        "clartts:ch_09_arabic_tts_dataset_260.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "bcc4629c035e58da9bbca7dc22a1ad57eb1ce6d7f5245cd8cc731da12044345b",
+      "transcript": "\u0648\u064e\u0625\u0650\u0630\u064e\u0627 \u0639\u064e\u0635\u064e\u062a\u0652\u0647\u064f \u0645\u064e\u0644\u064e\u0643\u064e\u062a\u0652\u0647\u064f \u0648\u064e\u0644\u064e\u0645\u0652 \u064a\u064e\u0645\u0652\u0644\u0650\u0643\u0652\u0647\u064e\u0627 \u0648\u064e\u062a\u064e\u0628\u0652\u0639\u064e\u062b\u064f \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u0652\u0641\u064f\u0631\u0652\u0642\u064e\u0629\u0650 \u0641\u064e\u0625\u0650\u0630\u064e\u0646\u0652 \u0642\u064e\u062f\u0652 \u0644\u064e\u0632\u0650\u0645\u064e \u0623\u064e\u0646\u0652 \u0646\u064e\u0635\u0650\u0641\u064e \u062d\u064e\u0627\u0644\u064e \u0648\u064e\u062c\u064e\u0645\u064e\u0639\u064e \u0628\u064e\u064a\u0652\u0646\u064e\u0647\u064f\u0645\u064e\u0627 \u0641\u0650\u064a \u0627\u0644\u0652\u0648\u064e\u0635\u0650\u064a\u064e\u0651\u0629\u0650 \u0641\u064e\u0642\u064e\u0627\u0644\u064e \u062a\u064e\u0639\u064e\u0627\u0644\u064e\u0649 \u0648\u064e\u0631\u064e\u0648\u064e\u0649 \u0639\u064e\u0628\u0652\u062f\u064f \u0627\u0644\u0631\u064e\u0651\u062d\u0652\u0645\u064e\u0646\u0650 \u0628\u0652\u0646\u064f \u0639\u064e\u0648\u0652\u0641\u064d \u0623\u064e\u0646\u064e\u0651 \u0631\u064e\u0633\u064f\u0648\u0644\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u0650 \u0635\u064e\u0644\u064e\u0651\u0649 \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0644\u064e\u064a\u0652\u0647\u0650 \u0648\u064e\u0633\u064e\u0644\u064e\u0651\u0645\u064e \u0642\u064e\u0627\u0644\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u062a\u064e\u0639\u064e\u0627\u0644\u064e\u0649 \u0648\u064e\u064a\u064f\u0631\u0650\u064a\u062f\u064f \u0627\u0644\u064e\u0651\u0630\u0650\u064a\u0646\u064e \u064a\u064e\u062a\u064e\u0651\u0628\u0650\u0639\u064f\u0648\u0646\u064e \u0627\u0644\u0634\u064e\u0651\u0647\u064e\u0648\u064e\u0627\u062a\u0650 \u0623\u064e\u0646\u0652 \u062a\u064e\u0645\u0650\u064a\u0644\u064f\u0648\u0627 \u0645\u064e\u064a\u0652\u0644\u064b\u0627 \u0639\u064e\u0638\u0650\u064a\u0645\u064b\u0627 \u0648\u064e\u062c\u064e\u0639\u064e\u0644\u064e \u0644\u064e\u0643\u064f\u0645\u0652 \u0645\u0650\u0646\u0652 \u0623\u064e\u0632\u0652\u0648\u064e\u0627\u062c\u0650\u0643\u064f\u0645\u0652 \u0628\u064e\u0646\u0650\u064a\u0646\u064e \u0648\u064e\u062d\u064e\u0641\u064e\u062f\u064e\u0629\u064b \u0627\u062e\u0652\u062a\u064e\u0644\u064e\u0641\u064e \u0627\u0644\u0652\u0645\u064f\u0641\u064e\u0633\u0650\u0651\u0631\u064f\u0648\u0646\u064e \u0641\u0650\u064a \u0627\u0644\u0652\u062d\u064e\u0641\u064e\u062f\u064e\u0629\u0650",
+      "music_type": "bowed-strings",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-bowed-strings-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -33.53,
+        "requested_snr_db": 10.0,
+        "seed": 2,
+        "snr_db": 10.0,
+        "source": "seg-ar-006",
+        "speech_rms_dbfs": -23.53
+      }
+    },
+    {
+      "id": "news-ar-03",
+      "path": "eval/data/mixes/news-ar-03.wav",
+      "category": "news-bed",
+      "language": "ar",
+      "duration_s": 24.491,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_10_arabic_tts_dataset_274.wav",
+        "clartts:ch_10_arabic_tts_dataset_288.wav",
+        "clartts:ch_10_arabic_tts_dataset_31.wav",
+        "clartts:ch_10_arabic_tts_dataset_568.wav",
+        "clartts:ch_10_arabic_tts_dataset_582.wav",
+        "clartts:ch_10_arabic_tts_dataset_583.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "ccb195a687f7795de4ca1bed93777509a6931292234a52984428c08f5d8c94e1",
+      "transcript": "\u0645\u064e\u0627 \u063a\u064e\u0628\u064e\u0646\u064e \u0627\u0644\u0652\u0645\u064e\u063a\u0652\u0628\u064f\u0648\u0646\u064e \u0645\u0650\u062b\u0652\u0644\u064f \u0639\u064e\u0642\u0652\u0644\u0650\u0647\u0650 \u064e\u0645\u064e\u0646\u0652 \u0644\u064e\u0643 \u064a\u064e\u0648\u0652\u0645\u064b\u0627 \u0628\u0650\u0623\u064e\u062e\u0650\u064a\u0643 \u0648\u064e\u0644\u064e\u0633\u0652\u062a\u064f \u0628\u0650\u0645\u064f\u0633\u0652\u062a\u064e\u0628\u0652\u0642\u064d \u0623\u064e\u062e\u064b\u0627 \u0639\u064e\u0644\u064e\u0649 \u0634\u064e\u0639\u0652\u062b\u0650 \u0645\u0650\u0646\u064e \u0627\u0644\u0635\u0651\u064e\u0627\u062d\u0650\u0628\u0650 \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u0635\u064e\u0651\u0627\u062d\u0650\u0628\u0650 \u0648\u064e\u0642\u064e\u0627\u0644\u064e \u0628\u064e\u0639\u0652\u0636\u064f \u0627\u0644\u0652\u062d\u064f\u0643\u064e\u0645\u064e\u0627\u0621\u0650 \u0627\u0644\u0652\u0628\u0650\u0631\u0651\u064f \u0635\u0650\u0644\u064e\u0629\u064c \u0648\u064e\u0645\u064e\u0639\u0652\u0631\u064f\u0648\u0641\u064c \u0648\u064e\u0627\u0644\u0652\u0628\u0650\u0631\u064f\u0651 \u0646\u064e\u0648\u0652\u0639\u064e\u0627\u0646\u0650 \u064a\u064e\u0627 \u0632\u064f\u0628\u064e\u064a\u0652\u0631\u064f \u0623\u064e\u0646\u064e\u0627 \u0631\u064e\u0633\u064f\u0648\u0644\u064f \u0627\u0644\u0644\u064e\u0651\u0647\u0650 \u0625\u0644\u064e\u064a\u0652\u0643 \u0648\u064e\u0625\u0650\u0644\u064e\u0649 \u063a\u064e\u064a\u0652\u0631\u0650\u0643 \u064a\u064e\u0642\u064f\u0648\u0644\u064f \u0623\u064e\u0646\u0652\u0641\u0650\u0642\u0652 \u0623\u064f\u0646\u0652\u0641\u0650\u0642\u0652 \u0639\u064e\u0644\u064e\u064a\u0652\u0643 \u0648\u064e\u0644\u064e\u0627 \u062a\u064f\u0648\u0643\u0650 \u0641\u064e\u0623\u064f\u0648\u0643\u0650 \u0639\u064e\u0644\u064e\u064a\u0652\u0643",
+      "music_type": "pad-chords",
+      "snr_db": 0.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pad-chords-02",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -24.21,
+        "requested_snr_db": 0.0,
+        "seed": 3,
+        "snr_db": 0.0,
+        "source": "seg-ar-007",
+        "speech_rms_dbfs": -24.21
+      }
+    },
+    {
+      "id": "news-ar-04",
+      "path": "eval/data/mixes/news-ar-04.wav",
+      "category": "news-bed",
+      "language": "ar",
+      "duration_s": 20.586,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_11_arabic_tts_dataset_124.wav",
+        "clartts:ch_11_arabic_tts_dataset_125.wav",
+        "clartts:ch_11_arabic_tts_dataset_187.wav",
+        "clartts:ch_11_arabic_tts_dataset_248.wav",
+        "clartts:ch_11_arabic_tts_dataset_261.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "1daec6a29ebf4f30a68a4a149d2e7cadc533ce6dc5ddcb706929f7830842c143",
+      "transcript": "\u0648\u064e\u0641\u0650\u064a \u064a\u064e\u062f\u0650\u0647\u0650 \u0632\u0650\u064a\u064e\u0627\u062f\u064e\u0629\u064b \u0639\u064e\u0646\u0652 \u0643\u0650\u0641\u064e\u0627\u064a\u064e\u062a\u0650\u0647\u0650 \u0641\u064e\u064a\u064e\u0631\u064e\u0649 \u0627\u0646\u0652\u062a\u0650\u0647\u064e\u0627\u0632\u064e \u0627\u0644\u0652\u0641\u064f\u0631\u0652\u0635\u064e\u0629\u0650 \u0628\u0650\u0647\u064e\u0627 \u0641\u064e\u064a\u064e\u0636\u064e\u0639\u064f\u0647\u064e\u0627 \u062d\u064e\u064a\u0652\u062b\u064f \u062a\u064e\u0643\u064f\u0648\u0646\u064f \u0644\u064e\u0647\u064f \u0630\u064f\u062e\u0652\u0631\u064b\u0627 \u0645\u064f\u0639\u064e\u062f\u064b\u0651\u0627 \u0644\u0650\u0623\u064e\u0646\u064e\u0651 \u0627\u0644\u0646\u064e\u0651\u0641\u0652\u0633\u064e \u0625\u0644\u064e\u0649 \u0645\u064e\u062d\u0652\u0628\u064f\u0648\u0628\u0650\u0647\u064e\u0627 \u0623\u064e\u0634\u0652\u0648\u064e\u0642\u064f \u0648\u064e\u0625\u0650\u0644\u064e\u0649 \u0648\u064e\u0625\u0650\u0646\u0652 \u062c\u064e\u0627\u0632\u064e \u0623\u064e\u0646\u0652 \u0644\u064e\u0627 \u064a\u064e\u0643\u064f\u0648\u0646\u064e \u0641\u064e\u0627\u0644\u0646\u064e\u0651\u0641\u0652\u0633\u064f \u0627\u0644\u0652\u0645\u064f\u0633\u064e\u0627\u0645\u0650\u062d\u064e\u0629\u064f \u0648\u064e\u062a\u064e\u0623\u0652\u0646\u064e\u0641\u064f \u0645\u0650\u0646\u0652\u0647\u064f \u0642\u064e\u0627\u0644\u064e \u0627\u0644\u0634\u064e\u0651\u0627\u0639\u0650\u0631 \u0648\u064e\u0644\u064e\u064a\u0652\u0633\u064e \u0627\u0644\u0644\u064e\u0651\u064a\u0652\u062b\u064f \u0645\u0650\u0646\u0652 \u062c\u064f\u0648\u0639\u064d",
+      "music_type": "bowed-strings",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-bowed-strings-02",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -35.3,
+        "requested_snr_db": 10.0,
+        "seed": 4,
+        "snr_db": 10.0,
+        "source": "seg-ar-008",
+        "speech_rms_dbfs": -25.3
+      }
+    },
+    {
+      "id": "news-en-01",
+      "path": "eval/data/mixes/news-en-01.wav",
+      "category": "news-bed",
+      "language": "en",
+      "duration_s": 24.697,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:1919-142785-0000",
+        "librispeech:1919-142785-0001",
+        "librispeech:1919-142785-0002"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "92557d2ed1c36e7deb9ae0716fa948b58b6a2ac040df85d2ef7ac4a8c8b1f24e",
+      "transcript": "ILLUSTRATION LONG PEPPER LONG PEPPER THIS IS THE PRODUCE OF A DIFFERENT PLANT FROM THAT WHICH PRODUCES THE BLACK IT CONSISTING OF THE HALF RIPE FLOWER HEADS OF WHAT NATURALISTS CALL PIPER LONGUM AND CHABA ORIGINALLY THE MOST VALUABLE OF THESE WERE FOUND IN THE SPICE ISLANDS OR MOLUCCAS OF THE INDIAN OCEAN AND WERE HIGHLY PRIZED BY THE NATIONS OF ANTIQUITY",
+      "music_type": "pad-chords",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pad-chords-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -30.67,
+        "requested_snr_db": 10.0,
+        "seed": 1,
+        "snr_db": 10.0,
+        "source": "seg-en-005",
+        "speech_rms_dbfs": -20.67
+      }
+    },
+    {
+      "id": "news-en-02",
+      "path": "eval/data/mixes/news-en-02.wav",
+      "category": "news-bed",
+      "language": "en",
+      "duration_s": 29.462,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:1988-147956-0000",
+        "librispeech:1988-147956-0001"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "c448a54ff3a4f4fa9fdcfcee90243c6982952a60901bc35da4b925c8711d091f",
+      "transcript": "FUCHS BROUGHT UP A SACK OF POTATOES AND A PIECE OF CURED PORK FROM THE CELLAR AND GRANDMOTHER PACKED SOME LOAVES OF SATURDAY'S BREAD A JAR OF BUTTER AND SEVERAL PUMPKIN PIES IN THE STRAW OF THE WAGON BOX OCCASIONALLY ONE OF THE HORSES WOULD TEAR OFF WITH HIS TEETH A PLANT FULL OF BLOSSOMS AND WALK ALONG MUNCHING IT THE FLOWERS NODDING IN TIME TO HIS BITES AS HE ATE DOWN TOWARD THEM",
+      "music_type": "bowed-strings",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-bowed-strings-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -29.53,
+        "requested_snr_db": 10.0,
+        "seed": 2,
+        "snr_db": 10.0,
+        "source": "seg-en-006",
+        "speech_rms_dbfs": -19.53
+      }
+    },
+    {
+      "id": "news-en-03",
+      "path": "eval/data/mixes/news-en-03.wav",
+      "category": "news-bed",
+      "language": "en",
+      "duration_s": 22.671,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:1993-147149-0000",
+        "librispeech:1993-147149-0001",
+        "librispeech:1993-147149-0002"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "3dbd89bcf5d1ddd1b123d8caffe52bf28bd65adc47da69aa7266f8c7fb119b8d",
+      "transcript": "HOW INFINITE THE WEALTH OF LOVE AND HOPE GARNERED IN THESE SAME TINY TREASURE HOUSES AND OH WHAT BANKRUPTS IN THE WORLD WE FEEL WHEN DEATH LIKE SOME REMORSELESS CREDITOR SEIZES ON ALL WE FONDLY THOUGHT OUR OWN THE TWINS THE GHOUL LIKE FEVER WAS NOT TO BE BRAVED WITH IMPUNITY AND BAULKED OF ITS PREY",
+      "music_type": "pad-chords",
+      "snr_db": 0.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pad-chords-02",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -20.05,
+        "requested_snr_db": 0.0,
+        "seed": 3,
+        "snr_db": 0.0,
+        "source": "seg-en-007",
+        "speech_rms_dbfs": -20.05
+      }
+    },
+    {
+      "id": "news-en-04",
+      "path": "eval/data/mixes/news-en-04.wav",
+      "category": "news-bed",
+      "language": "en",
+      "duration_s": 22.714,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:2035-147960-0000",
+        "librispeech:2035-147960-0001",
+        "librispeech:2035-147960-0002"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "f22f015d0265677eb99e65681d4fb672ef0a5a918a1206bf9bc36603d86daa59",
+      "transcript": "SHE WAS FOUR YEARS OLDER THAN I TO BE SURE AND HAD SEEN MORE OF THE WORLD BUT I WAS A BOY AND SHE WAS A GIRL AND I RESENTED HER PROTECTING MANNER THIS CHANGE CAME ABOUT FROM AN ADVENTURE WE HAD TOGETHER ONE DAY WHEN I RODE OVER TO THE SHIMERDAS I FOUND ANTONIA STARTING OFF ON FOOT FOR RUSSIAN PETER'S HOUSE TO BORROW A SPADE AMBROSCH NEEDED",
+      "music_type": "bowed-strings",
+      "snr_db": 10.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-bowed-strings-02",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -36.6,
+        "requested_snr_db": 10.0,
+        "seed": 4,
+        "snr_db": 10.0,
+        "source": "seg-en-008",
+        "speech_rms_dbfs": -26.6
+      }
+    },
+    {
+      "id": "inst-ar-01",
+      "path": "eval/data/mixes/inst-ar-01.wav",
+      "category": "spoken-instruments",
+      "language": "ar",
+      "duration_s": 17.362,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_12_arabic_tts_dataset_125.wav",
+        "clartts:ch_12_arabic_tts_dataset_14.wav",
+        "clartts:ch_12_arabic_tts_dataset_183.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "1689dd0f85fbf421ee86ef03be7730fafdd4534693ee2633585c1e5ef6e0d2c1",
+      "transcript": "\u0648\u064e\u0623\u064e\u0646\u0652\u0634\u064e\u062f\u064e\u0646\u0650\u064a \u0628\u064e\u0639\u0652\u0636\u064f \u0627\u0644\u0652\u0623\u064f\u062f\u064e\u0628\u064e\u0627\u0621\u0650 \u0645\u064e\u0627 \u0630\u064e\u0643\u064e\u0631\u064e \u0623\u064e\u0646\u064e\u0651\u0647\u064f \u0644\u0650\u0639\u064e\u0644\u0650\u064a\u0650\u0651 \u0628\u0652\u0646\u0650 \u0623\u064e\u0628\u0650\u064a \u0637\u064e\u0627\u0644\u0650\u0628\u0652 \u0643\u064e\u0631\u064e\u0651\u0645\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0648\u064e\u062c\u0652\u0647\u064e\u0647 \u0627\u0639\u0652\u0645\u064e\u0644\u0652 \u0627\u0644\u0652\u062e\u064e\u064a\u0652\u0631\u064e \u0645\u064e\u0627 \u0627\u0633\u0652\u062a\u064e\u0637\u064e\u0639\u0652\u062a\u064e \u0648\u064e\u0625\u0650\u0646\u0652 \u0643\u064e\u0627\u0646\u064e \u0642\u064e\u0644\u0650\u064a\u0644\u064b\u0627 \u0641\u064e\u0644\u064e\u0646\u0652 \u062a\u064f\u062d\u0650\u064a\u0637\u064e \u0628\u0650\u0643\u064f\u0644\u0650\u0651\u0647\u0650 \u0648\u064e\u0623\u064e\u0645\u064e\u0651\u0627 \u0627\u0644\u0652\u0645\u064e\u0643\u0652\u0633\u064e\u0628\u064f \u0641\u064e\u064a\u064e\u0643\u064f\u0648\u0646\u064f \u0628\u0650\u0627\u0644\u0652\u0623\u064e\u0641\u0652\u0639\u064e\u0627\u0644\u0650 \u0627\u0644\u0652\u0645\u064f\u0648\u064e\u0635\u0650\u0651\u0644\u064e\u0629\u0650 \u0625\u0644\u064e\u0649 \u0627\u0644\u0652\u0645\u064e\u0627\u062f\u064e\u0651\u0629\u0650 \u0648\u064e\u0627\u0644\u062a\u064e\u0651\u0635\u064e\u0631\u064f\u0651\u0641\u0650 \u0627\u0644\u0652\u0645\u064f\u0624\u064e\u062f\u064e\u0651\u064a\u0652 \u0625\u0644\u064e\u0649 \u0627\u0644\u0652\u062d\u064e\u0627\u062c\u064e\u0629\u0650",
+      "music_type": "pluck-oud",
+      "snr_db": -0.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pluck-oud-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -25.54,
+        "requested_snr_db": 0.0,
+        "seed": 1,
+        "snr_db": -0.0,
+        "source": "seg-ar-009",
+        "speech_rms_dbfs": -25.54
+      }
+    },
+    {
+      "id": "inst-ar-02",
+      "path": "eval/data/mixes/inst-ar-02.wav",
+      "category": "spoken-instruments",
+      "language": "ar",
+      "duration_s": 12.245,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_13_arabic_tts_dataset_13.wav",
+        "clartts:ch_13_arabic_tts_dataset_51.wav",
+        "clartts:ch_13_arabic_tts_dataset_96.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "547c70666f0b1b9757590f5bfb32ba7cec9aee3338d4e440457e14360e1181a6",
+      "transcript": "\u0642\u064e\u0627\u0644\u064e\u0644\u0650\u0623\u064e\u0646\u064e\u0651\u0647\u064f\u0645\u0652 \u0630\u064e\u0627\u0642\u064f\u0648\u0627 \u0645\u0650\u0646\u0652 \u0637\u064e\u0639\u0652\u0645\u0650 \u0627\u0644\u062f\u064f\u0651\u0646\u0652\u064a\u064e\u0627 \u0645\u064e\u0627 \u0644\u064e\u0645\u0652 \u064a\u064e\u0630\u064f\u0642\u0652\u0647\u064f \u0627\u0644\u0634\u064e\u0651\u0628\u064e\u0627\u0628\u064f \u0648\u064e\u0642\u064e\u0627\u0644\u064e \u0628\u064e\u0639\u0652\u0636\u064f \u0627\u0644\u0652\u0623\u064f\u062f\u064e\u0628\u064e\u0627\u0621\u0650 \u064a\u064e\u0627 \u0631\u064f\u0628\u064e\u0651 \u0636\u064e\u064a\u0650\u0651\u0642\u064d \u0623\u064e\u0641\u0652\u0636\u064e\u0644\u0650 \u0645\u0650\u0646\u0652 \u0633\u064e\u0639\u064e\u0629\u064d \u0644\u0650\u062a\u064e\u0628\u0650\u0639\u064e\u0627\u062a\u0650 \u0627\u0644\u062b\u064e\u0651\u0631\u0652\u0648\u064e\u0629\u0650 \u0648\u064e\u0645\u064f\u0648\u0628\u0650\u0642\u064e\u0627\u062a\u0650 \u0627\u0644\u0634\u064e\u0651\u0647\u0652\u0648\u064e\u0629\u0650",
+      "music_type": "bowed-strings",
+      "snr_db": -5.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-bowed-strings-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -18.63,
+        "requested_snr_db": -5.0,
+        "seed": 2,
+        "snr_db": -5.0,
+        "source": "seg-ar-010",
+        "speech_rms_dbfs": -23.63
+      }
+    },
+    {
+      "id": "inst-ar-03",
+      "path": "eval/data/mixes/inst-ar-03.wav",
+      "category": "spoken-instruments",
+      "language": "ar",
+      "duration_s": 17.368,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_14_arabic_tts_dataset_272.wav",
+        "clartts:ch_14_arabic_tts_dataset_278.wav",
+        "clartts:ch_14_arabic_tts_dataset_31.wav",
+        "clartts:ch_14_arabic_tts_dataset_317.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "2f77bfa075ee289b4ddfca308693472a8d419e3056163dca1834122f4ee6070f",
+      "transcript": "\u0639\u064e\u062c\u0650\u0628\u0652\u062a\u064f \u0644\u0650\u0645\u064e\u0646\u0652 \u062c\u064e\u0631\u064e\u0649 \u0641\u0650\u064a \u0645\u064e\u062c\u0652\u0631\u064e\u0649 \u0627\u0644\u0652\u0628\u064e\u0648\u0652\u0644\u0650 \u0645\u064e\u0631\u064e\u0651\u062a\u064e\u064a\u0652\u0646\u0650 \u0643\u064e\u064a\u0652\u0641\u064e \u064a\u064e\u062a\u064e\u0643\u064e\u0628\u064e\u0651\u0631\u064f \u0623\u064e\u0646\u0652\u0641\u064c \u064a\u064e\u0633\u0650\u064a\u0644\u064f \u0648\u064e\u0623\u064f\u0630\u0652\u0646\u064c \u0631\u0650\u064a\u062d\u064f\u0647\u064e\u0627 \u0633\u064e\u0647\u0650\u0643\u064c \u0648\u064e\u0627\u0644\u0652\u0639\u064e\u064a\u0652\u0646\u064f \u0648\u064e\u0645\u064f\u062a\u064e\u0632\u064e\u064a\u064e\u0651\u0646\u064c \u0628\u0650\u0647\u0650 \u0641\u0650\u064a \u0643\u064f\u0644\u0650\u0651 \u0645\u064e\u0643\u064e\u0627\u0646 \u0648\u064e\u0628\u064e\u0627\u0642\u064d \u0630\u0650\u0643\u0652\u0631\u064f\u0647\u064f \u0648\u064e\u0642\u064e\u0627\u0644\u064e \u0639\u064f\u0645\u064e\u0631\u064f \u0628\u0652\u0646\u064f \u0627\u0644\u0652\u062e\u064e\u0637\u064e\u0651\u0627\u0628\u0650 \u0631\u064e\u0636\u0650\u064a\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0646\u0652\u0647\u064f \u0627\u0644\u0652\u0645\u064e\u062f\u0652\u062d\u064f",
+      "music_type": "pluck-oud",
+      "snr_db": 0.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pluck-oud-02",
+        "generator": "eval.mix",
+        "headroom_db": -0.438,
+        "kind": "mix",
+        "music_rms_dbfs": -23.61,
+        "requested_snr_db": 0.0,
+        "seed": 3,
+        "snr_db": 0.0,
+        "source": "seg-ar-011",
+        "speech_rms_dbfs": -23.61
+      }
+    },
+    {
+      "id": "inst-en-01",
+      "path": "eval/data/mixes/inst-en-01.wav",
+      "category": "spoken-instruments",
+      "language": "en",
+      "duration_s": 17.31,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:2086-149214-0000",
+        "librispeech:2086-149214-0001"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "8a1acecfcae42db74f707fb3a40c0d52b6f504d3bacd6d9299d27fd375e8b9c3",
+      "transcript": "THE NARRATIVE IT MAY BE IS WOVEN OF SO HUMBLE A TEXTURE AS TO REQUIRE THIS ADVANTAGE AND AT THE SAME TIME TO RENDER IT THE MORE DIFFICULT OF ATTAINMENT IN GOOD FAITH HOWEVER HE IS NOT SUFFICIENTLY IMAGINATIVE TO FLATTER HIMSELF WITH THE SLIGHTEST HOPE OF THIS KIND",
+      "music_type": "pluck-oud",
+      "snr_db": -0.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pluck-oud-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -24.43,
+        "requested_snr_db": 0.0,
+        "seed": 1,
+        "snr_db": -0.0,
+        "source": "seg-en-009",
+        "speech_rms_dbfs": -24.43
+      }
+    },
+    {
+      "id": "inst-en-02",
+      "path": "eval/data/mixes/inst-en-02.wav",
+      "category": "spoken-instruments",
+      "language": "en",
+      "duration_s": 22.946,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:2277-149874-0000",
+        "librispeech:2277-149874-0001"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "58b7a3db410434af1328d773e00bad689fe970e9d0143eee6840d811ac6986a9",
+      "transcript": "MINNIE'S FLAT AS THE ONE FLOOR RESIDENT APARTMENTS WERE THEN BEING CALLED WAS IN A PART OF WEST VAN BUREN STREET INHABITED BY FAMILIES OF LABOURERS AND CLERKS MEN WHO HAD COME AND WERE STILL COMING WITH THE RUSH OF POPULATION POURING IN AT THE RATE OF FIFTY THOUSAND A YEAR TO CARRIE THE SOUND OF THE LITTLE BELLS UPON THE HORSE CARS AS THEY TINKLED IN AND OUT OF HEARING WAS AS PLEASING AS IT WAS NOVEL",
+      "music_type": "bowed-strings",
+      "snr_db": -5.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-bowed-strings-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -20.78,
+        "requested_snr_db": -5.0,
+        "seed": 2,
+        "snr_db": -5.0,
+        "source": "seg-en-010",
+        "speech_rms_dbfs": -25.78
+      }
+    },
+    {
+      "id": "inst-en-03",
+      "path": "eval/data/mixes/inst-en-03.wav",
+      "category": "spoken-instruments",
+      "language": "en",
+      "duration_s": 23.333,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:2412-153947-0000",
+        "librispeech:2412-153947-0001",
+        "librispeech:2412-153947-0002",
+        "librispeech:2412-153947-0003"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "fb752805268660b5edf5ab0f221f34064fa3f6c6017d70263978921796892cb2",
+      "transcript": "PREFACE TO SECOND EDITION THIS IS A MISTAKE THOUGH A PERFECTLY NATURAL ONE ON MY RETURN I PURPOSELY AVOIDED LOOKING INTO IT UNTIL I HAD SENT BACK MY LAST REVISES TO THE PRINTER THEN I HAD MUCH PLEASURE IN READING IT BUT WAS INDEED SURPRISED AT THE MANY LITTLE POINTS OF SIMILARITY BETWEEN THE TWO BOOKS IN SPITE OF THEIR ENTIRE INDEPENDENCE TO ONE ANOTHER",
+      "music_type": "pluck-oud",
+      "snr_db": 0.0,
+      "speakers": 1,
+      "recipe": {
+        "bed": "bed-pluck-oud-02",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "mix",
+        "music_rms_dbfs": -27.33,
+        "requested_snr_db": 0.0,
+        "seed": 3,
+        "snr_db": 0.0,
+        "source": "seg-en-011",
+        "speech_rms_dbfs": -27.33
+      }
+    },
+    {
+      "id": "conv-ar-01",
+      "path": "eval/data/mixes/conv-ar-01.wav",
+      "category": "conversation",
+      "language": "ar",
+      "duration_s": 29.809,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_15_arabic_tts_dataset_109.wav",
+        "clartts:ch_15_arabic_tts_dataset_166.wav",
+        "clartts:ch_15_arabic_tts_dataset_170.wav",
+        "clartts:ch_15_arabic_tts_dataset_239.wav",
+        "clartts:ch_15_arabic_tts_dataset_330.wav",
+        "clartts:ch_16_arabic_tts_dataset_110.wav",
+        "clartts:ch_16_arabic_tts_dataset_177.wav",
+        "clartts:ch_16_arabic_tts_dataset_208.wav",
+        "clartts:ch_16_arabic_tts_dataset_250.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "fd955be497f9287694f82ba9534610a00832443323b0e7eb08f4f51e7a83cbb8",
+      "transcript": "\u0641\u064e\u0625\u0650\u0646\u064e\u0651\u0627 \u0644\u064e\u0627 \u0646\u064f\u0643\u064e\u0627\u0641\u0650\u0626\u064f \u0645\u064e\u0646\u0652 \u0639\u064e\u0635\u064e\u0649 \u0627\u0644\u0644\u064e\u0651\u0647\u064e \u0641\u0650\u064a\u0646\u064e\u0627 \u0648\u064e\u0634\u064e\u062a\u064e\u0645\u064e \u0631\u064e\u062c\u064f\u0644\u064c \u0627\u0644\u0634\u064e\u0651\u0639\u0652\u0628\u0650\u064a\u064e\u0651 \u0641\u064e\u0642\u064e\u0627\u0644\u064e \u0623\u064e\u062e\u0652\u0631\u064e\u0642\u064f \u0648\u064e\u0625\u0650\u0646\u0652 \u062a\u064e\u0643\u064f \u0642\u064e\u062f\u0652 \u0641\u064e\u0627\u062d\u064e\u0634\u0652\u062a\u064e\u0646\u0650\u064a \u0641\u064e\u0642\u064e\u0647\u064e\u0631\u0652\u062a\u064e\u0646\u0650\u064a \u0648\u064e\u062d\u064f\u0628\u0650\u0651 \u0627\u0644\u062a\u0651\u064e\u0622\u0644\u064f\u0641\u0650 \u0643\u064e\u0645\u064e\u0627 \u0642\u0650\u064a\u0644\u064e \u0644\u0650\u0644\u0652\u0625\u0650\u0633\u0652\u0643\u064e\u0646\u0652\u062f\u064e\u0631\u0650 \u0625\u0646\u064e\u0651 \u0641\u064f\u0644\u064e\u0627\u0646\u064b\u0627 \u0648\u064e\u0641\u064f\u0644\u064e\u0627\u0646\u064b\u0627 \u0641\u064e\u0644\u064e\u0645\u0652 \u064a\u064f\u0646\u0652\u0643\u0650\u0631\u0652 \u0635\u064e\u0644\u064e\u0651\u0649 \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0644\u064e\u064a\u0652\u0647\u0650 \u0648\u064e\u0633\u064e\u0644\u064e\u0651\u0645\u064e \u0642\u064e\u0648\u0652\u0644\u064e\u0647\u064f \u0639\u064e\u0644\u064e\u064a\u0652\u0647\u0650 \u0648\u064e\u0645\u0650\u0646\u0652\u0647\u064e\u0627 \u0641\u064e\u064a\u064e\u0632\u064f\u0648\u0644\u064f \u0639\u064e\u0646\u0652\u0647\u064f \u0627\u0644\u0652\u063a\u064e\u0636\u064e\u0628\u064f \u0628\u0650\u062a\u064e\u063a\u064e\u064a\u064f\u0651\u0631\u0650 \u0627\u0644\u0652\u0623\u064e\u062d\u0652\u0648\u064e\u0627\u0644\u0650 \u0648\u064e\u0627\u0644\u062a\u064e\u0651\u0646\u064e\u0642\u064f\u0651\u0644\u0650 \u062b\u064f\u0645\u064e\u0651 \u0628\u0650\u0627\u0644\u0652\u0639\u064e\u0627\u062f\u064e\u0629\u0650 \u064a\u064e\u0635\u0650\u064a\u0631\u064f \u0643\u064e\u0627\u0644\u0652\u062e\u064f\u0644\u064f\u0642\u0650 \u0642\u064e\u0627\u0644\u064e \u0623\u064e\u0628\u064f\u0648 \u062a\u064e\u0645\u064e\u0651\u0627\u0645\u064d \u0627\u0644\u0637\u064e\u0651\u0627\u0626\u0650\u064a\u064f\u0651 \u0641\u064e\u0625\u0650\u0646\u064e\u0651 \u0642\u064e\u0644\u0652\u0628\u064e \u0627\u0644\u0652\u0623\u064e\u0639\u0652\u064a\u064e\u0627\u0646\u0650 \u0635\u064e\u0639\u0652\u0628\u064f \u0627\u0644\u0652\u0645\u064e\u0631\u064e\u0627\u0645\u0650 \u0648\u064e\u0642\u064e\u0627\u0644\u064e \u0639\u064e\u0628\u0652\u062f\u064f \u0627\u0644\u0652\u062d\u064e\u0645\u0650\u064a\u062f\u0650 \u0648\u064e\u0644\u064e\u0627 \u064a\u064f\u0641\u064e\u0643\u0650\u0651\u0631\u064f \u0625\u0644\u064e\u0651\u0627 \u0641\u0650\u064a \u0639\u064e\u0627\u0642\u0650\u0628\u064e\u062a\u0650\u0647\u0650 \u0623\u064e\u0648\u0652 \u0641\u0650\u064a \u0622\u062e\u0650\u0631\u064e\u062a\u0650\u0647\u0650 \u0641\u064e\u0642\u064f\u0644\u0652\u062a \u0627\u0633\u0652\u0623\u064e\u0644\u0652 \u0639\u064e\u0627\u0641\u064e\u0627\u0643 \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0648\u064e\u0638\u064e\u0646\u064e\u0646\u0652\u062a\u064f\u0647\u064f \u064a\u064e\u0633\u0652\u0623\u064e\u0644\u064f \u0639\u064e\u0646\u0652 \u062d\u064e\u0627\u062f\u0650\u062b\u064d \u0646\u064e\u0632\u064e\u0644\u064e \u0628\u0650\u0647\u0650",
+      "music_type": "pad-chords",
+      "snr_db": -0.0,
+      "speakers": 2,
+      "recipe": {
+        "bed": "bed-pad-chords-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "conversation",
+        "overlap": true,
+        "requested_snr_db": 0.0,
+        "seed": 1,
+        "snr_db": -0.0,
+        "sources": [
+          "seg-ar-012",
+          "seg-ar-013"
+        ]
+      }
+    },
+    {
+      "id": "conv-ar-02",
+      "path": "eval/data/mixes/conv-ar-02.wav",
+      "category": "conversation",
+      "language": "ar",
+      "duration_s": 31.536,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_17_arabic_tts_dataset_10.wav",
+        "clartts:ch_17_arabic_tts_dataset_148.wav",
+        "clartts:ch_17_arabic_tts_dataset_221.wav",
+        "clartts:ch_17_arabic_tts_dataset_261.wav",
+        "clartts:ch_18_arabic_tts_dataset_187.wav",
+        "clartts:ch_18_arabic_tts_dataset_237.wav",
+        "clartts:ch_18_arabic_tts_dataset_251.wav",
+        "clartts:ch_18_arabic_tts_dataset_256.wav",
+        "clartts:ch_18_arabic_tts_dataset_311.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "9cdbfebaee9b09676cb726ab046bdfa7b1f04f99e8d90d2f2679f2396eec80ee",
+      "transcript": "\u0648\u064e\u0635\u064e\u0627\u0628\u0650\u0631\u064f\u0648\u0627 \u0639\u064e\u062f\u064f\u0648\u064e\u0651\u0643\u064f\u0645\u0652 \u0648\u064e\u0631\u064e\u0627\u0628\u064e\u0637\u064f\u0648\u0627 \u0647\u064e\u0644\u0652 \u062a\u064e\u0643\u064f\u0648\u0646\u064f \u0645\u064e\u0639\u064e \u0627\u0644\u062a\u064e\u0651\u0646\u064e\u0627\u0647\u0650\u064a \u0625\u0644\u064e\u0651\u0627 \u0645\u064f\u0646\u0652\u0642\u064e\u0631\u0650\u0636\u064e\u0629\u064b \u0648\u064e\u0639\u0650\u0646\u0652\u062f\u064e \u0628\u064f\u0644\u064f\u0648\u063a\u0650 \u0627\u0644\u0652\u063a\u064e\u0627\u064a\u064e\u0629\u0650 \u0625\u0644\u064e\u0651\u0627 \u0645\u064f\u0646\u0652\u062d\u064e\u0633\u0650\u0631\u064e\u0629\u064b \u0628\u0650\u0630\u064e\u0648\u0650\u064a \u0627\u0644\u0652\u063a\u0650\u064a\u064e\u0631\u0650 \u0648\u064e\u0645\u0650\u0646\u0652\u0647\u064e\u0627 \u0623\u064e\u0646\u0652 \u064a\u064e\u062a\u064e\u0623\u064e\u0633\u064e\u0651\u0649 \u0628\u0650\u0630\u064e\u0648\u0650\u064a \u0627\u0644\u0652\u063a\u0650\u064a\u064e\u0631\u0650 \u0645\u0650\u062b\u0652\u0644\u064e \u0645\u064e\u0627 \u0623\u064e\u0646\u0652\u062a\u064e \u0630\u064e\u0627\u0647\u0650\u0628\u064f\u0648\u064e\u0645\u064e\u0627 \u0647\u064e\u0630\u0650\u0647\u0650 \u0627\u0644\u0652\u0623\u064e\u064a\u064e\u0651\u0627\u0645\u064f \u0625\u0644\u064e\u0651\u0627 \u0641\u064e\u062c\u064e\u0627\u0626\u0650\u0639\u064c \u0641\u064e\u064a\u064e\u0633\u0650\u064a\u0631\u064f \u0641\u064e\u064a\u064e\u0644\u0652\u0642\u064e\u0649 \u0627\u0644\u0631\u064e\u0651\u062c\u064f\u0644\u064e \u0641\u064e\u064a\u064e\u0642\u064f\u0648\u0644\u064f \u0627\u0644\u0637\u064e\u0651\u0631\u0650\u064a\u0642\u064f \u0642\u064e\u062f\u0652 \u062c\u064e\u0627\u0621\u064e \u0627\u0644\u0652\u0623\u064e\u0645\u0650\u064a\u0631\u064f \u0648\u064e\u0647\u064f\u0648\u064e \u0623\u064e\u0645\u0652\u0644\u064e\u0643\u064f \u0627\u0644\u0652\u062e\u064e\u0644\u0652\u0642\u0650 \u0644\u0650\u0646\u064e\u0641\u0652\u0633\u0650\u0647\u0650 \u0642\u064e\u062f\u0652 \u062a\u064e\u0628\u064e\u0633\u064e\u0651\u0645\u064e \u062d\u064e\u062a\u064e\u0651\u0649 \u0628\u064e\u062f\u064e\u062a\u0652 \u0646\u064e\u0648\u064e\u0627\u062c\u0650\u0630\u064f\u0647\u064f \u0627\u0633\u0652\u0642\u064f\u0648\u0646\u0650\u064a \u0628\u0652\u0646\u064f \u0647\u064e\u0631\u0652\u0645\u064e\u0629\u064e \u0648\u064e\u0643\u064e\u064a\u0652\u0641\u064e \u0648\u064e\u0642\u064e\u062f\u0652 \u0635\u064e\u0627\u0631\u064f\u0648\u0627 \u0639\u0650\u0638\u064e\u0627\u0645\u064b\u0627 \u0648\u064e\u0623\u064e\u0642\u0652\u0628\u064f\u0631\u064b\u0627 \u0648\u064e\u0641\u0650\u064a\u0647\u0650 \u064a\u064e\u0642\u064f\u0648\u0644\u064f \u0627\u0644\u0634\u064e\u0651\u0627\u0639\u0650\u0631\u064f \u0644\u064e\u0627 \u064a\u064f\u0645\u0652\u0633\u0650\u0643\u064f \u0627\u0644\u0633\u064e\u0651\u0627\u0642\u064e \u0645\u0650\u0646\u0652 \u0623\u064e\u064a\u0652\u0646\u064d \u0648\u064e\u0644\u064e\u0627 \u0648\u064e\u0635\u064e\u0628\u064d \u0641\u064e\u064a\u064e\u0646\u0652\u0628\u064e\u063a\u0650\u064a \u0644\u0650\u0645\u064e\u0646\u0652 \u062a\u064e\u0641\u064e\u0627\u0621\u064e\u0644\u064e \u0623\u064e\u0646\u0652 \u064a\u064e\u062a\u064e\u0623\u064e\u0648\u064e\u0651\u0644\u064e \u0627\u0644\u0652\u0641\u064e\u0623\u0652\u0644\u064e",
+      "music_type": "percussion-bass",
+      "snr_db": -0.0,
+      "speakers": 2,
+      "recipe": {
+        "bed": "bed-percussion-bass-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "conversation",
+        "overlap": true,
+        "requested_snr_db": 0.0,
+        "seed": 2,
+        "snr_db": -0.0,
+        "sources": [
+          "seg-ar-014",
+          "seg-ar-015"
+        ]
+      }
+    },
+    {
+      "id": "conv-ar-03",
+      "path": "eval/data/mixes/conv-ar-03.wav",
+      "category": "conversation",
+      "language": "ar",
+      "duration_s": 21.874,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_19_arabic_tts_dataset_105.wav",
+        "clartts:ch_19_arabic_tts_dataset_119.wav",
+        "clartts:ch_19_arabic_tts_dataset_132.wav",
+        "clartts:ch_20_arabic_tts_dataset_135.wav",
+        "clartts:ch_20_arabic_tts_dataset_265.wav",
+        "clartts:ch_20_arabic_tts_dataset_281.wav"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "e986d8af25429ebb213f00e061548282cc0de7f83dc6d63151fcfd6a7768b254",
+      "transcript": "\u0648\u064e\u0627\u0644\u0652\u062d\u0650\u0631\u0652\u0641\u064e\u0629\u064f \u0648\u064e\u0642\u064e\u0627\u0644\u064e \u0628\u064e\u0639\u0652\u0636\u064f \u0627\u0644\u0652\u062d\u064f\u0643\u064e\u0645\u064e\u0627\u0621\u0650 \u0644\u0650\u0627\u0628\u0652\u0646\u0650\u0647\u0650 \u064a\u064e\u0627 \u0628\u064f\u0646\u064e\u064a\u064e\u0651 \u0644\u064e\u0627 \u062a\u064e\u0643\u064f\u0646\u0652 \u0639\u064e\u0644\u064e\u0649 \u0623\u064e\u062d\u064e\u062f\u064d \u0643\u064e\u0644\u064b\u0651\u0627 \u0641\u064e\u0625\u0650\u0646\u064e\u0651\u0643 \u062a\u064e\u0632\u0652\u062f\u064e\u0627\u062f\u064f \u0630\u064f\u0644\u064b\u0651\u0627 \u0641\u064e\u062d\u064e\u0633\u0652\u0628\u064f\u0647\u064f \u0645\u064e\u0627 \u0643\u064e\u0641\u064e\u0627\u0647\u064f \u0641\u064e\u0644\u064e\u064a\u0652\u0633\u064e \u0641\u0650\u064a \u0627\u0644\u0632\u0650\u0651\u064a\u064e\u0627\u062f\u064e\u0629\u0650 \u0625\u0644\u064e\u0651\u0627 \u0634\u064e\u0631\u064e\u0647\u064c \u0642\u064e\u0627\u0644\u064e \u0637\u064e\u0639\u064e\u0627\u0645\u064c \u0645\u064e\u0623\u0652\u0643\u064f\u0648\u0644\u064c \u0648\u064e\u0646\u064e\u0627\u0626\u0650\u0644\u064c \u0645\u064e\u0628\u0652\u0630\u064f\u0648\u0644\u064c \u0648\u064e\u0628\u0650\u0634\u0652\u0631\u064c \u0645\u064e\u0642\u0652\u0628\u064f\u0648\u0644\u064c \u0643\u064e\u0627\u0646\u064e \u064a\u064e\u0645\u064f\u0631\u064f\u0651 \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u0652\u0641\u064e\u0627\u0643\u0650\u0647\u064e\u0629\u0650 \u0641\u064e\u064a\u064e\u0634\u0652\u062a\u064e\u0647\u0650\u064a\u0647\u064e\u0627 \u0641\u064e\u064a\u064e\u0642\u064f\u0648\u0644\u064f \u0627\u062a\u064e\u0651\u0633\u064e\u0639\u064e \u0644\u064e\u0628\u0650\u0633\u064e \u0623\u064e\u0631\u064e\u062b\u064e\u0651 \u062b\u0650\u064a\u064e\u0627\u0628\u0650\u0647\u0650 \u0648\u064e\u0625\u0650\u0630\u064e\u0627 \u0636\u064e\u0627\u0642\u064e \u0644\u064e\u0628\u0650\u0633\u064e \u0623\u064e\u062d\u0652\u0633\u064e\u0646\u064e\u0647\u064e\u0627 \u0634\u064e\u062f\u0650\u064a\u062f\u064e \u0627\u0644\u0652\u0643\u064e\u0644\u064e\u0641\u0650 \u0628\u0650\u0647\u064e\u0627 \u0641\u064e\u0643\u064e\u0630\u064e\u0644\u0650\u0643\u064e \u0644\u064e\u0627 \u064a\u064e\u0643\u064f\u0648\u0646\u064f \u0634\u064e\u062f\u0650\u064a\u062f\u064e \u0627\u0644\u0650\u0627\u0637\u0650\u0651\u0631\u064e\u0627\u062d\u0650 \u0644\u064e\u0647\u064e\u0627",
+      "music_type": "pad-chords",
+      "snr_db": -0.0,
+      "speakers": 2,
+      "recipe": {
+        "bed": "bed-pad-chords-02",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "conversation",
+        "overlap": true,
+        "requested_snr_db": 0.0,
+        "seed": 3,
+        "snr_db": -0.0,
+        "sources": [
+          "seg-ar-016",
+          "seg-ar-017"
+        ]
+      }
+    },
+    {
+      "id": "conv-en-01",
+      "path": "eval/data/mixes/conv-en-01.wav",
+      "category": "conversation",
+      "language": "en",
+      "duration_s": 30.394,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:2428-83699-0000",
+        "librispeech:2428-83699-0001",
+        "librispeech:2428-83699-0002",
+        "librispeech:2428-83699-0003",
+        "librispeech:251-118436-0000",
+        "librispeech:251-118436-0001",
+        "librispeech:251-118436-0002"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "79af2503e5a51e7319107dda641ef05e4246a549221a1efd47fb496b32123bf3",
+      "transcript": "I IMAGINE THERE WERE SEVERAL KINDS OF OLD FASHIONED CHRISTMASES BUT IT COULD HARDLY BE WORSE THAN A CHOP IN MY CHAMBERS OR HORROR OF HORRORS AT THE CLUB OR MY COUSIN LUCY'S NOTION OF WHAT SHE CALLS THE FESTIVE SEASON FESTIVE YES THE REPLY WAS WRITTEN IN A SPRAWLING FEMININE HAND IT WAS A LITTLE VAGUE IT APPEARED THAT THE TERMS WOULD BE FIVE GUINEAS BUT THERE WAS NO MENTION OF THE LENGTH OF TIME WHICH THAT FEE WOULD COVER HE WAS YOUNG NO SPEAR HAD TOUCHED HIM NO POISON LURKED IN HIS WINE I TELL YOU IT IS NOT POISON SHE CRIED SINCE HIS BIRTH HE HAS BEEN GUARDED SO CLOSELY THAT THE CLEVEREST POISONERS OF THE EAST COULD NOT REACH HIM",
+      "music_type": "pad-chords",
+      "snr_db": -0.0,
+      "speakers": 2,
+      "recipe": {
+        "bed": "bed-pad-chords-01",
+        "generator": "eval.mix",
+        "headroom_db": -0.379,
+        "kind": "conversation",
+        "overlap": true,
+        "requested_snr_db": 0.0,
+        "seed": 1,
+        "snr_db": -0.0,
+        "sources": [
+          "seg-en-012",
+          "seg-en-013"
+        ]
+      }
+    },
+    {
+      "id": "conv-en-02",
+      "path": "eval/data/mixes/conv-en-02.wav",
+      "category": "conversation",
+      "language": "en",
+      "duration_s": 40.634,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:2803-154320-0000",
+        "librispeech:2803-154320-0001",
+        "librispeech:2902-9006-0000",
+        "librispeech:2902-9006-0001"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "9acbfd163b109c9270e8acbda62cc20218377b377a0d99b53c3f810912f349b4",
+      "transcript": "FORTUNATELY WILL HALLEY WAS NOT A MAN IN A HURRY AND DID NOT USE A PRESS OF CANVAS OR HIS MASTS WOULD INEVITABLY HAVE COME DOWN JOHN MANGLES THEREFORE HOPED THAT THE WRETCHED HULL WOULD REACH PORT WITHOUT ACCIDENT BUT IT GRIEVED HIM THAT HIS COMPANIONS SHOULD HAVE TO SUFFER SO MUCH DISCOMFORT FROM THE DEFECTIVE ARRANGEMENTS OF THE BRIG ONE WHO WRITES OF SUCH AN ERA LABOURS UNDER A TROUBLESOME DISADVANTAGE IN THE PRESENT CASE THAT DISADVANTAGE IS DOUBLED FOR WHILE THE SINS OF THE CHURCH HOWEVER HEINOUS WERE STILL SUCH AS ADMIT OF BEING EXPRESSED IN WORDS THE SINS OF THE HEATHEN WORLD AGAINST WHICH SHE FOUGHT WERE UTTERLY INDESCRIBABLE AND THE CHRISTIAN APOLOGIST IS THUS COMPELLED FOR THE SAKE OF DECENCY TO STATE THE CHURCH'S CASE FAR MORE WEAKLY THAN THE FACTS DESERVE",
+      "music_type": "percussion-bass",
+      "snr_db": 0.0,
+      "speakers": 2,
+      "recipe": {
+        "bed": "bed-percussion-bass-01",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "conversation",
+        "overlap": true,
+        "requested_snr_db": 0.0,
+        "seed": 2,
+        "snr_db": 0.0,
+        "sources": [
+          "seg-en-014",
+          "seg-en-015"
+        ]
+      }
+    },
+    {
+      "id": "conv-en-03",
+      "path": "eval/data/mixes/conv-en-03.wav",
+      "category": "conversation",
+      "language": "en",
+      "duration_s": 34.634,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:3000-15664-0000",
+        "librispeech:3000-15664-0001",
+        "librispeech:3081-166546-0000",
+        "librispeech:3081-166546-0001",
+        "librispeech:3081-166546-0002"
+      ],
+      "license": "CC BY 4.0 (speech) + generated music (D-017)",
+      "checksum_sha256": "fddf68368845b1109ca1d2f5add53b9011f6dbb963b50e247720690b2a4528b9",
+      "transcript": "SHASTA RAMBLES AND MODOC MEMORIES ARCTIC BEAUTY AND DESOLATION WITH THEIR BLESSINGS AND DANGERS ALL MAY BE FOUND HERE TO TEST THE ENDURANCE AND SKILL OF ADVENTUROUS CLIMBERS BUT FAR BETTER THAN CLIMBING THE MOUNTAIN IS GOING AROUND ITS WARM FERTILE BASE ENJOYING ITS BOUNTIES LIKE A BEE CIRCLING AROUND A BANK OF FLOWERS WHEN WE TOOK OUR SEATS AT THE BREAKFAST TABLE IT WAS WITH THE FEELING OF BEING NO LONGER LOOKED UPON AS CONNECTED IN ANY WAY WITH THIS CASE INSTANTLY THEY ABSORBED ALL MY ATTENTION THOUGH I DARED NOT GIVE THEM A DIRECT LOOK AND CONTINUED TO OBSERVE THEM ONLY IN THE GLASS YES AND A VERY RESPECTABLE ONE",
+      "music_type": "pad-chords",
+      "snr_db": 0.0,
+      "speakers": 2,
+      "recipe": {
+        "bed": "bed-pad-chords-02",
+        "generator": "eval.mix",
+        "headroom_db": 0.0,
+        "kind": "conversation",
+        "overlap": true,
+        "requested_snr_db": 0.0,
+        "seed": 3,
+        "snr_db": 0.0,
+        "sources": [
+          "seg-en-016",
+          "seg-en-017"
+        ]
+      }
+    },
+    {
+      "id": "phone-ar-01",
+      "path": "eval/data/mixes/phone-ar-01.wav",
+      "category": "phone-noisy",
+      "language": "ar",
+      "duration_s": 23.017,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_02_arabic_tts_dataset_319.wav",
+        "clartts:ch_02_arabic_tts_dataset_337.wav",
+        "clartts:ch_02_arabic_tts_dataset_38.wav",
+        "clartts:ch_02_arabic_tts_dataset_417.wav"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "9d1c9bf9c196082b6d625b9b6cab3455c20ce1a957425cc0b8f5af2191568d36",
+      "transcript": "\u064a\u064f\u0641\u0652\u0633\u0650\u062f\u064f \u0645\u064e\u0627 \u062d\u064e\u0648\u0652\u0644\u064e\u0647\u064f \u0644\u064e\u0643\u0650\u0646\u0652 \u0627\u062a\u064e\u0651\u0628\u064e\u0639\u0652\u062a\u064f \u0641\u0650\u064a\u0647\u0650\u0645\u0652 \u0648\u064e\u0647\u064e\u0630\u0650\u0647\u0650 \u0627\u0644\u0637\u064e\u0651\u0627\u0626\u0650\u0641\u064e\u0629\u064f \u0627\u0644\u064e\u0651\u062a\u0650\u064a \u062a\u064e\u0646\u0652\u0641\u0650\u0631\u064f \u0645\u0650\u0646\u0652 \u0627\u0644\u0652\u0639\u0650\u0644\u0652\u0645\u0650 \u0647\u064e\u0630\u064e\u0627 \u0627\u0644\u0646\u064f\u0651\u0641\u064f\u0648\u0631\u064e \u0644\u064e\u0627 \u0648\u064e\u0644\u064e\u0627 \u0630\u064f\u0648 \u0627\u0644\u0630\u064e\u0651\u0643\u064e\u0627\u0621\u0650 \u0645\u0650\u062b\u0652\u0644\u064e \u0627\u0644\u0652\u063a\u064e\u0628\u0650\u064a\u0650\u0651 \u0648\u064e\u0627\u0644\u0652\u062a\u064e\u064a\u0652\u0633\u0650\u064a\u0631\u064f \u0644\u064e\u0647\u064f \u0645\u0650\u0646\u064e \u0627\u0644\u0644\u0651\u064e\u0647\u0650 \u0648\u064e\u064a\u064e\u0642\u0652\u0635\u0650\u062f\u064f \u0637\u064e\u0644\u064e\u0628\u064e \u0627\u0644\u0652\u0639\u0650\u0644\u0652\u0645\u0650 \u0648\u064e\u0627\u062b\u0650\u0642\u064b\u0627 \u0628\u0650\u062a\u064e\u064a\u0652\u0633\u0650\u064a\u0631\u0650 \u0627\u0644\u0644\u064e\u0651\u0647\u0650 \u0642\u064e\u0627\u0635\u0650\u062f\u064b\u0627 \u0648\u064e\u062c\u0652\u0647\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u0650 \u062a\u064e\u0639\u064e\u0627\u0644\u064e\u0649 \u0628\u0650\u0646\u0650\u064a\u064e\u0651\u0629\u064d \u062e\u064e\u0627\u0644\u0650\u0635\u064e\u0629\u064d \u0648\u064e\u0639\u064e\u0632\u0650\u064a\u0645\u064e\u0629\u064d \u0635\u064e\u0627\u062f\u0650\u0642\u064e\u0629\u064d",
+      "speakers": 1,
+      "recipe": {
+        "degradations": [
+          "band:300-3400",
+          "resample:8000",
+          "soft-clip:+3db",
+          "noise:-45dbfs"
+        ],
+        "generator": "eval.mix",
+        "kind": "phone",
+        "seed": 1,
+        "source": "seg-ar-018"
+      }
+    },
+    {
+      "id": "phone-ar-02",
+      "path": "eval/data/mixes/phone-ar-02.wav",
+      "category": "phone-noisy",
+      "language": "ar",
+      "duration_s": 21.779,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_05_arabic_tts_dataset_443.wav",
+        "clartts:ch_05_arabic_tts_dataset_518.wav",
+        "clartts:ch_05_arabic_tts_dataset_523.wav",
+        "clartts:ch_05_arabic_tts_dataset_661.wav",
+        "clartts:ch_05_arabic_tts_dataset_93.wav"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "207aa2490f282445f808bc0892520736694fcc7a848afc980e1dde49d8565c87",
+      "transcript": "\u0641\u064e\u0625\u0650\u0639\u0652\u062c\u064e\u0627\u0628\u064c \u0628\u0650\u0645\u064e\u0627 \u0633\u064e\u0644\u064e\u0641\u064e \u0645\u0650\u0646\u0652 \u0639\u064e\u0645\u064e\u0644\u0650\u0647\u0650 \u0648\u064e\u0642\u064e\u062f\u064e\u0651\u0645\u064e \u0645\u0650\u0646\u0652 \u0637\u064e\u0627\u0639\u064e\u062a\u0650\u0647\u0650 \u0641\u064e\u0644\u064e\u0627 \u064a\u064e\u062e\u0652\u0644\u064f\u0648 \u062d\u064e\u0627\u0644\u064e \u062a\u064e\u0642\u0652\u0635\u0650\u064a\u0631\u0650\u0647\u0650 \u0645\u0650\u0646\u0652 \u0623\u064e\u0631\u0652\u0628\u064e\u0639\u064e\u0629\u0650 \u0623\u064e\u062d\u0652\u0648\u064e\u0627\u0644\u064d \u0648\u064e\u0642\u064e\u062f\u0652 \u062c\u064e\u0627\u0621\u064e \u0627\u0644\u0652\u062d\u064e\u062f\u0650\u064a\u062b\u064f \u0639\u064e\u0646\u0652 \u0627\u0644\u0646\u064e\u0651\u0628\u0650\u064a\u0650\u0651 \u0635\u064e\u0644\u064e\u0651\u0649 \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0644\u064e\u064a\u0652\u0647\u0650 \u0648\u064e\u0633\u064e\u0644\u064e\u0651\u0645\u064e \u0623\u064e\u0646\u064e\u0651\u0647\u064f \u0642\u064e\u0627\u0644\u064e \u0635\u064e\u0644\u064e\u0651\u0649 \u0641\u064e\u0623\u064e\u0639\u0652\u062c\u064e\u0628\u064e\u0646\u0650\u064a \u0648\u064e\u0635\u064e\u0627\u0645\u064e \u0641\u064e\u0631\u064e\u0627\u0628\u064e\u0646\u0650\u064a \u0639\u064e\u0646\u0652 \u0627\u0644\u0652\u0645\u064f\u0635\u064e\u0644\u0650\u0651\u064a \u0627\u0644\u0635\u064e\u0651\u0627\u0626\u0650\u0645\u0650 \u0648\u064e\u0645\u0650\u0646\u0652 \u0644\u064e\u0637\u0650\u064a\u0641\u0650 \u062d\u0650\u0643\u0652\u0645\u064e\u062a\u0650\u0647\u0650 \u0623\u064e\u0646\u0652 \u062c\u064e\u0639\u064e\u0644\u064e \u0644\u0650\u0643\u064f\u0644\u0650\u0651 \u0639\u0650\u0628\u064e\u0627\u062f\u064e\u0629\u064d \u062d\u064e\u0627\u0644\u064e\u062a\u064e\u064a\u0652\u0646\u0650",
+      "speakers": 1,
+      "recipe": {
+        "degradations": [
+          "band:300-3400",
+          "resample:8000",
+          "soft-clip:+3db",
+          "noise:-45dbfs"
+        ],
+        "generator": "eval.mix",
+        "kind": "phone",
+        "seed": 2,
+        "source": "seg-ar-019"
+      }
+    },
+    {
+      "id": "phone-ar-03",
+      "path": "eval/data/mixes/phone-ar-03.wav",
+      "category": "phone-noisy",
+      "language": "ar",
+      "duration_s": 19.983,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_06_arabic_tts_dataset_461.wav",
+        "clartts:ch_06_arabic_tts_dataset_535.wav",
+        "clartts:ch_06_arabic_tts_dataset_549.wav",
+        "clartts:ch_06_arabic_tts_dataset_568.wav"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "214709581d2770592d96fb9f3ea836b69ad3fc0409eeb0ddb3a71daeae11e384",
+      "transcript": "\u0644\u064e\u0627 \u062a\u064e\u062c\u0652\u0631\u0650\u064a  \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u0652\u064a\u064e\u0628\u064e\u0633\u0650 \u0641\u064e\u0625\u0650\u0630\u064e\u0627 \u0631\u064e\u0636\u064e\u062a\u0652 \u0646\u064e\u0641\u0652\u0633\u064f\u0643 \u0645\u0650\u0646\u0652 \u0647\u064e\u0630\u0650\u0647\u0650 \u0627\u0644\u0652\u062d\u064e\u0627\u0644\u064e\u0629\u0650 \u0641\u064e\u0623\u064e\u062e\u064e\u0630\u064e \u0623\u064e\u0628\u064f\u0648 \u0627\u0644\u0652\u0639\u064e\u062a\u064e\u0627\u0647\u0650\u064a\u064e\u0629\u0650 \u0647\u064e\u0630\u064e\u0627 \u0627\u0644\u0652\u0645\u064e\u0639\u0652\u0646\u064e\u0649 \u0641\u064e\u0646\u064e\u0638\u064e\u0645\u064e\u0647\u064f \u0634\u064e\u0639\u0652\u0631\u064b\u0627 \u0644\u064e\u0627 \u064a\u064e\u0643\u064f\u0641\u064e\u0651 \u0639\u064e\u0646\u0652 \u0627\u0644\u0652\u0645\u064e\u0639\u064e\u0627\u0635\u0650\u064a \u0648\u064e\u0639\u064e\u062c\u064e\u0628\u064b\u0627 \u0644\u0650\u0645\u064e\u0646\u0652 \u064a\u064e\u0631\u0652\u062c\u064f\u0648 \u0627\u0644\u062b\u064e\u0651\u0648\u064e\u0627\u0628\u064e \u0643\u064e\u064a\u0652\u0641\u064e \u0644\u064e\u0627 \u064a\u064e\u0639\u0652\u0645\u064e\u0644\u064f \u0641\u064e\u062b\u064e\u0646\u0650\u0651 \u0628\u0650\u0625\u0650\u062d\u0652\u0633\u064e\u0627\u0646\u064d \u0648\u064e\u0623\u064e\u0646\u0652\u062a\u064e \u062d\u064e\u0645\u0650\u064a\u062f\u064f \u0648\u064e\u0644\u064e\u0627 \u062a\u064f\u0631\u0652\u062c\u0650 \u0641\u0650\u0639\u0652\u0644\u064e \u0627\u0644\u0652\u062e\u064e\u064a\u0652\u0631\u0650 \u0645\u0650\u0646\u0652\u0643 \u0625\u0644\u064e\u0649 \u063a\u064e\u062f\u064d",
+      "speakers": 1,
+      "recipe": {
+        "degradations": [
+          "band:300-3400",
+          "resample:8000",
+          "soft-clip:+3db",
+          "noise:-45dbfs"
+        ],
+        "generator": "eval.mix",
+        "kind": "phone",
+        "seed": 3,
+        "source": "seg-ar-020"
+      }
+    },
+    {
+      "id": "phone-en-01",
+      "path": "eval/data/mixes/phone-en-01.wav",
+      "category": "phone-noisy",
+      "language": "en",
+      "duration_s": 27.99,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:3170-137482-0000"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "44ef3a90ba742045d6a109fe27e4926fba3a36564d73ca80bad512ad4b36f32a",
+      "transcript": "WITH AN EDUCATION WHICH OUGHT TO HAVE ENSURED ME AN HONOURABLE STANDING IN THE WORLD WITH SOME INTELLIGENCE WIT GOOD LITERARY AND SCIENTIFIC KNOWLEDGE AND ENDOWED WITH THOSE ACCIDENTAL PHYSICAL QUALITIES WHICH ARE SUCH A GOOD PASSPORT INTO SOCIETY I FOUND MYSELF AT THE AGE OF TWENTY THE MEAN FOLLOWER OF A SUBLIME ART IN WHICH IF GREAT TALENT IS RIGHTLY ADMIRED MEDIOCRITY IS AS RIGHTLY DESPISED",
+      "speakers": 1,
+      "recipe": {
+        "degradations": [
+          "band:300-3400",
+          "resample:8000",
+          "soft-clip:+3db",
+          "noise:-45dbfs"
+        ],
+        "generator": "eval.mix",
+        "kind": "phone",
+        "seed": 1,
+        "source": "seg-en-018"
+      }
+    },
+    {
+      "id": "phone-en-02",
+      "path": "eval/data/mixes/phone-en-02.wav",
+      "category": "phone-noisy",
+      "language": "en",
+      "duration_s": 19.89,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:3536-23268-0000"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "1fce7dfc0daaa5584172ac1f8d196b58c98794cb57d5fe902ade5901858e1455",
+      "transcript": "SIR EDWARD NOT WHOLLY DISCOURAGED BY THE DENIAL WITH WHICH DORRIFORTH HAD WITH DELICACY ACQUAINTED HIM STILL HOPED FOR A KIND RECEPTION AND WAS SO OFTEN AT THE HOUSE OF MISSUS HORTON THAT LORD FREDERICK'S JEALOUSY WAS EXCITED AND THE TORTURES HE SUFFERED IN CONSEQUENCE CONVINCED HIM BEYOND A DOUBT OF THE SINCERITY OF HIS AFFECTION",
+      "speakers": 1,
+      "recipe": {
+        "degradations": [
+          "band:300-3400",
+          "resample:8000",
+          "soft-clip:+3db",
+          "noise:-45dbfs"
+        ],
+        "generator": "eval.mix",
+        "kind": "phone",
+        "seed": 2,
+        "source": "seg-en-019"
+      }
+    },
+    {
+      "id": "phone-en-03",
+      "path": "eval/data/mixes/phone-en-03.wav",
+      "category": "phone-noisy",
+      "language": "en",
+      "duration_s": 25.366,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:3576-138058-0000",
+        "librispeech:3576-138058-0001"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "e47a10882e408759f17eacadba8e7593545b783c9a62af374f0ba63ae4f6b070",
+      "transcript": "MASTER AND MAN DISMOUNTED FROM THEIR BEASTS AND AS SOON AS THEY HAD SETTLED THEMSELVES AT THE FOOT OF THE TREES SANCHO WHO HAD HAD A GOOD NOONTIDE MEAL THAT DAY LET HIMSELF WITHOUT MORE ADO PASS THE GATES OF SLEEP BUT DON QUIXOTE WHOM HIS THOUGHTS FAR MORE THAN HUNGER KEPT AWAKE COULD NOT CLOSE AN EYE AND ROAMED IN FANCY TO AND FRO THROUGH ALL SORTS OF PLACES",
+      "speakers": 1,
+      "recipe": {
+        "degradations": [
+          "band:300-3400",
+          "resample:8000",
+          "soft-clip:+3db",
+          "noise:-45dbfs"
+        ],
+        "generator": "eval.mix",
+        "kind": "phone",
+        "seed": 3,
+        "source": "seg-en-020"
+      }
+    },
+    {
+      "id": "mus-nn-01",
+      "path": "eval/data/mixes/mus-nn-01.wav",
+      "category": "music-only",
+      "language": "none",
+      "duration_s": 40.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "7f332355dbe63828a9664ccd60153520feeefe11a0394aad63e054645cf3aaa7",
+      "music_type": "percussion-bass",
+      "speakers": 0,
+      "recipe": {
+        "bed": "bed-percussion-bass-01",
+        "generator": "eval.mix",
+        "kind": "music-only",
+        "seed": 1
+      }
+    },
+    {
+      "id": "mus-nn-02",
+      "path": "eval/data/mixes/mus-nn-02.wav",
+      "category": "music-only",
+      "language": "none",
+      "duration_s": 40.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "177957e777f259eb34fbb82c254955ca10bd25eee31b2c6fdad595e60ee8b012",
+      "music_type": "percussion-bass",
+      "speakers": 0,
+      "recipe": {
+        "bed": "bed-percussion-bass-02",
+        "generator": "eval.mix",
+        "kind": "music-only",
+        "seed": 2
+      }
+    },
+    {
+      "id": "mus-nn-03",
+      "path": "eval/data/mixes/mus-nn-03.wav",
+      "category": "music-only",
+      "language": "none",
+      "duration_s": 40.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "9a7fbe35fd0edac920631614e2c42f15d46a7c57fb0b505bb56fc5454916bd54",
+      "music_type": "percussion-bass",
+      "speakers": 0,
+      "recipe": {
+        "bed": "bed-percussion-bass-03",
+        "generator": "eval.mix",
+        "kind": "music-only",
+        "seed": 3
+      }
+    },
+    {
+      "id": "mus-nn-04",
+      "path": "eval/data/mixes/mus-nn-04.wav",
+      "category": "music-only",
+      "language": "none",
+      "duration_s": 40.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "89697b8b01abca49c6449a4e2dc836c37801813c0fb23ad02b6674a83e8eb17d",
+      "music_type": "percussion-bass",
+      "speakers": 0,
+      "recipe": {
+        "bed": "bed-percussion-bass-04",
+        "generator": "eval.mix",
+        "kind": "music-only",
+        "seed": 4
+      }
+    },
+    {
+      "id": "mus-nn-05",
+      "path": "eval/data/mixes/mus-nn-05.wav",
+      "category": "music-only",
+      "language": "none",
+      "duration_s": 40.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "acadb9961b50602160daac80df5967b1193dfef37577a009af35b396489134be",
+      "music_type": "percussion-bass",
+      "speakers": 0,
+      "recipe": {
+        "bed": "bed-percussion-bass-05",
+        "generator": "eval.mix",
+        "kind": "music-only",
+        "seed": 5
+      }
+    },
+    {
+      "id": "mus-nn-06",
+      "path": "eval/data/mixes/mus-nn-06.wav",
+      "category": "music-only",
+      "language": "none",
+      "duration_s": 40.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "ada12dba50f7d786e1fbcd0b8d028f973b08b8f5a7b9664bdcb3380dc6796b29",
+      "music_type": "percussion-bass",
+      "speakers": 0,
+      "recipe": {
+        "bed": "bed-percussion-bass-06",
+        "generator": "eval.mix",
+        "kind": "music-only",
+        "seed": 6
+      }
+    },
+    {
+      "id": "mus-nn-07",
+      "path": "eval/data/mixes/mus-nn-07.wav",
+      "category": "music-only",
+      "language": "none",
+      "duration_s": 40.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "326704b3b943d552327bc0365f830097e6b7606546572f6454bd5563479eff41",
+      "music_type": "pad-chords",
+      "speakers": 0,
+      "recipe": {
+        "bed": "bed-pad-chords-01",
+        "generator": "eval.mix",
+        "kind": "music-only",
+        "seed": 7
+      }
+    },
+    {
+      "id": "mus-nn-08",
+      "path": "eval/data/mixes/mus-nn-08.wav",
+      "category": "music-only",
+      "language": "none",
+      "duration_s": 40.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "35aaaa0541ebce7a049bd70cd45849c8ee67e3efe3da081b695c729052ef0e87",
+      "music_type": "pad-chords",
+      "speakers": 0,
+      "recipe": {
+        "bed": "bed-pad-chords-02",
+        "generator": "eval.mix",
+        "kind": "music-only",
+        "seed": 8
+      }
+    },
+    {
+      "id": "spch-ar-01",
+      "path": "eval/data/mixes/spch-ar-01.wav",
+      "category": "speech-only",
+      "language": "ar",
+      "duration_s": 15.734,
+      "sample_rate": 16000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_08_arabic_tts_dataset_328.wav",
+        "clartts:ch_08_arabic_tts_dataset_35.wav",
+        "clartts:ch_08_arabic_tts_dataset_382.wav"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "866457cfb10a9dfdea8b32516217961a277313d76b2bbc59d089251d64d51aec",
+      "transcript": "\u0639\u064e\u0644\u064e\u0649 \u0639\u064f\u0645\u064e\u0631\u064e \u0628\u0652\u0646\u0650 \u0627\u0644\u0652\u062e\u064e\u0637\u064e\u0651\u0627\u0628\u0650  \u0631\u064e\u0636\u0650\u064a\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0646\u0652\u0647\u064f  \u0641\u064e\u0642\u064e\u0627\u0644\u064e \u0645\u064e\u0627 \u0647\u064e\u0630\u064e\u0627 \u0642\u064e\u0627\u0644\u064f\u0648\u0627 \u0635\u064e\u062f\u064e\u0627\u0642\u064f \u0623\u064f\u0645\u0650\u0651 \u0643\u064f\u0644\u0652\u062b\u064f\u0648\u0645\u064d \u0645\u064e\u0627\u0633\u064e\u0651 \u0627\u0644\u0652\u062d\u064e\u0627\u062c\u064e\u0629\u0650 \u0638\u064e\u0627\u0647\u0650\u0631\u064e \u0627\u0644\u0652\u0639\u064e\u062c\u0652\u0632\u0650 \u062c\u064e\u0639\u064e\u0644\u064e \u0644\u0650\u0646\u064e\u064a\u0652\u0644\u0650 \u062d\u064e\u0627\u062c\u064e\u062a\u0650\u0647\u0650 \u0623\u064e\u0633\u0652\u0628\u064e\u0627\u0628\u064b\u0627 \u0648\u064e\u0644\u064e\u0627 \u064a\u064e\u0628\u0652\u0642\u064e\u0649 \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u0638\u064f\u0651\u0644\u0652\u0645\u0650 \u0648\u064e\u0642\u064e\u0627\u0644\u064e \u0628\u064e\u0639\u0652\u0636\u064f \u0627\u0644\u0652\u0623\u064f\u062f\u064e\u0628\u064e\u0627\u0621\u0650 \u0644\u064e\u064a\u0652\u0633\u064e \u0644\u0650\u0644\u0652\u062c\u064e\u0627\u0626\u0650\u0631\u0650 \u062c\u064e\u0627\u0631\u064c",
+      "speakers": 1,
+      "recipe": {
+        "generator": "eval.mix",
+        "kind": "speech-only",
+        "seed": 1,
+        "source": "seg-ar-021"
+      }
+    },
+    {
+      "id": "spch-ar-02",
+      "path": "eval/data/mixes/spch-ar-02.wav",
+      "category": "speech-only",
+      "language": "ar",
+      "duration_s": 24.169,
+      "sample_rate": 16000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_09_arabic_tts_dataset_298.wav",
+        "clartts:ch_09_arabic_tts_dataset_345.wav",
+        "clartts:ch_09_arabic_tts_dataset_352.wav",
+        "clartts:ch_09_arabic_tts_dataset_426.wav"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "4305ab34585d8e1e1528a41b9f4d8bf1cfb405f5fe71de692116dd94bd854747",
+      "transcript": "\u0648\u064e\u0625\u0650\u0646\u0652 \u0623\u064e\u0639\u0652\u0648\u064e\u0632\u064e \u0627\u0644\u0652\u0648\u064f\u0635\u064f\u0648\u0644\u064f \u0625\u0644\u064e\u064a\u0652\u0647\u0650 \u0648\u064e\u062a\u064e\u0639\u064e\u0630\u064e\u0651\u0631\u064e\u062a\u0652 \u0627\u0644\u0652\u0642\u064f\u062f\u0652\u0631\u064e\u0629\u064f \u0639\u064e\u0644\u064e\u064a\u0652\u0647\u0650 \u0648\u064e\u062f\u064e\u0627\u0639\u0650\u064a \u0627\u0644\u0652\u0648\u064e\u062c\u0652\u0647\u0650 \u0627\u0644\u0652\u0623\u064e\u0648\u064e\u0651\u0644\u0650 \u0647\u064f\u0648\u064e \u0627\u0644\u0631\u064e\u0651\u063a\u0652\u0628\u064e\u0629\u064f \u0648\u064e\u062f\u064e\u0627\u0639\u0650\u064a \u0627\u0644\u0652\u0648\u064e\u062c\u0652\u0647\u0650 \u0627\u0644\u062b\u064e\u0651\u0627\u0646\u0650\u064a \u0647\u064f\u0648\u064e \u0627\u0644\u0631\u064e\u0651\u0647\u0652\u0628\u064e\u0629\u064f \u0648\u064e\u0631\u064f\u0648\u0650\u064a\u064e \u0623\u064e\u0646\u064e\u0651\u0647\u064f \u0644\u064e\u0645\u064e\u0651\u0627 \u0646\u064e\u0632\u064e\u0644\u064e \u0642\u064e\u0648\u0652\u0644\u0647 \u062a\u064e\u0639\u064e\u0627\u0644\u064e\u0649 \u064a\u064e\u0627 \u0623\u064e\u064a\u064f\u0651\u0647\u064e\u0627 \u0627\u0644\u0646\u064e\u0651\u0627\u0633 \u0627\u062a\u064e\u0651\u0642\u064f\u0648\u0627 \u0631\u064e\u0628\u064e\u0651\u0643\u064f\u0645\u0652 \u0627\u0644\u064e\u0651\u0630\u0650\u064a \u062e\u064e\u0644\u064e\u0642\u064e\u0643\u064f\u0645\u0652 \u0645\u0650\u0646\u0652 \u0646\u064e\u0641\u0652\u0633\u064d \u0648\u064e\u0627\u062d\u0650\u062f\u064e\u0629\u064d \u0648\u064e\u062e\u064e\u0644\u064e\u0642\u064e \u0645\u0650\u0646\u0652\u0647\u064e\u0627 \u0632\u064e\u0648\u0652\u062c\u064e\u0647\u064e\u0627 \u0627\u0644\u0652\u062c\u064e\u0647\u0652\u0644\u0650 \u062a\u064e\u062e\u0652\u064a\u0650\u064a\u0644\u064f \u0625\u0646\u064e\u0651 \u0627\u0644\u0646\u0650\u0651\u0633\u064e\u0627\u0621\u064e \u0645\u064e\u062a\u064e\u0649 \u064a\u064f\u0646\u0652\u0647\u064e\u064a\u0652\u0646\u064e \u0639\u064e\u0646\u0652 \u062e\u064f\u0644\u064f\u0642\u064d \u0641\u064e\u0625\u0650\u0646\u064e\u0651\u0647\u064f \u0648\u064e\u0627\u062c\u0650\u0628\u064c \u0644\u064e\u0627 \u0628\u064f\u062f\u064e\u0651 \u0645\u064e\u0641\u0652\u0639\u064f\u0648\u0644\u064f",
+      "speakers": 1,
+      "recipe": {
+        "generator": "eval.mix",
+        "kind": "speech-only",
+        "seed": 2,
+        "source": "seg-ar-022"
+      }
+    },
+    {
+      "id": "spch-ar-03",
+      "path": "eval/data/mixes/spch-ar-03.wav",
+      "category": "speech-only",
+      "language": "ar",
+      "duration_s": 19.396,
+      "sample_rate": 16000,
+      "channels": 1,
+      "source_url": "https://huggingface.co/datasets/MBZUAI/ClArTTS/resolve/main/data/test-00000-of-00001.parquet",
+      "source_ids": [
+        "clartts:ch_10_arabic_tts_dataset_589.wav",
+        "clartts:ch_10_arabic_tts_dataset_593.wav",
+        "clartts:ch_10_arabic_tts_dataset_72.wav",
+        "clartts:ch_10_arabic_tts_dataset_78.wav"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "41111fe221c9310fe7ba6b76cac01d15e007dda0295e32d8be2928b2e04d699f",
+      "transcript": "\u0648\u064e\u0623\u064e\u0645\u064e\u0651\u0627 \u0645\u064e\u0646\u0652 \u0628\u064e\u062e\u0650\u0644\u064e \u0648\u064e\u0627\u0633\u0652\u062a\u064e\u063a\u0652\u0646\u064e\u0649 \u0648\u064e\u0643\u064e\u0630\u064e\u0651\u0628\u064e \u0628\u0650\u0627\u0644\u0652\u062d\u064f\u0633\u0652\u0646\u064e\u0649 \u0641\u064e\u0639\u0650\u0646\u0652\u062f\u064e \u0647\u064e\u0630\u064e\u0627 \u0642\u064e\u0627\u0644\u064e \u0627\u0628\u0652\u0646\u064f \u0639\u064e\u0628\u064e\u0651\u0627\u0633\u064d \u0631\u064e\u0636\u0650\u064a\u064e \u0627\u0644\u0644\u064e\u0651\u0647\u064f \u0639\u064e\u0646\u0652\u0647\u064f\u0645\u064e\u0627 \u064e\u0633\u064e\u0627\u062f\u064e\u0627\u062a\u064f \u0627\u0644\u0646\u064e\u0651\u0627\u0633\u0650 \u0641\u0650\u064a \u0627\u0644\u062f\u064f\u0651\u0646\u0652\u064a\u064e\u0627 \u0627\u0644\u0652\u0623\u064e\u0633\u0652\u062e\u0650\u064a\u064e\u0627\u0621\u064f \u0648\u064e\u0641\u0650\u064a \u0627\u0644\u0652\u0622\u062e\u0650\u0631\u064e\u0629\u0650 \u0627\u0644\u0652\u0623\u064e\u062a\u0652\u0642\u0650\u064a\u064e\u0627\u0621\u064f \u0641\u064e\u0645\u064e\u0636\u064e\u0631\u064e\u0651\u062a\u064f\u0647\u064f \u0644\u064e\u0647\u064e\u0627 \u062d\u064e\u062f\u064c\u0651 \u064a\u064e\u0642\u0650\u0641\u064f \u0639\u064e\u0644\u064e\u064a\u0652\u0647\u0650 \u0627\u0644\u0652\u0639\u064e\u0642\u0652\u0644\u064f \u0648\u064e\u0645\u0650\u0646\u064e \u0627\u0644\u0652\u0645\u064f\u062d\u064e\u0627\u0644\u0650 \u0645\u064f\u062c\u064e\u0627\u062f\u064e\u0644\u064e\u0629\u064f \u0630\u064e\u0648\u0650\u064a \u0627\u0644\u0652\u0645\u0650\u062d\u064e\u0627\u0644\u0650",
+      "speakers": 1,
+      "recipe": {
+        "generator": "eval.mix",
+        "kind": "speech-only",
+        "seed": 3,
+        "source": "seg-ar-023"
+      }
+    },
+    {
+      "id": "spch-en-01",
+      "path": "eval/data/mixes/spch-en-01.wav",
+      "category": "speech-only",
+      "language": "en",
+      "duration_s": 27.97,
+      "sample_rate": 16000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:3752-4943-0000",
+        "librispeech:3752-4943-0001",
+        "librispeech:3752-4943-0002"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "2887f787225ab9d01df7cab5d193a8d665459ebd139137cfc4100a15fe0506aa",
+      "transcript": "HE HAD BEEN A CLERK IN A BANKING HOUSE AND WAS TRANSPORTED FOR EMBEZZLEMENT THOUGH BY SOME GRAVE DOUBTS AS TO HIS GUILT WERE ENTERTAINED WHEN THE MUSTER BELL RANG AND THE GANG BROKE UP RUFUS DAWES ON HIS SILENT WAY TO HIS SEPARATE CELL OBSERVED A NOTABLE CHANGE OF CUSTOM IN THE DISPOSITION OF THE NEW CONVICT I'M NOT TO GO IN THERE SAYS THE EX BANK CLERK DRAWING BACK IN DISMAY FROM THE CLOUD OF FOUL FACES WHICH LOWERED UPON HIM",
+      "speakers": 1,
+      "recipe": {
+        "generator": "eval.mix",
+        "kind": "speech-only",
+        "seed": 1,
+        "source": "seg-en-021"
+      }
+    },
+    {
+      "id": "spch-en-02",
+      "path": "eval/data/mixes/spch-en-02.wav",
+      "category": "speech-only",
+      "language": "en",
+      "duration_s": 18.494,
+      "sample_rate": 16000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:3853-163249-0000",
+        "librispeech:3853-163249-0001"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "6e1ea3debd2ae72cf570449bdd4af4802f03886f495fb9c8d12f098a07350407",
+      "transcript": "HER MEETING WITH LETTY WAS INDESCRIBABLY TENDER AND THE DAYS THAT FOLLOWED WERE PRETTY EQUALLY DIVIDED BETWEEN HER AND HER BROTHER IN NURSING THE ONE AND LOVING THE OTHER BUT EVEN WHILE SHE ENJOYED EVERY HOUR OF LIFE AND BEGRUDGED THE TIME GIVEN TO SLEEP SHE FELT AS IF THE DREAM WAS TOO BEAUTIFUL TO LAST AND OFTEN SAID",
+      "speakers": 1,
+      "recipe": {
+        "generator": "eval.mix",
+        "kind": "speech-only",
+        "seed": 2,
+        "source": "seg-en-022"
+      }
+    },
+    {
+      "id": "spch-en-03",
+      "path": "eval/data/mixes/spch-en-03.wav",
+      "category": "speech-only",
+      "language": "en",
+      "duration_s": 20.22,
+      "sample_rate": 16000,
+      "channels": 1,
+      "source_url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "source_ids": [
+        "librispeech:422-122949-0000"
+      ],
+      "license": "CC BY 4.0",
+      "checksum_sha256": "65af26fdf6c04365e3177e25503b1321df3ad97b8e3982fadaaa1729281cdd74",
+      "transcript": "EVERY ELEVATION OF THE TYPE MAN HAS HITHERTO BEEN THE WORK OF AN ARISTOCRATIC SOCIETY AND SO IT WILL ALWAYS BE A SOCIETY BELIEVING IN A LONG SCALE OF GRADATIONS OF RANK AND DIFFERENCES OF WORTH AMONG HUMAN BEINGS AND REQUIRING SLAVERY IN SOME FORM OR OTHER",
+      "speakers": 1,
+      "recipe": {
+        "generator": "eval.mix",
+        "kind": "speech-only",
+        "seed": 3,
+        "source": "seg-en-023"
+      }
+    },
+    {
+      "id": "sil-nn-01",
+      "path": "eval/data/mixes/sil-nn-01.wav",
+      "category": "silence",
+      "language": "none",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "331ac2f1a6d27624df849ae82cb74b9c3b7fd3deac35b3d3fe15824d9bb29833",
+      "speakers": 0,
+      "recipe": {
+        "generator": "eval.mix",
+        "kind": "silence",
+        "seed": 1
+      },
+      "notes": "digitally silent clip: the pipeline must pass it through, D-014"
+    },
+    {
+      "id": "sil-nn-02",
+      "path": "eval/data/mixes/sil-nn-02.wav",
+      "category": "silence",
+      "language": "none",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "source_url": "https://github.com/siso-kh/Halalify",
+      "source_ids": [],
+      "license": "Generated by voiceiso (this repository); no third-party material (D-017)",
+      "checksum_sha256": "331ac2f1a6d27624df849ae82cb74b9c3b7fd3deac35b3d3fe15824d9bb29833",
+      "speakers": 0,
+      "recipe": {
+        "generator": "eval.mix",
+        "kind": "silence",
+        "seed": 2
+      },
+      "notes": "digitally silent clip: the pipeline must pass it through, D-014"
+    }
+  ]
+}

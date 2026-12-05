@@ -28,6 +28,7 @@ from eval.mix import (
     rms,
     rms_db,
     silence,
+    speakers_for,
     soft_clip,
     speech_only,
 )
@@ -205,6 +206,15 @@ def test_soft_clip_respects_its_ceiling() -> None:
     out = soft_clip(np.array([0.0, 1.0, -1.0, 5.0, -5.0], dtype=np.float32))
     assert np.max(np.abs(out)) <= 0.95 + 1e-6
     assert np.all(np.isfinite(out))
+
+
+def test_speaker_counts_follow_the_category() -> None:
+    # A bare bed has no voices, and a conversation always has two: the schema rejects else.
+    assert speakers_for("music-only", "music") == 0
+    assert speakers_for("silence", "silence") == 0
+    assert speakers_for("lecture-music", "mix") == 1
+    assert speakers_for("phone-noisy", "phone") == 1
+    assert speakers_for("conversation", "conversation") == 2
 
 
 def test_conversation_overlaps_two_turns() -> None:

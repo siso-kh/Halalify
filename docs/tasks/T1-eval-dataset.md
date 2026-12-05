@@ -208,7 +208,13 @@ this file.
       hashed before it exists; 1.6 re-derives and validates them against `ID_PATTERN` and the
       matrix instead of renaming files.
 
-- [ ] **1.6 Manifest assembly, normalisation, coverage**
+- [x] **1.6 Manifest assembly, normalisation, coverage**
+      plan: (a) `normalize_text.py` — one rule set for both languages, tested before it is
+      trusted; (b) `build_manifest.py` — read the mixes index plus the `eval/local` fragment,
+      take duration/sample rate/channels/checksum from the files themselves, attach provenance
+      from `sources.json`, order by category then id; (c) generate the committed
+      `eval/manifest.json` and get `--stats --strict` green at 50 clips; (d) tests for the rules,
+      the dedupe of the local fragment, and a byte-identical rebuild.
       change: `eval/build_manifest.py` (assigns ids `cat-lang-nn` in a stable order, fills
       duration/sr/channels/checksum from the files, copies transcript + recipe, merges the
       `eval/local/` fragment from `python -m eval.local --emit` when it is non-empty — D-022),
@@ -222,6 +228,29 @@ this file.
       `pytest tests/unit/test_normalize.py -q` (Arabic diacritics, punctuation, digits),
       rebuild twice → identical `sha256sum eval/manifest.json`.
       done: the matrix has no unexplained gaps and ids are stable across rebuilds.
+      evidence: `pytest -q` → **213 passed** (21 new normaliser tests, 14 new builder tests, plus
+      the speaker-count rule in the mixer). `python -m eval.build_manifest --strict --stats` →
+      every category at its target, `total: 50 clips, 21.4 min (shortest 12 s, longest 40.634 s)`,
+      `languages: en=20, ar=20, none=10`, `user-recorded 0 any -`. Validator CLI on the committed
+      file → `exit=0` under `--strict`. Two consecutive builds → the same
+      `sha256 9b16ca69…` for `eval/manifest.json`. `python -m eval.local --check` → exit 0,
+      "no user-provided clips". Independent re-read of the file: all 50 paths exist, every
+      checksum matches the bytes on disk, all 40 speech transcripts are non-empty after
+      normalisation, 28 SNR entries, 4 bed families, 0 user clips, 3 distinct source URLs
+      (20 LibriSpeech, 20 ClArTTS, 10 generated).
+      defect found: the first build was rejected by the schema because `music-only` clips carried
+      `speakers: 1` from the mixer's index; the count now comes from one `speakers_for()` rule
+      (0 for a bare bed, 2 for a conversation) and is tested, rather than from a default.
+      deviation: transcripts are stored raw; normalisation happens when text is scored (T2), which
+      is what the step says, so the manifest stays a faithful copy of the corpus reference.
+      deviation: a generated clip points its `source_url` at this repository and says so in the
+      licence field instead of borrowing a corpus URL — a synthesised bed has no upstream, and a
+      plausible-looking wrong URL is worse than an honest self-reference.
+      deviation: duration, sample rate and channel count are read from the WAV header (ffprobe as
+      a fallback for other containers) rather than copied from the mix index, which had already
+      been caught lying by one decimal and by the speaker count.
+      deviation: the `eval/local` fragment is merged in-process through `load_local()`, the same
+      function `--emit` writes from, so there is no intermediate file to get stale.
 
 - [ ] **1.7 Audit, report, one-command reproduction**
       change: `eval/make_dataset.py` (runs 1.2→1.6 and the validator), `eval/report.py` →
@@ -254,6 +283,33 @@ this file.
   (same file with one clip removed:)
   error: manifest.clips: category 'lecture-music' has 7 clip(s), target is 8
   exit=1
+```
+
+```
+1.6 manifest assembly, normalisation, coverage
+  $ .venv/bin/pytest -q
+  213 passed in 8.49s
+  $ .venv/bin/python -m eval.build_manifest --strict --stats
+  category            count  target  status
+  lecture-music           8       8  ok
+  news-bed                8       8  ok
+  spoken-instruments      6       6  ok
+  conversation            6       6  ok
+  phone-noisy             6       6  ok
+  music-only              8       8  ok
+  speech-only             6       6  ok
+  silence                 2       2  ok
+  user-recorded           0     any  -
+  total: 50 clips, 21.4 min (shortest 12 s, longest 40.634 s)
+  languages: en=20, ar=20, none=10
+  $ .venv/bin/python -m eval.validate_manifest eval/manifest.json --stats --strict
+  exit=0
+  $ sha256sum eval/manifest.json   # before and after a rebuild
+  9b16ca69f25dcdb49a7aef35dbe37afcf5f8a1b13b8abcfb96ca46b21a745a5e
+  9b16ca69f25dcdb49a7aef35dbe37afcf5f8a1b13b8abcfb96ca46b21a745a5e
+  $ .venv/bin/python -m eval.local --check
+  no user-provided clips (eval/local/index.json lists none)
+  exit=0
 ```
 
 ```
