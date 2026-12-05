@@ -167,3 +167,13 @@ committed (D-003 stands).
 `eval` optional extra (`pip install -e ".[eval]"`), never in the engine's runtime dependencies,
 so the shipped app and the reference engine stay light. Tests that need it are skipped with a
 clear message when the extra is absent.
+
+## D-020: The sung-nasheed category is dropped from the evaluation set
+**Status:** adopted (your decision, 2026-12-05)
+**Context:** no permissively licensed sung-Arabic material exists that a script can fetch, and
+synthesised singing would not test what the category is for. D-017 had proposed you supply clips.
+**Decision:** the category is removed from the coverage matrix; T1 delivers 50 clips across eight
+categories. `docs/reports/dataset.md` and every benchmark state that sung voice is out of scope.
+**Consequence:** a model that attenuates singing is not caught by this eval set. If sung material
+matters later, a new category can be added without touching the schema beyond one row, and the
+matrix targets move with it.
