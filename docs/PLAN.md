@@ -47,11 +47,15 @@ tests/                     pytest: unit + pipeline integration with a fake separ
 
 ## 3. Branch & test policy (applies to every task)
 
-* One task = one branch off `main`: `feat/T1-eval-dataset`, `feat/T2-eval-harness`,
-  `feat/T3-model-benchmark`, `feat/T4-reference-pipeline`, `feat/T5-model-optimization`,
-  `feat/T6-android-app`, `feat/T7-hardening`. `T0` scaffolding sits on `main`.
-* Nothing is merged to `main` without: (a) its tests green, (b) the acceptance evidence
-  pasted into its task file, (c) a short note in `DECISIONS.md`. Merge happens only on your word.
+* **`feat/*` → `dev` → `main`.** One task = one branch off `dev`: `feat/T1-eval-dataset`,
+  `feat/T2-eval-harness`, `feat/T3-model-benchmark`, `feat/T4-reference-pipeline`,
+  `feat/T5-model-optimization`, `feat/T6-android-app`, `feat/T7-hardening`. `T0` scaffolding
+  is merged into `dev`.
+* `dev` is the integration branch: a task merges there once its tests are green and the
+  acceptance evidence is in its task file. `main` receives `dev` only when the app runs end
+  to end; each such merge is logged in `CHANGELOG.md`.
+* Every commit on every branch is pushed as soon as it exists (`origin` = the backup).
+  Full rules and merge mechanics: `docs/WORKFLOW.md`.
 * Every feature is functional through a real entry point (CLI command and/or app screen),
   not just a library function: each task's definition of done names that entry point.
 * Tests are not optional and are not written after the fact to fit the result:
