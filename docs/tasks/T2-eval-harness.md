@@ -4,6 +4,48 @@
 
 Acceptance: one command produces a results table and per-clip outputs.
 
+## Plan (recorded before code)
+
+**What T2 leans on (already in `dev`).** `eval/manifest.json` — 50 clips with checksums,
+reference transcripts, mixing recipes and categories; `eval/normalize_text.py` — the single rule
+set for WER text; `eval/data/` — rebuilt from empty by `python -m eval.make_dataset`; and the
+three controls (`speech-only`, `music-only`, `silence`) that make a wrong metric visible.
+
+**What T2 adds.**
+
+| File | Purpose |
+| --- | --- |
+| `eval/harness.py` | `python -m eval.harness` — the gate command from `docs/PLAN.md` §4: loads the manifest, runs a `Pipeline`, writes results |
+| `eval/metrics.py` | attenuation, speech preservation, RTF, memory, artifact proxies — pure functions, no I/O, each with an analytic unit test |
+| `eval/asr.py` | one wrapper around the chosen ASR backend (D-025); model loaded once, returns normalised tokens |
+| `eval/results_report.py` | `results.json` → `report.md`: per-category table, run config, git sha, model hashes, honesty fields |
+| `eval/ab_export.py` | `ab/<clip>/{input,output,residual,music_ref}.wav` + a seeded `blind_key.json` written separately |
+
+**The `Pipeline` protocol.** `name`, `version`, `run(samples, sample_rate) -> samples`, same
+length in and out. T2 ships two implementations: `Passthrough` (identity — the calibration
+baseline) and `FakeSeparator` (deterministic, e.g. attenuates a known band by a known dB), so
+the metrics can be checked against a result whose true answer is known before any model is
+introduced. T3 plugs the real candidates into the same protocol.
+
+**Run identity and resumability.** A run is `eval/results/<run-id>/` where
+`<run-id> = <utc-stamp>-<git sha7>-<config hash>`; each clip's result is cached by
+`sha256(input audio) + config hash`, so `--resume` continues an interrupted run and re-running
+unchanged inputs costs seconds. A full-manifest Whisper pass is ~90 min on 2 vCPU, so runs are
+detached to `eval/results/<run-id>/run.log` and polled — never run inside one shell call.
+
+**Honesty rules (non-negotiable, they are the point of the harness).**
+
+* a clip with no reference transcript has `wer: null`, never `0`;
+* a metric that could not be computed is `null` with a reason string, and the report lists it;
+* every reported row carries the model/backend name and version that produced it;
+* the blind key never appears in the A/B filenames (only in `blind_key.json`).
+
+**Estimated effort per mini-step.** 2.1 ≈ 1 h · 2.2 ≈ 1.5 h · 2.3 ≈ 2 h (first model download)
+· 2.4 ≈ 1 h · 2.5 ≈ 0.5 h · 2.6 ≈ 1 h plus a ~90 min detached run.
+
+**Blocking question:** the WER backend. Options, cost and recommendation are in
+`DECISIONS.md` **D-025** (proposed) — mini-step 2.3 does not start until that is answered.
+
 ## Metrics, with exact definitions
 
 | Metric | Implementation | Sanity check |
@@ -40,6 +82,12 @@ Acceptance: one command produces a results table and per-clip outputs.
       check: `test_blind_key.py` — mapping is a bijection, key does not leak into filenames.
 - [ ] 2.6 Baseline calibration: run the passthrough pipeline over the whole manifest.
       check: deltas ≈ 0, attenuation 0 dB ± 0.3, artifacts 0 → the harness is trustworthy.
+
+## Evidence (filled while executing)
+
+```
+(nothing yet; 2.1 onward will record the exact command output here)
+```
 
 ## Notes
 Full-manifest Whisper + model runs exceed the 5-minute shell cap; the harness supports

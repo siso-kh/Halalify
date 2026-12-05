@@ -234,3 +234,29 @@ scoring time (T2), so the two sides can never be normalised differently.
 **Consequence:** the reference stays verifiable against the corpus and the rules stay testable in
 one place; a change to normalisation changes every reported WER, so it is a versioned decision,
 not a local tweak.
+
+## D-025: WER backend for the harness — faster-whisper `small` (int8, CPU)
+**Status:** proposed (needs your answer before T2 step 2.3)
+**Context:** "speech clarity" is priority 1 in the work statement, and its metric is WER delta
+between the input and the output. That needs an automatic transcriber that handles both English
+and Arabic. The harness must be reproducible months later, and the weights must be legally usable
+for research now and re-examined before distribution (D-002).
+**Options:**
+
+| Option | Licence | Size | Why / why not |
+| --- | --- | --- | --- |
+| **a. `faster-whisper` + CTranslate2, Whisper `small` multilingual, int8** | MIT code, MIT weights | ~250–500 MB, downloaded once into `eval/models/` (gitignored) | same numbers as OpenAI Whisper, 4× faster on CPU, one model covers en + ar |
+| b. `whisper.cpp` + GGML weights | MIT | similar | needs a prebuilt binary or a compiler, and its segment output has to be re-plumbed for our API |
+| c. Vosk small models | Apache-2.0 | smallest | noticeably weaker on noisy/band-limited Arabic, so the WER would measure the recogniser rather than the separator |
+| d. proxy only (STOI/PESQ) | MIT | tiny | no WER at all; the work statement's acceptance criterion is a WER delta, so this cannot replace it |
+
+**Recommendation:** option **a**. `small` is the smallest Whisper size that is usable on both
+languages; int8 keeps it inside this machine's 4 GB. It is a **development-time** dependency
+only — the Android app never ships it and never needs the network at runtime.
+**Cost:** one ~250–500 MB download; about 90 minutes for a full 50-clip run on 2 vCPU
+(input + output at 21.4 min each), so runs are detached and resumable (T2 plan).
+**Consequence if accepted:** T2 pins the model name and revision in every run config, reports WER
+per clip and per category, and the same protocol lets T3 compare separation models without
+touching the metric code. If you prefer another backend, only `eval/asr.py` changes.
+
+**Waiting on you:** say "use faster-whisper" (or name another option) and step 2.3 proceeds.
