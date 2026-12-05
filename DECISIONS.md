@@ -186,3 +186,24 @@ because silence would weaken the WER signal.
 **Consequence:** English 60 segments (22.6 min), Arabic 45 (14.8 min) — still far more than the
 ≈ 20 Arabic clips × 15 s the matrix needs. If Arabic coverage later needs to grow, `train`
 shards of ClArTTS add ~9.5 k utterances for the same licence, at a ~3 GB download.
+
+## D-022: Your own recordings are committed under `eval/local/` (D-003 carve-out)
+**Status:** adopted (your choice, 2026-12-05)
+**Context:** D-003 says evaluation audio is never committed, because it is either third-party or
+regenerable. Real nasheed/live material is neither: it cannot be synthesised credibly and no
+permissive corpus offers it. Without a place for it, every realism gap in the set stays open.
+**Decision:** `eval/local/` is the one committed audio folder. You drop 10–60 s mono/stereo
+WAV/FLAC clips there (≤ 20 MB each, ≤ 60 MB total) plus one entry per file in
+`eval/local/index.json` naming the licence you grant, the language, and optionally the content
+(`nasheed`, `crowd`, …). `eval/local.py` validates each entry against the same manifest schema,
+hashes the file, and emits a fragment that `build_manifest.py` merges (step 1.6). Such clips
+carry `source_url: "user-provided"` — the only non-URL source the schema accepts — and
+`path: "eval/local/…"`; both rules are enforced, so committed audio cannot hide in the
+gitignored data root and a generated clip cannot claim to be user-provided.
+**Category:** `user-recorded` (prefix `usr`) has **no target**: it is reported as its own row,
+so adding or removing clips never changes the 50-clip matrix, and `--strict` stays green.
+A user clip may instead be declared as a real matrix category when it genuinely fills that quota.
+**Consequence:** D-003 holds for third-party and generated audio (still never committed), the
+repository gains a small amount of real audio that a fresh clone can only get from git, and the
+report must separate user-recorded rows from the synthetic ones — no blending them into one
+attractive average. Third-party audio without a publishable licence stays forbidden.

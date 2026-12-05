@@ -27,6 +27,11 @@ SPOKEN_LANGUAGES = ("en", "ar")
 NO_LANGUAGE = "none"
 LANGUAGES = (*SPOKEN_LANGUAGES, NO_LANGUAGE)
 DATA_ROOT = "eval/data"
+#: User-provided clips are committed (D-022), so they live outside the gitignored data root.
+LOCAL_ROOT = "eval/local"
+#: The only non-URL `source_url` accepted: a clip the user recorded themselves.
+USER_SOURCE = "user-provided"
+USER_CATEGORY = "user-recorded"
 SNR_RANGE = (-30.0, 30.0)
 
 
@@ -36,9 +41,12 @@ class Category:
 
     name: str
     prefix: str
-    has_speech: bool
-    has_music: bool
-    target: int
+    #: None means "not asserted": a user clip may or may not carry speech/music, so the
+    #: matching schema fields stay optional instead of being guessed.
+    has_speech: bool | None
+    has_music: bool | None
+    #: None means "no fixed target": the category is reported but not part of the matrix.
+    target: int | None
 
 
 CATEGORY_LIST = (
@@ -50,15 +58,23 @@ CATEGORY_LIST = (
     Category("music-only", "mus", has_speech=False, has_music=True, target=8),
     Category("speech-only", "spch", has_speech=True, has_music=False, target=6),
     Category("silence", "sil", has_speech=False, has_music=False, target=2),
+    # User-recorded material (D-022). Variable size by design: it adds real-world realism
+    # without silently changing the 50-clip matrix targets.
+    Category(USER_CATEGORY, "usr", has_speech=None, has_music=None, target=None),
 )
 CATEGORIES = {category.name: category for category in CATEGORY_LIST}
 
 #: Speech over music: the category that carries both a transcript and an SNR.
 MIXED_CATEGORIES = tuple(
-    category.name for category in CATEGORY_LIST if category.has_speech and category.has_music
+    category.name
+    for category in CATEGORY_LIST
+    if category.has_speech is True and category.has_music is True
 )
-SPEECH_CATEGORIES = tuple(category.name for category in CATEGORY_LIST if category.has_speech)
-SILENT_CATEGORIES = tuple(category.name for category in CATEGORY_LIST if not category.has_speech)
+SPEECH_CATEGORIES = tuple(category.name for category in CATEGORY_LIST if category.has_speech is True)
+SILENT_CATEGORIES = tuple(category.name for category in CATEGORY_LIST if category.has_speech is False)
+VARIABLE_CATEGORIES = tuple(
+    category.name for category in CATEGORY_LIST if category.has_speech is None
+)
 
 #: Ids are `<category prefix>-<lang>-<nn>`; clips without speech use `nn` for the language.
 ID_PATTERN = re.compile(
@@ -146,7 +162,7 @@ class Stats:
         return {
             category.name: (self.counts.get(category.name, 0), category.target)
             for category in CATEGORY_LIST
-            if self.counts.get(category.name, 0) != category.target
+            if category.target is not None and self.counts.get(category.name, 0) != category.target
         }
 
 
@@ -167,6 +183,16 @@ class ValidationResult:
     @property
     def ok(self) -> bool:
         return not self.errors
+
+
+def is_user_clip(raw: dict[str, Any]) -> bool:
+    """True for a clip the user recorded themselves (D-022).
+
+    One marker decides both the provenance and the path rule, so a generated clip cannot claim
+    `user-provided` and a committed clip cannot hide in the gitignored data root.
+    """
+    recipe = raw.get("recipe")
+    return isinstance(recipe, dict) and recipe.get("generator") == USER_SOURCE
 
 
 def _is_number(value: Any) -> bool:
@@ -284,8 +310,13 @@ class _Checker:
         if not isinstance(license_name, str) or not license_name.strip():
             self.error("license", "must name the licence (an empty licence is unusable, D-003)")
         source_url = self.raw.get("source_url")
-        if not isinstance(source_url, str) or not source_url.startswith(("https://", "http://")):
-            self.error("source_url", "must be an http(s) URL")
+        if source_url == USER_SOURCE and is_user_clip(self.raw):
+            pass  # Own recording: no upstream URL exists, and inventing one would be a lie.
+        elif not isinstance(source_url, str) or not source_url.startswith(("https://", "http://")):
+            self.error(
+                "source_url",
+                f"must be an http(s) URL, or '{USER_SOURCE}' on a '{USER_CATEGORY}' clip",
+            )
         checksum = self.raw.get("checksum_sha256")
         if not isinstance(checksum, str) or not SHA256_PATTERN.match(checksum):
             self.error("checksum_sha256", "must be 64 lowercase hex characters")
@@ -304,8 +335,16 @@ class _Checker:
         if ".." in parts or raw_path.startswith("/"):
             self.error("path", "must be relative and stay inside the data directory")
             return
-        if not raw_path.startswith(DATA_ROOT + "/"):
-            self.error("path", f"must live under '{DATA_ROOT}/' (audio is never committed, D-003)")
+        # Two homes: generated audio under the gitignored data root, or a clip the user
+        # recorded, which is committed under eval/local/ (D-022). Nothing else is allowed.
+        if is_user_clip(self.raw):
+            if not raw_path.startswith(LOCAL_ROOT + "/"):
+                self.error("path", f"a user-provided clip must live under '{LOCAL_ROOT}/'")
+        elif not raw_path.startswith(DATA_ROOT + "/"):
+            self.error(
+                "path",
+                f"must live under '{DATA_ROOT}/' (generated audio is never committed, D-003)",
+            )
 
     def check_speech_fields(self) -> None:
         category = self.raw.get("category")
@@ -320,11 +359,13 @@ class _Checker:
         category = self.raw.get("category")
         music_type = self.raw.get("music_type")
         snr_db = self.raw.get("snr_db")
-        has_music = isinstance(category, str) and category in CATEGORIES and CATEGORIES[category].has_music
+        spec = CATEGORIES.get(category) if isinstance(category, str) else None
+        has_music = bool(spec and spec.has_music is True)
+        music_unknown = bool(spec and spec.has_music is None)
         if has_music:
             if not isinstance(music_type, str) or not music_type.strip():
                 self.error("music_type", f"category '{category}' needs a music_type")
-        elif music_type not in (None, ""):
+        elif not music_unknown and music_type not in (None, ""):
             self.error("music_type", f"category '{category}' has no music; drop music_type")
 
         if category in MIXED_CATEGORIES:
@@ -337,7 +378,10 @@ class _Checker:
                     f"{SNR_RANGE[0]:g}..{SNR_RANGE[1]:g} dB",
                 )
         elif snr_db is not None:
-            self.error("snr_db", f"category '{category}' is not a mix; drop snr_db")
+            self.error(
+                "snr_db",
+                f"category '{category}' is not a mix; drop snr_db rather than guess a SNR",
+            )
 
     def check_speakers(self) -> None:
         category = self.raw.get("category")
@@ -467,6 +511,8 @@ def validate_manifest(data: Any, *, strict: bool = False) -> ValidationResult:
     if not issues:
         level = "error" if strict else "warning"
         for category in CATEGORY_LIST:
+            if category.target is None:
+                continue
             count = stats.counts[category.name]
             if count != category.target:
                 issues.append(
@@ -506,6 +552,9 @@ def format_matrix(stats: Stats) -> str:
     lines = ["category" + " " * (width - 8) + "  count  target  status"]
     for category in CATEGORY_LIST:
         count = stats.counts[category.name]
+        if category.target is None:
+            lines.append(f"{category.name:<{width}}  {count:>5}  {'any':>6}  -")
+            continue
         status = "ok" if count == category.target else "MISSING"
         lines.append(f"{category.name:<{width}}  {count:>5}  {category.target:>6}  {status}")
     lines.append("")

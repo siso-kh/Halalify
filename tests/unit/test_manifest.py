@@ -60,6 +60,8 @@ def full_manifest() -> dict[str, Any]:
     """A manifest that meets every target, for the coverage tests."""
     clips: list[dict[str, Any]] = []
     for category in CATEGORY_LIST:
+        if category.target is None:
+            continue  # variable-size category (user-recorded), not part of the matrix
         for index in range(1, category.target + 1):
             spec = CATEGORIES[category.name]
             speech = spec.has_speech
@@ -112,7 +114,8 @@ def test_full_manifest_passes_strict() -> None:
     data = full_manifest()
     result = validate_manifest(data, strict=True)
     assert result.ok, result.errors
-    assert result.stats.total == sum(category.target for category in CATEGORY_LIST) == 50
+    fixed = [category.target for category in CATEGORY_LIST if category.target is not None]
+    assert result.stats.total == sum(fixed) == 50
     assert result.stats.gaps() == {}
     assert result.stats.languages["en"] > 0 and result.stats.languages["ar"] > 0
 

@@ -22,3 +22,5 @@ models/*.tflite
 
 # Local run logs (detached jobs)
 .logs/
+
+# eval/local/ is deliberately NOT ignored: user-recorded clips are committed (D-022)
