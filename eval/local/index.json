@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "note": "Clips you recorded yourself, committed with the repo (D-022). One entry per file; see eval/local/README.md for the rules and `python -m eval.local --check` to validate. Keep this list empty rather than guessing a licence.",
+  "clips": []
+}
