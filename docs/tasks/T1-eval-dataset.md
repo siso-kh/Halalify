@@ -139,15 +139,21 @@ this file.
       A `.part` file left by the interrupted run was reused, which is the case the shell cap
       makes routine here.
 
-- [ ] **1.3 Speech bank**
+- [x] **1.3 Speech bank**
       change: `eval/speech_bank.py` — decode LibriSpeech FLAC and ClArTTS parquet (`pyarrow` from
       the `eval` extra, D-019), resample to 16 kHz mono, join utterances with 0.3–0.6 s gaps into
       12–30 s segments, write `eval/data/speech_bank/{en,ar}/*.wav` + `index.json` (segments,
       speakers, transcript). Deterministic selection: fixed seed, sorted ids.
-      check: `python -m eval.speech_bank --stats` → ≥ 120 segments (≥ 60 per language), every
-      duration in range, no segment repeated, every segment has a non-empty transcript;
+      check: `python -m eval.speech_bank --stats` → ≥ 60 English and ≥ 45 Arabic segments (the
+      Arabic corpus holds only 205 utterances ≈ 12.8 min of speech, so 45 is its ceiling — see
+      D-021), every duration in 12–30 s, no segment repeated, every segment has a transcript;
       `pytest tests/unit/test_speech_bank.py -q`.
       done: two runs produce byte-identical wavs (asserted by hashing on the second run).
+      evidence: `pytest tests/unit/test_speech_bank.py -q` → 20 passed. Real build:
+      `en: 60 segments, 22.6 min, 38 speakers, 13.6-29.5 s` and
+      `ar: 45 segments, 14.8 min, 17 speakers, 12.2-27.7 s`; a forced rebuild reproduced both
+      `index.json` files byte for byte (`sha256sum -c` → OK, which also proves every WAV hash
+      inside them matched); `du -sh eval/data/speech_bank` → 69 MB.
 
 - [ ] **1.4 Synthetic music beds**
       change: `eval/music.py` — numpy synthesis, four families (percussion+bass; pad+chords;

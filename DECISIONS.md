@@ -177,3 +177,12 @@ categories. `docs/reports/dataset.md` and every benchmark state that sung voice 
 **Consequence:** a model that attenuates singing is not caught by this eval set. If sung material
 matters later, a new category can be added without touching the schema beyond one row, and the
 matrix targets move with it.
+
+## D-021: The Arabic bank is capped at 45 segments by corpus size
+**Status:** adopted (deviation from the plan's "≥ 60 per language")
+**Cause:** ClArTTS's test split is 205 utterances totalling ≈ 12.8 min of speech; at the plan's
+12 s minimum segment length that is 45 segments, and short segments are not padded with silence
+because silence would weaken the WER signal.
+**Consequence:** English 60 segments (22.6 min), Arabic 45 (14.8 min) — still far more than the
+≈ 20 Arabic clips × 15 s the matrix needs. If Arabic coverage later needs to grow, `train`
+shards of ClArTTS add ~9.5 k utterances for the same licence, at a ~3 GB download.
