@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+
+# Local toolchain (downloaded ffmpeg)
+.tools/
+
+# Audio data, models, outputs — never committed
+eval/data/
+eval/results/
+models/*.onnx
+models/*.th
+models/*.pt
+models/*.tflite
+*.part

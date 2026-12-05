@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voiceiso"
+version = "0.1.0"
+description = "Voice-only isolation engine: remove music and beats, keep speech intact."
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+voiceiso = "voiceiso.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["voiceiso*", "eval*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: needs real model weights (not run by default)",
+]
+addopts = "-q"
