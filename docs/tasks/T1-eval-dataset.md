@@ -155,7 +155,7 @@ this file.
       `index.json` files byte for byte (`sha256sum -c` → OK, which also proves every WAV hash
       inside them matched); `du -sh eval/data/speech_bank` → 69 MB.
 
-- [ ] **1.4 Synthetic music beds**
+- [x] **1.4 Synthetic music beds**
       change: `eval/music.py` — numpy synthesis, four families (percussion+bass; pad+chords;
       Karplus–Strong pluck "oud"; bowed strings), 6 beds each 30–60 s at 48 kHz, seeded, peak
       normalised to −3 dBFS; `--list`, `--make`.
@@ -163,6 +163,14 @@ this file.
       at the expected fundamental per family; no sample above the normalisation target; length
       exact; different seeds differ.
       done: `eval/data/music/` holds 24 beds, re-running changes no hashes.
+      evidence: `pytest tests/unit/test_music.py -q` → 20 passed (also asserts each family's
+      energy sits in its own band, that the pluck has real tonal peaks, and that families
+      differ from each other). Real build: `24 beds, 40 s each` in 10.6 s; every bed is
+      `−3.00 dBFS` at 48 kHz; a forced rebuild reproduced `eval/data/music/index.json` byte for
+      byte (`sha256sum -c` → OK); `du -sh eval/data/music` → 88 MB.
+      deviation: the first draft filtered with a per-sample IIR loop, which was far too slow in
+      pure Python; `_lowpass` now shapes the spectrum with an FFT Butterworth curve and the
+      Karplus–Strong recurrence runs one period per numpy block. Same music, ~30× faster.
 
 - [ ] **1.5 Mixer, phone chain and controls**
       change: `eval/mix.py` — RMS-based SNR mixing (speech level fixed, bed scaled to the
