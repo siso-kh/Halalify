@@ -28,6 +28,7 @@ from typing import Any
 
 from .base import Separator
 from .dsp import DspBaseline
+from .htdemucs import WEIGHTS_URL, HtdemucsSeparator
 
 #: Where separator weights live. Gitignored: a checkpoint is not source code.
 MODELS_DIR_ENV = "VOICEISO_MODELS_DIR"
@@ -81,7 +82,22 @@ class ModelEntry:
 
     @property
     def available(self) -> bool:
-        return self.builder is not None and self.unavailable is None
+        """Buildable here and now: a builder exists, nothing blocks it, and its weights are present."""
+        if self.builder is None or self.unavailable is not None:
+            return False
+        path = self.weights_path()
+        return path is None or path.is_file()
+
+    def blocked_reason(self) -> str | None:
+        """Why this candidate cannot be built, or None when it can — for a report row."""
+        if self.unavailable is not None:
+            return self.unavailable
+        if self.builder is None:
+            return "no builder registered"
+        path = self.weights_path()
+        if path is not None and not path.is_file():
+            return f"weights missing at {path} (fetch {self.weights_url})"
+        return None
 
     def weights_path(self) -> Path | None:
         """Where this candidate's weights belong, or None for a weight-free separator."""
@@ -143,11 +159,15 @@ ENTRIES: dict[str, ModelEntry] = {
             kind="neural",
             version="4.0.1",
             license=_HTDEMUCS,
-            builder=None,
-            weights_url="https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th",
+            builder=HtdemucsSeparator,
+            weights_url=WEIGHTS_URL,
+            weights_sha256="8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4",
+            weights_bytes=84_141_911,
             parameters=41_000_000,
-            note="quality reference; 4 stems, vocals is used and the rest is discarded",
-            unavailable="wrapper and weights land in T3 step 3.3",
+            note=(
+                "quality reference; 4 stems, only vocals is kept; benchmarked at its 7.8 s "
+                "segment rather than the product's 480 ms chunk (D-027)"
+            ),
         ),
     )
 }
@@ -176,13 +196,9 @@ def get(name: str) -> ModelEntry:
 def load(name: str) -> Separator:
     """Build the separator for `name`, or explain exactly why it cannot be built here."""
     entry = get(name)
-    if entry.builder is None:
-        raise ModelUnavailable(f"{entry.id}: {entry.unavailable or 'no builder registered'}")
-    expected = entry.weights_path()
-    if expected is not None and not expected.is_file():
-        raise ModelUnavailable(
-            f"{entry.id}: weights missing at {expected} (fetch {entry.weights_url})"
-        )
+    reason = entry.blocked_reason()
+    if reason is not None:
+        raise ModelUnavailable(f"{entry.id}: {reason}")
     separator = entry.builder()
     if separator.spec.name != entry.id and not separator.spec.name.startswith(entry.id):
         raise ModelUnavailable(
@@ -215,7 +231,7 @@ def describe(name: str) -> dict[str, Any]:
         "kind": entry.kind,
         "version": entry.version,
         "available": entry.available,
-        "unavailable_reason": entry.unavailable,
+        "unavailable_reason": entry.blocked_reason(),
         "parameters": entry.parameters,
         "weights_url": entry.weights_url,
         "weights_sha256": entry.weights_sha256,

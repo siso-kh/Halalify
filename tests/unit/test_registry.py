@@ -42,15 +42,38 @@ def test_the_baseline_loads_and_is_the_registered_identity() -> None:
     assert "dsp-baseline" in available()
 
 
-def test_a_candidate_that_cannot_be_built_explains_why() -> None:
+def test_a_candidate_that_cannot_be_built_explains_why(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("VOICEISO_MODELS_DIR", str(tmp_path))
     assert "htdemucs" not in available()
-    with pytest.raises(ModelUnavailable, match="3.3"):
+    with pytest.raises(ModelUnavailable, match="weights missing"):
         load("htdemucs")
 
 
-def test_describe_is_json_safe_and_records_the_verdict() -> None:
+def test_a_candidate_is_available_only_when_its_weights_are(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("VOICEISO_MODELS_DIR", str(tmp_path))
+    assert not get("htdemucs").available
+    assert get("htdemucs").blocked_reason() and "weights missing" in get("htdemucs").blocked_reason()
+    # A file at the recorded path is enough for `available`; loading it is a separate step.
+    path = get("htdemucs").weights_path()
+    assert path is not None
+    path.write_bytes(b"not really the checkpoint")
+    assert get("htdemucs").available
+    assert "htdemucs" in available()
+    assert get("htdemucs").blocked_reason() is None
+
+
+def test_describe_is_json_safe_and_records_the_verdict(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("VOICEISO_MODELS_DIR", str(tmp_path))
     payload = describe("htdemucs")
     assert payload["license"]["verdict"] == "research-only"
+    assert payload["available"] is False
+    assert payload["weights_present"] is False
     assert payload["unavailable_reason"]
     json.dumps(payload)  # a report writer must be able to serialise it
 

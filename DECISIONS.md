@@ -322,3 +322,27 @@ The diagnosis tool scores a stem against its own transcript, never against the o
 **Consequence:** the conversation absolute WER is not evidence about a recogniser or a transcript,
 and no separator is expected to "fix" it; T4/T5 decisions are made on deltas. If speaker-aware
 scoring is ever needed, the honest upgrade is diarisation + cpWER, which is out of Phase 1 scope.
+
+## D-027: Neural separators are benchmarked at their native segment, not at the app's 480 ms chunk
+**Status:** accepted (2026-12-06)
+**Context:** the separator contract is per chunk, and the product's chunk is 480 ms
+(`base.DEFAULT_CHUNK_MS`). htdemucs was trained on 39/5 s = 7.8 s segments and its transformer
+attends across the whole segment; a 480 ms chunk is out of distribution and would measure the
+wrapper's chunking, not the model.
+**Options:**
+
+| Option | What it would mean | Why / why not |
+| --- | --- | --- |
+| a. **force every candidate to 480 ms** | one column, directly comparable to the app | measures a model outside its receptive field; htdemucs would look worse than it is and the benchmark would answer the wrong question |
+| **b. benchmark each model at its native segment, record `chunk_ms` per row** | the quality question ("how good can this model be on our set?") is answered honestly; the run config carries the chunk so a row is never ambiguous | chosen |
+| c. benchmark both sizes | the real answer, but doubles the neural runtime for every candidate in a step that is already the expensive one | deferred to T4/T5, where the streaming design has to commit to a chunk |
+
+**Decision:** the harness's `SeparatorPipeline` keeps `chunk_ms` explicit; the C0 DSP baseline runs
+at 480 ms (its 3 s floor history makes it insensitive to chunking, and it *is* a shippable
+candidate), and C1 htdemucs runs at `segment_s = 7.8`, recorded in its `SeparatorSpec.extra`. Every
+report row states its chunk size, and **no quality comparison is made between rows with different
+chunk sizes** without saying so.
+**Consequence:** the benchmark measures the best each model can do, not the product's eventual
+streaming behaviour. T4/T5 must re-measure the winner at the production chunk; if quality collapses
+there, the answer is buffering with algorithmic latency (emit 7.8 s windows) rather than a smaller
+chunk. Measured here: htdemucs RTF 0.45 / 1 574 MB peak RSS at 7.8 s segments on 4 vCPU.

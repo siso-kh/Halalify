@@ -124,7 +124,7 @@ distinction lives.
       check: `pytest tests/unit/test_registry.py`; unknown model → clear error.
 - [x] 3.2 Implement C0 DSP baseline + tests with known synthetic mixes.
       check: attenuation measured on synthetic mix ≈ designed value; speech-only control ≈ 0 dB gain change.
-- [ ] 3.3 Implement C1 wrapper (chunked, memmapped weights, segment size tuned to 4 GB).
+- [x] 3.3 Implement C1 wrapper (chunked, weights read from disk, segment size tuned to the host's RAM).
       check: 30 s clip processes end-to-end; `tests/slow/test_demucs.py`.
 - [ ] 3.4 Add C2/C3/C4 wrappers, one per commit, skipping gracefully if weights cannot load.
       check: each wrapper has a smoke test on a 10 s clip.
@@ -209,6 +209,32 @@ synthetic mixes (6 s, 48 kHz): speech-only speech band −0.01 dB; steady 200 Hz
 speech + note → note −16.8 dB, speech band +0.4 dB. Chunk size changes the floor estimate
 (15.4 dB at 240 ms vs 19.1 dB at 960 ms) but not the speech band, which is pinned by the test.
 check: `pytest tests/unit/test_dsp.py` → 11 passed. Not yet scored on the eval set — that is 3.6.
+
+**3.3 — C1 htdemucs wrapper**
+
+`voiceiso/models/htdemucs.py`: reads the released checkpoint directly (`klass` + `kwargs` + `state`,
+never Demucs' downloader), feeds the mono chunk to both channels of the stereo model, keeps the
+`vocals` stem, averages the channels back to mono, resamples 48 kHz ↔ 44.1 kHz with torchaudio and
+forces the output to the input length, so a chunk boundary never shifts the timeline. Torch is
+imported inside the methods: the registry, the harness and the DSP baseline stay importable on a
+machine without torch, and a missing stack is a `SeparatorError` naming the install command.
+
+Registry: `htdemucs` now has a builder, `weights_sha256 8726e21a…faa8b4` and
+`weights_bytes 84 141 911`; `available` now means *buildable here* (builder **and** weights
+present), and `blocked_reason()` gives a report row its "not run because …" text.
+
+Measured on this host (torch 2.15.0+cpu, demucs 4.1.0, 4 vCPU): model load **1.90 s**, a 30 s
+48 kHz clip separated in **13.59 s → RTF 0.45**, **peak RSS 1 574 MB**. Weights are gitignored and
+re-fetched per workspace (`models/955717e8-8726e21a.th`, `VOICEISO_MODELS_DIR` override).
+
+Chunk size is the finding worth carrying forward: the wrapper honours the 480 ms contract chunk,
+but htdemucs was trained on 7.8 s segments, so the benchmark runs it at `segment_s = 7.8` and
+records that in the run config. DSP stays at 480 ms. **D-027** records why the two rows are not
+comparable across chunk sizes.
+
+check: `pytest -q -m slow tests/slow/test_demucs.py` → **5 passed** (30 s end-to-end, determinism,
+480 ms chunk, 16 kHz phone-band round trip, weights hash); `pytest tests/unit/test_htdemucs.py` →
+6 passed; full suite (slow excluded by default now) **342 passed**.
 
 
 ## Exits

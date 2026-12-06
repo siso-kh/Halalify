@@ -13,6 +13,7 @@ from .base import (
     separate_chunk,
 )
 from .dsp import DspBaseline, DspConfig
+from .htdemucs import HtdemucsSeparator
 from .registry import (
     ENTRIES,
     License,
@@ -32,6 +33,7 @@ __all__ = [
     "PRODUCT_SAMPLE_RATE",
     "DspBaseline",
     "DspConfig",
+    "HtdemucsSeparator",
     "License",
     "ModelEntry",
     "ModelUnavailable",

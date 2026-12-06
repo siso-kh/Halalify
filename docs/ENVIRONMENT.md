@@ -12,6 +12,7 @@ remote `siso-kh/Halalify`.
 | `/dev/kvm` | absent | **no Android emulator** |
 | Java / Android SDK | not installed | APK build needs ~2–3 GB and a Gradle bootstrap |
 | Python | 3.12.3, pip 24.0 | work statement asks 3.11+ → satisfied |
+| torch / demucs | 2.15.0+cpu / 4.1.0 (CPU wheels) | `pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu` then `pip install -e '.[separators]'`; htdemucs runs at RTF 0.45 here (D-027) |
 | ffmpeg/ffprobe | not installed (apt available) | install in T0 |
 | Network | available (pypi, github, huggingface) | downloads allowed during setup; never at runtime |
 | Shell | sync, 5-minute cap | long jobs must be detached to a log file and polled |
