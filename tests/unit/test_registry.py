@@ -1,0 +1,90 @@
+"""T3 step 3.1: one registry, and every candidate carries a licence verdict."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from voiceiso.models.base import Separator
+from voiceiso.models.registry import (
+    VERDICTS,
+    ModelUnavailable,
+    UnknownModel,
+    available,
+    describe,
+    entries,
+    get,
+    load,
+    models_dir,
+)
+
+
+def test_every_candidate_has_a_licence_verdict_with_evidence() -> None:
+    assert entries(), "the registry must not be empty"
+    for entry in entries():
+        assert entry.license.verdict in VERDICTS, entry.id
+        assert entry.license.source.strip(), entry.id
+        assert entry.license.checked.strip(), entry.id
+        assert entry.license.summary.strip(), entry.id
+
+
+def test_unknown_model_lists_the_known_ones() -> None:
+    with pytest.raises(UnknownModel, match="dsp-baseline"):
+        get("demucs-mega")
+
+
+def test_the_baseline_loads_and_is_the_registered_identity() -> None:
+    separator = load("dsp-baseline")
+    assert isinstance(separator, Separator)
+    assert separator.spec.name == "dsp-baseline"
+    assert "dsp-baseline" in available()
+
+
+def test_a_candidate_that_cannot_be_built_explains_why() -> None:
+    assert "htdemucs" not in available()
+    with pytest.raises(ModelUnavailable, match="3.3"):
+        load("htdemucs")
+
+
+def test_describe_is_json_safe_and_records_the_verdict() -> None:
+    payload = describe("htdemucs")
+    assert payload["license"]["verdict"] == "research-only"
+    assert payload["unavailable_reason"]
+    json.dumps(payload)  # a report writer must be able to serialise it
+
+
+def test_weights_path_uses_the_override_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("VOICEISO_MODELS_DIR", str(tmp_path / "weights"))
+    path = get("htdemucs").weights_path()
+    assert path is not None
+    assert path.parent == tmp_path / "weights"
+    assert path.name.endswith(".th")
+
+
+def test_default_weights_directory_is_models(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("VOICEISO_MODELS_DIR", raising=False)
+    assert models_dir() == Path("models")
+
+
+def test_a_builder_that_returns_another_model_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    from voiceiso.models import registry
+
+    class Impostor:
+        spec = type("S", (), {"name": "something-else", "version": "1", "extra": {}})()
+
+        def separate(self, chunk, sample_rate):  # pragma: no cover - never called
+            return chunk
+
+        def reset(self) -> None:  # pragma: no cover
+            pass
+
+    original = registry.ENTRIES["dsp-baseline"]
+    monkeypatch.setitem(
+        registry.ENTRIES,
+        "dsp-baseline",
+        type(original)(**{**original.__dict__, "builder": Impostor}),
+    )
+    with pytest.raises(ModelUnavailable, match="not this candidate"):
+        load("dsp-baseline")

@@ -16,6 +16,9 @@ eval/data/
 eval/results/
 # ASR weights downloaded by the harness (D-025): 464 MB, re-fetched on demand
 eval/models/
+# Separator checkpoints (T3): fetched at build time, hashed in the registry, never committed.
+# Root only: `voiceiso/models/` is source code and must stay tracked.
+/models/
 models/*.onnx
 models/*.th
 models/*.pt

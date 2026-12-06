@@ -114,10 +114,15 @@ distinction lives.
       - [x] 3.0.6 Record the outcome in `DECISIONS.md` (D-025 follow-up result) and state in the
             report which backend the T3 benchmark's WER column will use.
             check: numbers traceable to `eval/results/asr/<backend>.json`.
-- [ ] 3.1 `Separator` interface finalised (`chunk → chunk`, stateful-safe, streaming-friendly)
+- [x] 3.0b **Attribute the two hard clips** (follow-up asked for after 3.0): `conv-en-01` and
+      `inst-ar-01` score 47–97 % on every backend. Rebuild them from their stems and score each
+      part, so the number is attributed to the mix instead of blamed on the reference.
+      check: `docs/reports/hard-clips-diagnosis.md`, and every caveat rendered in
+      `docs/reports/asr-backends.md` is derived from the clip's recipe, not a hand-written list.
+- [x] 3.1 `Separator` interface finalised (`chunk → chunk`, stateful-safe, streaming-friendly)
       plus `models/registry.py` (name → loader, license metadata, weights hash).
       check: `pytest tests/unit/test_registry.py`; unknown model → clear error.
-- [ ] 3.2 Implement C0 DSP baseline + tests with known synthetic mixes.
+- [x] 3.2 Implement C0 DSP baseline + tests with known synthetic mixes.
       check: attenuation measured on synthetic mix ≈ designed value; speech-only control ≈ 0 dB gain change.
 - [ ] 3.3 Implement C1 wrapper (chunked, memmapped weights, segment size tuned to 4 GB).
       check: 30 s clip processes end-to-end; `tests/slow/test_demucs.py`.
@@ -163,6 +168,47 @@ between backends, which is why WER is reported per language and never pooled int
 
 Host noted on 2026-12-06: 4 vCPU / 8 GB (the earlier 2 vCPU / 4 GB in `docs/ENVIRONMENT.md` no
 longer holds; that file is updated).
+
+**3.0b — why `conv-en-01` and `inst-ar-01` score 47–97 %**
+
+Built `eval/asr_diagnose.py`: it rebuilds a clip from the stems the generator used (same
+`eval.mix` functions), scores each stem against **its own** transcript, then the collage without
+the bed, then a bed sweep — and writes `docs/reports/hard-clips-diagnosis.md`. Tests:
+`tests/eval/test_asr_diagnose.py` → 8 passed (own-transcript rule, dataset overlap reproduced,
+requested level kept, report deterministic).
+
+```
+conv-en-01  source A alone 4.88 % · source B alone 9.30 %   (references match their audio)
+            both voices, no bed 48.00 % · +10 dB 49.60 % · 0 dB 44.80 % · −5 dB 40.00 %
+inst-ar-01  speech alone 14.71 % · +10 dB 23.53 % · 0 dB 70.59 % · −5 dB 120.59 %
+```
+
+So neither clip is a harness bug: `conv-en-01` is two speakers summed in one channel (the bed adds
+nothing on top — the overlap already costs ~48 %), and `inst-ar-01` is a pluck-oud bed at 0 dB SNR,
+where the same recogniser goes 14.7 % → 70.6 % purely as the bed approaches the speech level.
+
+The benchmark now records a `caveats` list per clip **derived from the recipe**
+(`overlap: true`, `snr_db <= 0`) and renders an "absolute WER that belongs to the clip" section;
+tests in `tests/eval/test_asr_caveats.py` → 6 passed. Recorded as D-026.
+
+**3.1 — separator contract and registry**
+
+`voiceiso/models/base.py` (protocol + `run_stream`), `voiceiso/models/registry.py` (row per
+candidate: builder, weights URL/sha256/size, licence verdict), `eval/model_pipeline.py` (chunked
+adapter). The length rule is enforced, not trusted: a separator that changes its length, returns
+non-finite samples, takes stereo, integer samples or the wrong rate gets a `SeparatorError` naming
+the numbers. A candidate that cannot be built raises `ModelUnavailable` with the recorded reason
+(`htdemucs` → "wrapper and weights land in T3 step 3.3") instead of disappearing.
+check: `pytest tests/unit/test_separator.py tests/unit/test_registry.py` → 20 passed.
+
+**3.2 — C0 DSP baseline**
+
+`voiceiso/models/dsp.py`: STFT gate whose floor is the 10th percentile of the last 3 s per bin
+(minimum statistics), so a stationary bed is attenuated and a transient one is not. Measured on
+synthetic mixes (6 s, 48 kHz): speech-only speech band −0.01 dB; steady 200 Hz note −19.9 dB;
+speech + note → note −16.8 dB, speech band +0.4 dB. Chunk size changes the floor estimate
+(15.4 dB at 240 ms vs 19.1 dB at 960 ms) but not the speech band, which is pinned by the test.
+check: `pytest tests/unit/test_dsp.py` → 11 passed. Not yet scored on the eval set — that is 3.6.
 
 
 ## Exits
