@@ -128,6 +128,9 @@ distinction lives.
       check: 30 s clip processes end-to-end; `tests/slow/test_demucs.py`.
 - [ ] 3.4 Add C2/C3/C4 wrappers, one per commit, skipping gracefully if weights cannot load.
       check: each wrapper has a smoke test on a 10 s clip.
+      **status:** attempted C2 (Zenodo IPv6-only here → unreachable) and the quantized MDX bag
+      (`diffq` will not build on Python 3.12); both recorded under Evidence. Next: multi-file
+      weights + unquantized `mdx_extra`, or an IPv4 route to Zenodo.
 - [ ] 3.5 License audit file `docs/reports/model-licenses.md` with exact quotes and links.
       check: every shipped/compared model row has a license verdict: `redistributable`,
       `research-only`, or `unknown` — no blanks.
@@ -235,6 +238,25 @@ comparable across chunk sizes.
 check: `pytest -q -m slow tests/slow/test_demucs.py` → **5 passed** (30 s end-to-end, determinism,
 480 ms chunk, 16 kHz phone-band round trip, weights hash); `pytest tests/unit/test_htdemucs.py` →
 6 passed; full suite (slow excluded by default now) **342 passed**.
+
+**3.4 — optional candidates: two attempts, both blocked by this host (recorded, not skipped)**
+
+* **C2 open-unmix `umxhq` vocals.** The official checkpoint is on Zenodo
+  (`zenodo.org/records/3370489/files/vocals-b62c91ce.pth`), and `zenodo.org` resolves to **IPv6 only**
+  in this workspace (`2001:1458:…`) while the host has no IPv6 route: every fetch returned HTTP 504
+  or no connection at all (`curl -4` and `-6` both fail; `huggingface.co` and
+  `dl.fbaipublicfiles.com` answer 200). The package itself installs (`openunmix 1.3.0`). C2 is
+  therefore **not run: weights unreachable**, and no mirror is substituted for the DOI-hosted file
+  because an unverified copy is not the model the licence audit talks about (D-002).
+* **C4 MDX-Net (`mdx_extra_q`, quantized).** The bag is on the reachable
+  `dl.fbaipublicfiles.com` host, but its checkpoints load only through `diffq`, and `diffq` fails to
+  build a wheel on Python 3.12 here (`ERROR: Failed building wheel for diffq`). The unquantized
+  `mdx_extra` bag is the fallback; both are 4-checkpoint bags, so the registry needs multi-file
+  weights before either can be registered (`verify_weights` hashes one file per candidate today).
+
+Next for 3.4: either wait for an IPv4 route to Zenodo, or add multi-file weights to the registry
+and take `mdx_extra` (no `diffq`) as the third candidate. Neither is a code defect; both are
+environment constraints, and the benchmark report will say which candidates were runnable here.
 
 
 ## Exits

@@ -21,7 +21,8 @@ eval-wer = ["faster-whisper>=1.1"]
 eval-asr-compare = ["vosk>=0.3", "pywhispercpp>=1.5"]
 # Eval-only: the neural separators T3 compares (step 3.3). CPU wheels; the app does not ship this
 # stack (T5 exports a graph or picks a smaller model). Weights are fetched separately (registry).
-separators = ["torch>=2.0", "torchaudio>=2.0", "demucs>=4.0"]
+separators = ["torch>=2.0", "torchaudio>=2.0", "demucs>=4.0", "openunmix>=1.3"]
+# C4 (MDX-Net quantized) additionally needs `diffq`, which has no Python 3.12 wheel here.
 
 [project.scripts]
 voiceiso = "voiceiso.cli:main"
