@@ -110,9 +110,15 @@ class DspBaseline:
             return np.zeros(0, dtype=np.float32)
 
         window, hop = self.config.window, self.config.hop
-        padded_length = window + ((max(audio.size, 1) - 1) // hop) * hop
+        # A chunk has to be *fully overlapped* before it is divided by the window sum: with only
+        # one analysis window, the first samples of a frame sit under a near-zero window value and
+        # dividing by it amplifies them. Pre-padding by window - hop gives every sample of the
+        # real audio the same number of overlapping frames, so the normalisation is flat.
+        pad = window - hop
+        covered = pad + audio.size + pad
+        padded_length = window + max(0, (covered - window + hop - 1) // hop) * hop
         padded = np.zeros(padded_length, dtype=np.float32)
-        padded[: audio.size] = audio
+        padded[pad : pad + audio.size] = audio
         frames = 1 + (padded_length - window) // hop
 
         spectra = np.empty((frames, window // 2 + 1), dtype=np.complex64)
@@ -142,6 +148,7 @@ class DspBaseline:
 
         # Overlap-add divides by the summed analysis window squared, so a flat signal stays flat
         # (a synthesis window would do it too, at the cost of a second window multiply).
-        safe = np.where(normalisation > 1e-8, normalisation, 1.0)
-        result = output / safe
-        return np.ascontiguousarray(result[: audio.size], dtype=np.float32)
+        window_sum = normalisation[pad : pad + audio.size]
+        safe = np.where(window_sum > 1e-8, window_sum, 1.0)
+        result = output[pad : pad + audio.size] / safe
+        return np.ascontiguousarray(result, dtype=np.float32)

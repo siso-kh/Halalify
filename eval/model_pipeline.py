@@ -25,27 +25,38 @@ from voiceiso.models.registry import load
 
 @dataclass
 class SeparatorPipeline:
-    """A separator, chunked the way the app chunks it, behind `Pipeline.run`."""
+    """A separator, chunked the way the app chunks it, behind `Pipeline.run`.
+
+    `spec` is a plain dict on purpose: the harness records `vars(pipeline)` in the run config, so
+    everything a reader needs (which separator, which chunk, which weights) has to be JSON-safe,
+    and the separator object itself is kept under a leading underscore so it is not picked up.
+    """
 
     separator: Separator
     chunk_ms: float = DEFAULT_CHUNK_MS
     name: str = field(init=False)
     version: str = field(init=False)
+    spec: dict[str, object] = field(init=False)
 
     def __post_init__(self) -> None:
-        self.name = self.separator.spec.name
-        self.version = self.separator.spec.version
+        separator = self.separator
+        self.name = separator.spec.name
+        self.version = separator.spec.version
+        self.spec = {"id": separator.spec.id, **separator.spec.extra}
+        # Keep the object out of `vars()`: a report config must serialise to JSON.
+        object.__setattr__(self, "_separator", separator)
+        del self.__dict__["separator"]
+
+    @property
+    def separator_object(self) -> Separator:
+        return self._separator
 
     @property
     def config(self) -> dict[str, object]:
-        return {
-            "separator": self.separator.spec.id,
-            "chunk_ms": self.chunk_ms,
-            **self.separator.spec.extra,
-        }
+        return {"separator": self._separator.spec.id, "chunk_ms": self.chunk_ms, **self.spec}
 
     def run(self, samples: np.ndarray, sample_rate: int) -> np.ndarray:
-        return run_stream(self.separator, samples, sample_rate, chunk_ms=self.chunk_ms)
+        return run_stream(self._separator, samples, sample_rate, chunk_ms=self.chunk_ms)
 
 
 def build_pipeline(name: str, *, chunk_ms: float = DEFAULT_CHUNK_MS) -> SeparatorPipeline:

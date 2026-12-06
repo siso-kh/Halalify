@@ -105,6 +105,48 @@ def fit_length(samples: np.ndarray, length: int) -> np.ndarray:
     return np.pad(samples, (0, length - samples.size))
 
 
+def vocals_from_model(
+    model,
+    audio: np.ndarray,
+    sample_rate: int,
+    *,
+    model_rate: int,
+    segment_s: float,
+    overlap: float,
+    device: str,
+    vocals_index: int,
+) -> np.ndarray:
+    """The one inference path shared by every Demucs wrapper (C1 and C4, step 3.4).
+
+    Resample to the model rate, run the model on a stereo copy of the mono chunk, keep the vocals
+    stem, average its channels back to mono, resample to the input rate and fit the length. Kept in
+    one place so the two candidates cannot drift apart in what they measure.
+    """
+    torch, torchaudio, apply_model = torch_stack()
+    mono = torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32)).unsqueeze(0)  # (1, n)
+    if sample_rate != model_rate:
+        mono = torchaudio.functional.resample(mono, sample_rate, model_rate)
+    # The models are stereo and were trained on stereo; mono goes to both channels.
+    mix = mono.repeat(2, 1).unsqueeze(0)  # (1, channels, n)
+    with torch.inference_mode():
+        stems = apply_model(
+            model,
+            mix,
+            device=device,
+            shifts=0,  # no shift augmentation: deterministic, and twice as fast
+            split=True,
+            overlap=overlap,
+            segment=segment_s,
+            progress=False,
+        )
+    # (batch, sources, channels, n) -> the vocals stem, both channels averaged back to mono
+    vocals = stems[0, vocals_index].float().mean(dim=0).unsqueeze(0)  # (1, n)
+    if sample_rate != model_rate:
+        vocals = torchaudio.functional.resample(vocals, model_rate, sample_rate)
+    result = fit_length(vocals.squeeze(0).numpy().astype(np.float32, copy=False), audio.size)
+    return np.ascontiguousarray(result, dtype=np.float32)
+
+
 class HtdemucsSeparator:
     """Runs htdemucs on each chunk and returns its vocals stem, resampled back to the input rate."""
 
@@ -187,26 +229,13 @@ class HtdemucsSeparator:
         audio = np.asarray(chunk, dtype=np.float32)
         if audio.size == 0:
             return np.zeros(0, dtype=np.float32)
-        torch = self._torch
-        mono = torch.from_numpy(np.ascontiguousarray(audio)).unsqueeze(0)  # (1, n)
-        if sample_rate != self.model_rate:
-            mono = self._torchaudio.functional.resample(mono, sample_rate, self.model_rate)
-        # The model is stereo and was trained on stereo; mono goes to both channels.
-        mix = mono.repeat(2, 1).unsqueeze(0)  # (1, channels, n)
-        with torch.inference_mode():
-            stems = self._apply_model(
-                self._model,
-                mix,
-                device=self.device,
-                shifts=0,  # no shift augmentation: deterministic, and twice as fast
-                split=True,
-                overlap=self.overlap,
-                segment=self.segment_s,
-                progress=False,
-            )
-        # (batch, sources, channels, n) -> the vocals stem, both channels averaged back to mono
-        vocals = stems[0, self._vocals_index].float().mean(dim=0).unsqueeze(0)  # (1, n)
-        if sample_rate != self.model_rate:
-            vocals = self._torchaudio.functional.resample(vocals, self.model_rate, sample_rate)
-        result = fit_length(vocals.squeeze(0).numpy().astype(np.float32, copy=False), audio.size)
-        return np.ascontiguousarray(result, dtype=np.float32)
+        return vocals_from_model(
+            self._model,
+            audio,
+            sample_rate,
+            model_rate=self.model_rate,
+            segment_s=self.segment_s,
+            overlap=self.overlap,
+            device=self.device,
+            vocals_index=self._vocals_index,
+        )

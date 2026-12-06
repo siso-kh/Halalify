@@ -29,6 +29,9 @@ from typing import Any
 from .base import Separator
 from .dsp import DspBaseline
 from .htdemucs import WEIGHTS_URL, HtdemucsSeparator
+from .mdx import BASE_URL as MDX_BASE_URL
+from .mdx import WEIGHTS as MDX_WEIGHTS
+from .mdx import MdxExtraSeparator
 
 #: Where separator weights live. Gitignored: a checkpoint is not source code.
 MODELS_DIR_ENV = "VOICEISO_MODELS_DIR"
@@ -76,17 +79,19 @@ class ModelEntry:
     weights_url: str | None = None
     weights_sha256: str | None = None
     weights_bytes: int | None = None
+    #: Extra checkpoints of a multi-file candidate (a Demucs bag is four models, not one).
+    #: (url, sha256, bytes) each; the primary file above is the first member of the set.
+    weights_extra: tuple[tuple[str, str, int], ...] = ()
     parameters: int | None = None
     note: str = ""
     unavailable: str | None = None
 
     @property
     def available(self) -> bool:
-        """Buildable here and now: a builder exists, nothing blocks it, and its weights are present."""
+        """Buildable here and now: a builder exists, nothing blocks it, and every weight is present."""
         if self.builder is None or self.unavailable is not None:
             return False
-        path = self.weights_path()
-        return path is None or path.is_file()
+        return all(path.is_file() for path in self.weights_paths())
 
     def blocked_reason(self) -> str | None:
         """Why this candidate cannot be built, or None when it can — for a report row."""
@@ -94,16 +99,27 @@ class ModelEntry:
             return self.unavailable
         if self.builder is None:
             return "no builder registered"
-        path = self.weights_path()
-        if path is not None and not path.is_file():
-            return f"weights missing at {path} (fetch {self.weights_url})"
+        for path, (url, _, _) in zip(self.weights_paths(), self.weights_files()):
+            if not path.is_file():
+                return f"weights missing at {path} (fetch {url})"
         return None
 
+    def weights_files(self) -> tuple[tuple[str, str | None, int | None], ...]:
+        """Every weight file this candidate needs, primary first: (url, sha256, bytes)."""
+        files: list[tuple[str, str | None, int | None]] = []
+        if self.weights_url is not None:
+            files.append((self.weights_url, self.weights_sha256, self.weights_bytes))
+        files.extend(self.weights_extra)
+        return tuple(files)
+
+    def weights_paths(self) -> tuple[Path, ...]:
+        """Where the weight files belong, in the same order as `weights_files`."""
+        return tuple(models_dir() / Path(url).name for url, _, _ in self.weights_files())
+
     def weights_path(self) -> Path | None:
-        """Where this candidate's weights belong, or None for a weight-free separator."""
-        if self.weights_url is None:
-            return None
-        return models_dir() / Path(self.weights_url).name
+        """The primary weight file (or None for a weight-free separator)."""
+        paths = self.weights_paths()
+        return paths[0] if paths else None
 
 
 def models_dir() -> Path:
@@ -138,6 +154,17 @@ _HTDEMUCS = License(
     checked="2026-12-06",
 )
 
+_MDX_EXTRA = License(
+    verdict=RESEARCH_ONLY,
+    summary=(
+        "Demucs v4 code is MIT; the mdx_extra checkpoints are released from the same research-only "
+        "model repository as htdemucs (trained on MUSDB18, non-commercial) and carry no explicit "
+        "redistribution grant; research benchmark only until the terms are re-checked (D-002)"
+    ),
+    source="https://github.com/facebookresearch/demucs (LICENSE) + dl.fbaipublicfiles.com model card",
+    checked="2026-12-06",
+)
+
 #: Evaluation order from the T3 plan: baseline first, then the quality reference, then the
 #: optional lighter/heavier candidates. `unavailable` is a first-class outcome, not a failure.
 ENTRIES: dict[str, ModelEntry] = {
@@ -167,6 +194,26 @@ ENTRIES: dict[str, ModelEntry] = {
             note=(
                 "quality reference; 4 stems, only vocals is kept; benchmarked at its 7.8 s "
                 "segment rather than the product's 480 ms chunk (D-027)"
+            ),
+        ),
+        ModelEntry(
+            id="mdx-extra",
+            name="MDX-Net, mdx_extra bag, vocals stem (C4)",
+            kind="neural",
+            version="4.0.1",
+            license=_MDX_EXTRA,
+            builder=MdxExtraSeparator,
+            weights_url=MDX_BASE_URL + MDX_WEIGHTS[0][0],
+            weights_sha256=MDX_WEIGHTS[0][1],
+            weights_bytes=MDX_WEIGHTS[0][2],
+            weights_extra=tuple(
+                (MDX_BASE_URL + name, sha, size) for name, sha, size in MDX_WEIGHTS[1:]
+            ),
+            parameters=None,
+            note=(
+                f"classical counterpart to C1: {len(MDX_WEIGHTS)} checkpoints combined as a bag "
+                "(670 MB); the quantized mdx_extra_q is not loadable on Python 3.12 here; "
+                "benchmarked at its 7.8 s segment (D-027)"
             ),
         ),
     )
@@ -208,18 +255,25 @@ def load(name: str) -> Separator:
 
 
 def verify_weights(entry: ModelEntry) -> str:
-    """Hash the candidate's weights and compare with the recorded digest."""
-    path = entry.weights_path()
-    if path is None or not path.is_file():
-        raise ModelUnavailable(f"{entry.id}: no weights to verify at {path}")
-    if entry.weights_sha256 is None:
-        raise ModelUnavailable(f"{entry.id}: no sha256 recorded for its weights")
-    actual = sha256_file(path)
-    if actual != entry.weights_sha256:
-        raise ModelUnavailable(
-            f"{entry.id}: weights hash mismatch: recorded {entry.weights_sha256}, got {actual}"
-        )
-    return actual
+    """Hash every weight file and compare with the recorded digests; returns the primary hash.
+
+    All files are checked, not just the first: a multi-checkpoint bag whose second member was
+    re-downloaded from somewhere else is a different model, and the report must not imply otherwise.
+    """
+    files = entry.weights_files()
+    if not files:
+        raise ModelUnavailable(f"{entry.id}: no weights to verify")
+    for path, (_, expected, _) in zip(entry.weights_paths(), files):
+        if not path.is_file():
+            raise ModelUnavailable(f"{entry.id}: no weights to verify at {path}")
+        if expected is None:
+            raise ModelUnavailable(f"{entry.id}: no sha256 recorded for {path.name}")
+        actual = sha256_file(path)
+        if actual != expected:
+            raise ModelUnavailable(
+                f"{entry.id}: weights hash mismatch for {path.name}: recorded {expected}, got {actual}"
+            )
+    return files[0][1] or ""
 
 
 def describe(name: str) -> dict[str, Any]:
@@ -236,7 +290,17 @@ def describe(name: str) -> dict[str, Any]:
         "weights_url": entry.weights_url,
         "weights_sha256": entry.weights_sha256,
         "weights_bytes": entry.weights_bytes,
-        "weights_present": bool(entry.weights_path() and entry.weights_path().is_file()),
+        "weights_present": entry.available and bool(entry.weights_files()),
+        "weights_files": [
+            {
+                "name": Path(url).name,
+                "url": url,
+                "sha256": sha,
+                "bytes": size,
+                "present": path.is_file(),
+            }
+            for path, (url, sha, size) in zip(entry.weights_paths(), entry.weights_files())
+        ],
         "license": {
             "verdict": entry.license.verdict,
             "summary": entry.license.summary,

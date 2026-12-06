@@ -132,3 +132,18 @@ def test_config_is_frozen_and_named() -> None:
     assert config.window == 1024
     with pytest.raises(Exception):
         config.window = 2048  # type: ignore[misc]
+
+
+def test_a_chunked_pass_never_amplifies_the_signal() -> None:
+    """Regression found by the 3.6 benchmark: chunk edges must not be boosted by the window sum.
+
+    With a single analysis window, the first samples of a chunk sit under a near-zero window value;
+    dividing by that sum multiplied them by ~100 (peak 118 on a real music clip). The fix pads each
+    chunk by `window - hop` so every real sample sees the same number of overlapping frames.
+    """
+    rng = np.random.default_rng(7)
+    noise = (0.05 * rng.standard_normal(int(SR * 2.0))).astype(np.float32)
+    output = run_stream(DspBaseline(), noise, SR)  # 480 ms chunks
+    assert output.shape == noise.shape
+    assert float(np.max(np.abs(output))) <= float(np.max(np.abs(noise))) * 1.02
+    assert np.all(np.isfinite(output))

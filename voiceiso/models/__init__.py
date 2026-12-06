@@ -14,6 +14,7 @@ from .base import (
 )
 from .dsp import DspBaseline, DspConfig
 from .htdemucs import HtdemucsSeparator
+from .mdx import MdxExtraSeparator
 from .registry import (
     ENTRIES,
     License,
@@ -35,6 +36,7 @@ __all__ = [
     "DspConfig",
     "HtdemucsSeparator",
     "License",
+    "MdxExtraSeparator",
     "ModelEntry",
     "ModelUnavailable",
     "Separator",

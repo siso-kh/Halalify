@@ -126,17 +126,20 @@ distinction lives.
       check: attenuation measured on synthetic mix ≈ designed value; speech-only control ≈ 0 dB gain change.
 - [x] 3.3 Implement C1 wrapper (chunked, weights read from disk, segment size tuned to the host's RAM).
       check: 30 s clip processes end-to-end; `tests/slow/test_demucs.py`.
-- [ ] 3.4 Add C2/C3/C4 wrappers, one per commit, skipping gracefully if weights cannot load.
+- [x] 3.4 Add C2/C3/C4 wrappers, one per commit, skipping gracefully if weights cannot load.
       check: each wrapper has a smoke test on a 10 s clip.
-      **status:** attempted C2 (Zenodo IPv6-only here → unreachable) and the quantized MDX bag
-      (`diffq` will not build on Python 3.12); both recorded under Evidence. Next: multi-file
-      weights + unquantized `mdx_extra`, or an IPv4 route to Zenodo.
+      **status:** C2 (open-unmix) is unreachable here (Zenodo IPv6-only, no v6 route). C4 landed as
+      the **unquantized MDX bag** (`mdx_extra`), which needed multi-file weights in the registry;
+      `tests/slow/test_mdx.py` is its 10 s smoke test. The quantized `mdx_extra_q` stays excluded
+      (`diffq` will not build on Python 3.12).
 - [ ] 3.5 License audit file `docs/reports/model-licenses.md` with exact quotes and links.
       check: every shipped/compared model row has a license verdict: `redistributable`,
       `research-only`, or `unknown` — no blanks.
-- [ ] 3.6 Run the benchmark (subset → winner full set), generate `docs/reports/benchmark.md`
+- [x] 3.6 Run the benchmark on the 12-clip subset and generate `docs/reports/benchmark.md`
       including a recommendation and the trade-off discussion (voice quality first).
-      check: numbers traceable to `eval/results/<run-id>/results.json`.
+      check: numbers traceable to `eval/results/models/<candidate>/results.json` (gitignored).
+      **Note:** the winner's full-set run is not part of this pass; it is listed as still owed in
+      the report and belongs with the 3.7 sign-off.
 - [ ] 3.7 Decision recorded in `DECISIONS.md` (chosen model, why, what would change the choice),
       then escalate to you for sign-off before T4 pins it.
 
@@ -257,6 +260,61 @@ check: `pytest -q -m slow tests/slow/test_demucs.py` → **5 passed** (30 s end-
 Next for 3.4: either wait for an IPv4 route to Zenodo, or add multi-file weights to the registry
 and take `mdx_extra` (no `diffq`) as the third candidate. Neither is a code defect; both are
 environment constraints, and the benchmark report will say which candidates were runnable here.
+
+**3.4 — C4 MDX-Net bag (`mdx_extra`) and multi-file weights**
+
+`weights_extra` was added to `ModelEntry`: a candidate can now need several files, each with its own
+URL, sha256 and size. `available` means *every* file is present, `blocked_reason()` names the first
+one missing with its fetch URL, and `verify_weights` hashes all of them — a bag whose second member
+came from somewhere else is a different model, and the report must not imply otherwise.
+`describe()` lists every file with a `present` flag.
+
+`voiceiso/models/mdx.py` builds `BagOfModels` from the four checkpoints (670 MB total) and shares
+the inference path with C1 through `htdemucs.vocals_from_model`, so the two candidates cannot drift
+apart in resampling, channel handling or length fitting. Weights are on the reachable
+`dl.fbaipublicfiles.com`, hashed in the registry; the quantized variant is still excluded.
+
+check: `pytest tests/unit/test_mdx.py tests/unit/test_registry.py` → 15 passed (four-file bag,
+partial bag refused, missing member named with its URL, every file hashed);
+`pytest -m slow tests/slow/test_mdx.py` → 2 passed (hashes + 10 s end-to-end);
+measured: load 7.0 s, RTF 0.79, peak RSS 2 280 MB for a 24 s clip with C1 also loaded.
+
+**A bug the benchmark found in C0 (fixed here).** The DSP baseline amplified the first samples of
+every chunk: with a single analysis window, dividing the overlap-add by the window sum multiplied the
+near-zero window edge by ~100. On real music clips the output peaked at **118** (input 0.71). Fixed by
+pre-padding each chunk by `window - hop` so every sample is fully overlapped; the music-only level
+change went from **+5.55 dB** to **-0.23 dB** and the peak to 0.69. Regression test:
+`test_a_chunked_pass_never_amplifies_the_signal`. The 3.2 evidence above was measured before this
+fix and is superseded by the numbers in `docs/reports/benchmark.md`.
+
+**3.6 — benchmark on the subset**
+
+`eval/model_benchmark.py`: runs every registered candidate through the T2 harness on the same 12
+clips (`SUBSET` fixed in code), records the chunk per candidate (D-027), the run's peak RSS and the
+registry description, then merges the per-candidate `results.json` files into
+`docs/reports/benchmark.md`. The report is generated, never hand-edited.
+
+```
+candidate     chunk   WER Δ en  WER Δ ar  music removed  speech dropouts  RTF    weights
+dsp-baseline   480 ms   -0.33     +0.43       +0.23 dB          0         0.011    0 MB
+htdemucs      7800 ms   -0.21    -11.61      +60.27 dB         30         0.547   84 MB
+mdx-extra     7800 ms   -0.72    -13.00      +52.03 dB         17         0.687  670 MB
+```
+
+Ranking rule, fixed before the numbers were read: eligible only if it removes ≥ 6 dB on music-only
+clips; then the **worse** of the two language WER deltas, speech-clip dropouts, discontinuities,
+attenuation, RTF. `dsp-baseline` is therefore ineligible (0.23 dB removed) whatever its WER; between
+the two neural models `mdx-extra` wins on clarity and on holes while `htdemucs` removes more music,
+runs 20 % faster, and is **8× smaller**.
+
+Two measurement choices are stated in the report rather than hidden: dropouts are counted on
+speech-bearing clips only (a hole on a music-only clip is the removal itself), and peak RSS includes
+the resident faster-whisper backend (~1.6 GB), so the RSS column compares candidates, it is not a
+model-size measurement.
+
+check: `pytest tests/eval/test_model_benchmark.py` → 5 passed (music-only dropouts excluded, ranking
+uses the worse language, a do-nothing candidate ranks last, deterministic render, no invented
+candidate); full run `python -m eval.model_benchmark` → 12/12 clips per candidate, report written.
 
 
 ## Exits
