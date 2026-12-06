@@ -132,7 +132,7 @@ distinction lives.
       the **unquantized MDX bag** (`mdx_extra`), which needed multi-file weights in the registry;
       `tests/slow/test_mdx.py` is its 10 s smoke test. The quantized `mdx_extra_q` stays excluded
       (`diffq` will not build on Python 3.12).
-- [ ] 3.5 License audit file `docs/reports/model-licenses.md` with exact quotes and links.
+- [x] 3.5 License audit file `docs/reports/model-licenses.md` with exact quotes and links.
       check: every shipped/compared model row has a license verdict: `redistributable`,
       `research-only`, or `unknown` — no blanks.
 - [x] 3.6 Run the benchmark on the 12-clip subset and generate `docs/reports/benchmark.md`
@@ -286,6 +286,24 @@ pre-padding each chunk by `window - hop` so every sample is fully overlapped; th
 change went from **+5.55 dB** to **-0.23 dB** and the peak to 0.69. Regression test:
 `test_a_chunked_pass_never_amplifies_the_signal`. The 3.2 evidence above was measured before this
 fix and is superseded by the numbers in `docs/reports/benchmark.md`.
+
+**3.5 — licence audit**
+
+`docs/reports/model-licenses.md` audits code and weights separately, quotes the rights holders and
+links each quote: the Demucs maintainer on issue #327 ("the model weights are not covered by the MIT
+license, and are provided only for scientific purposes"), the same author's README declining to grant
+a weight licence, the MUSDB18-HQ Zenodo terms ("educational purposes only … should not be used for any
+commercial purpose"), and the Open-Unmix README (umxl explicitly CC BY-NC-SA 4.0, umxhq trained on
+MUSDB18-HQ). Verdicts: C0 `redistributable`; C1 and C4 `research-only`; C2 `research-only` and not
+measured (host unreachable); C3/C5 `unknown`, never fetched.
+
+The audit is prose a human reviews, so a test keeps it honest: `tests/unit/test_licenses_doc.py`
+checks that every registry candidate has a row carrying its registered verdict, that the two key
+quotes are present, that D-002 is referenced, and that every evidence link is https.
+
+**What it changes:** the benchmark is legitimate research use, but **no neural candidate may ship
+yet** — so T4/T5 must not assume the winner is distributable, and the D-002 options (permission,
+permissive-data fine-tune, DSP-only, or on-device separation off) stay with the user.
 
 **3.6 — benchmark on the subset**
 

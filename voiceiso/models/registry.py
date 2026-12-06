@@ -150,7 +150,10 @@ _HTDEMUCS = License(
         "redistribution grant for commercial use; permitted for this research benchmark only "
         "until the terms are re-checked before shipping (D-002)"
     ),
-    source="https://github.com/facebookresearch/demucs (LICENSE) + weights card",
+    source=(
+        "https://github.com/facebookresearch/demucs (LICENSE) + issue #327 + adefossez/demucs "
+        "README; audited in docs/reports/model-licenses.md"
+    ),
     checked="2026-12-06",
 )
 
@@ -161,7 +164,10 @@ _MDX_EXTRA = License(
         "model repository as htdemucs (trained on MUSDB18, non-commercial) and carry no explicit "
         "redistribution grant; research benchmark only until the terms are re-checked (D-002)"
     ),
-    source="https://github.com/facebookresearch/demucs (LICENSE) + dl.fbaipublicfiles.com model card",
+    source=(
+        "https://github.com/facebookresearch/demucs (LICENSE) + issue #327, and the MUSDB18-HQ "
+        "terms (Zenodo 3338373); audited in docs/reports/model-licenses.md"
+    ),
     checked="2026-12-06",
 )
 
