@@ -288,3 +288,37 @@ reported per language and never pooled into one headline number; an Arabic delta
 is inside the recognisers' disagreement and is not evidence on its own.
 **What would change the choice:** a backend that beats faster-whisper `small` on both languages, or
 a `medium`/`large` that fits this machine's time budget and moves Arabic WER materially.
+
+## D-026: Two hard clips in the ASR benchmark are hard inputs, not a broken reference
+**Status:** accepted (2026-12-06)
+**Context:** after step 3.0, `conv-en-01` and `inst-ar-01` scored 47–97 % WER on **all three**
+backends, which looks like a corrupt transcript or a broken metric. Both are in the T3 subset, so
+every model comparison would inherit the doubt.
+**Options:**
+
+| Option | What it would mean | Why / why not |
+| --- | --- | --- |
+| a. **Rebuild the reference / rewrite the scoring rule** | change the eval set or the metric until the number looks better | rejected: the eval set is never tuned against a model (D-003/D-019), and the references were verified, not assumed |
+| b. **Drop the two clips** | a cleaner-looking table | rejected: they are the only conversation and Arabic spoken-instruments rows in the subset; dropping them hides the two hardest conditions the product must survive |
+| **c. Measure why, then keep both and say so** | decompose the clip, attribute the number, record a caveat | chosen |
+
+**Evidence** (`docs/reports/hard-clips-diagnosis.md`, re-runnable with
+`python -m eval.asr_diagnose --report`; every stem scored against *its own* transcript):
+
+* `conv-en-01`: source A alone **4.88 %**, source B alone **9.30 %** — the reference matches its
+  audio. The two voices summed in one channel, with the music removed, already score **48.00 %**,
+  and adding the bed moves it between 40 and 50 % either way. The clip is a single-channel mix of
+  two simultaneous speakers; no single-stream transcript can reproduce either order or both
+  voices, so this is a property of the mix.
+* `inst-ar-01`: the dry Arabic stem scores **14.71 %**, then **23.53 %** at +10 dB SNR, **70.59 %**
+  at 0 dB and **120.59 %** at −5 dB with the same plucked-oud bed. The clip is recorded at 0 dB
+  (bed as loud as the speech) by design; the 64.7 % is the acoustic cost of that level.
+
+**Decision:** keep both clips, keep the WER definition (the harness always scores a *delta* against
+the same input, so a clip that starts at 65 % is still a usable measurement). `eval/asr_benchmark.py`
+derives a `caveats` list **from each clip's recipe** (`overlap: true`, `snr_db <= 0`) and the
+generated report renders them, so the reason travels with the number; nothing is keyed to clip ids.
+The diagnosis tool scores a stem against its own transcript, never against the other speaker's words.
+**Consequence:** the conversation absolute WER is not evidence about a recogniser or a transcript,
+and no separator is expected to "fix" it; T4/T5 decisions are made on deltas. If speaker-aware
+scoring is ever needed, the honest upgrade is diarisation + cpWER, which is out of Phase 1 scope.

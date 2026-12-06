@@ -11,9 +11,9 @@ differ — per language and per category, because that is where "best" changes.
 
 | backend              | runtime                                     | licence                                                                   | size en | size ar | peak RSS MB |
 | -------------------- | ------------------------------------------- | ------------------------------------------------------------------------- | ------- | ------- | ----------- |
-| faster-whisper-small | faster-whisper 1.2 (CTranslate2, int8, CPU) | MIT (faster-whisper + CTranslate2 + Whisper weights), verified 2026-12-06 | 927 MB  | 927 MB  | 1624.8      |
-| whisper-cpp-base     | whisper.cpp (GGML base, 4 threads, CPU)     | MIT (whisper.cpp code and OpenAI Whisper weights), verified 2026-12-06    | 141 MB  | 141 MB  | 721.7       |
-| vosk                 | vosk (Kaldi, one model per language, CPU)   | Apache-2.0 (vosk-api code); models Apache-2.0, verified 2026-12-06        | 68 MB   | 666 MB  | 1034.0      |
+| faster-whisper-small | faster-whisper 1.2 (CTranslate2, int8, CPU) | MIT (faster-whisper + CTranslate2 + Whisper weights), verified 2026-12-06 | 927 MB  | 927 MB  | 1623.8      |
+| whisper-cpp-base     | whisper.cpp (GGML base, 4 threads, CPU)     | MIT (whisper.cpp code and OpenAI Whisper weights), verified 2026-12-06    | 141 MB  | 141 MB  | 723.2       |
+| vosk                 | vosk (Kaldi, one model per language, CPU)   | Apache-2.0 (vosk-api code); models Apache-2.0, verified 2026-12-06        | 68 MB   | 666 MB  | 1037.6      |
 
 ## Score on the T3 subset
 
@@ -21,9 +21,9 @@ Pooled WER (total edit operations ÷ total reference words) over the scored clip
 
 | backend              | WER en  | WER ar  | WER all | RTF p50 | load   | scored |
 | -------------------- | ------- | ------- | ------- | ------- | ------ | ------ |
-| faster-whisper-small | 16.33 % | 33.33 % | 20.57 % | 0.141   | 1.10 s | 9/12   |
-| whisper-cpp-base     | 19.60 % | 53.03 % | 27.92 % | 0.067   | 0.10 s | 9/12   |
-| vosk                 | 28.14 % | 41.67 % | 31.51 % | 0.093   | 0.69 s | 9/12   |
+| faster-whisper-small | 16.33 % | 33.33 % | 20.57 % | 0.161   | 1.16 s | 9/12   |
+| whisper-cpp-base     | 19.60 % | 53.03 % | 27.92 % | 0.075   | 0.10 s | 9/12   |
+| vosk                 | 28.14 % | 41.67 % | 31.51 % | 0.118   | 0.93 s | 9/12   |
 
 ## Best backend per situation
 
@@ -39,6 +39,17 @@ Pooled WER (total edit operations ÷ total reference words) over the scored clip
 A category where every backend agrees to within a few tenths of a point is a category
 the metric can be trusted on; a category where they disagree wildly is one where the
 separator's WER delta would say more about the recogniser than about the separator.
+
+## Absolute WER that belongs to the clip, not the backend
+
+These clips are hard by construction. The harness scores a *delta* against the same
+input, so they remain usable — but read their absolute column from the right, and
+see `docs/reports/hard-clips-diagnosis.md` for the measurement that proves it.
+
+| clip         | faster-whisper-small | whisper-cpp-base | vosk    | why                                                                                                                                                                                                    |
+| ------------ | -------------------- | ---------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `inst-ar-01` | 64.71 %              | 97.06 %          | 97.06 % | music at +0 dB SNR: the bed is as loud as the speech                                                                                                                                                   |
+| `conv-en-01` | 47.20 %              | 51.20 %          | 58.40 % | two speakers overlap in time; the reference is their transcripts concatenated in source order, which a single-stream transcript cannot reproduce; music at +0 dB SNR: the bed is as loud as the speech |
 
 ## Not measured
 

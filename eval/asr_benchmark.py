@@ -85,6 +85,27 @@ def select_clips(manifest: dict[str, Any], *, clips: Sequence[str] | None, limit
     return selected[:limit] if limit is not None else selected
 
 
+def clip_caveats(clip: dict[str, Any]) -> list[str]:
+    """Why this clip's *absolute* WER is mostly the input, derived from its recipe alone.
+
+    The harness scores a delta against the same input, so a clip that starts at 65 % is still a
+    usable measurement. But a reader comparing absolute columns deserves to know that the number
+    was earned by the mix rather than lost by the backend, so the reason travels with the row.
+    """
+    recipe = clip.get("recipe") or {}
+    caveats: list[str] = []
+    if recipe.get("overlap"):
+        caveats.append(
+            "two speakers overlap in time; the reference is their transcripts concatenated in "
+            "source order, which a single-stream transcript cannot reproduce"
+        )
+    snr = recipe.get("snr_db")
+    if isinstance(snr, (int, float)) and snr <= 0.0:
+        level = 0.0 if snr == 0 else snr  # the dataset records -0.0; "-0 dB" reads as a bug
+        caveats.append(f"music at {level:+g} dB SNR: the bed is as loud as the speech")
+    return caveats
+
+
 def score_clip(
     backend: AsrBackend,
     clip: dict[str, Any],
@@ -99,6 +120,9 @@ def score_clip(
         "language": language,
         "duration_s": float(clip["duration_s"]),
     }
+    caveats = clip_caveats(clip)
+    if caveats:
+        row["caveats"] = caveats
     reference = clip.get("transcript")
     if not isinstance(reference, str) or not reference.strip():
         row["error"] = "no reference transcript"
@@ -257,6 +281,26 @@ def _best_by_category(results: Sequence[dict[str, Any]]) -> list[tuple[str, str,
     return winners
 
 
+def _caveat_rows(
+    results: Sequence[dict[str, Any]],
+) -> list[tuple[str, dict[str, float], str]]:
+    """(clip, WER per backend, joined caveats) for every clip that carries a caveat."""
+    order: list[str] = []
+    values: dict[str, dict[str, float]] = {}
+    caveats: dict[str, list[str]] = {}
+    for result in results:
+        name = result["backend"]["id"]
+        for row in result["clips"]:
+            if not row.get("caveats"):
+                continue
+            if row["id"] not in caveats:
+                order.append(row["id"])
+                caveats[row["id"]] = list(row["caveats"])
+            if "wer" in row:
+                values.setdefault(row["id"], {})[name] = float(row["wer"])
+    return [(clip_id, values.get(clip_id, {}), "; ".join(caveats[clip_id])) for clip_id in order]
+
+
 def render_report(results: Sequence[dict[str, Any]], *, expected: Sequence[str] = tuple(BUILDERS)) -> str:
     order = {name: index for index, name in enumerate(expected)}
     results = sorted(results, key=lambda item: order.get(item["backend"]["id"], len(order)))
@@ -336,6 +380,33 @@ def render_report(results: Sequence[dict[str, Any]], *, expected: Sequence[str] 
     else:
         lines.append("No scored clips: nothing to compare.")
     lines.append("")
+
+    caveat_rows = _caveat_rows(results)
+    if caveat_rows:
+        lines.extend(
+            [
+                "## Absolute WER that belongs to the clip, not the backend",
+                "",
+                "These clips are hard by construction. The harness scores a *delta* against the same",
+                "input, so they remain usable — but read their absolute column from the right, and",
+                "see `docs/reports/hard-clips-diagnosis.md` for the measurement that proves it.",
+                "",
+            ]
+        )
+        lines.append(
+            _table(
+                ("clip", *(result["backend"]["id"] for result in results), "why"),
+                [
+                    (
+                        f"`{clip_id}`",
+                        *(_pct(values.get(result["backend"]["id"])) for result in results),
+                        caveat,
+                    )
+                    for clip_id, values, caveat in caveat_rows
+                ],
+            )
+        )
+        lines.append("")
 
     lines.extend(["## Not measured", ""])
     present = {result["backend"]["id"] for result in results}
