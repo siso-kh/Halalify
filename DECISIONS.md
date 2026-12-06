@@ -236,7 +236,8 @@ one place; a change to normalisation changes every reported WER, so it is a vers
 not a local tweak.
 
 ## D-025: WER backend for the harness — faster-whisper `small` (int8, CPU)
-**Status:** proposed (needs your answer before T2 step 2.3)
+**Status:** accepted (2026-12-06) — faster-whisper now; a backend comparison is planned as its own
+benchmark before T5 (see *Follow-up* at the end)
 **Context:** "speech clarity" is priority 1 in the work statement, and its metric is WER delta
 between the input and the output. That needs an automatic transcriber that handles both English
 and Arabic. The harness must be reproducible months later, and the weights must be legally usable
@@ -259,4 +260,14 @@ only — the Android app never ships it and never needs the network at runtime.
 per clip and per category, and the same protocol lets T3 compare separation models without
 touching the metric code. If you prefer another backend, only `eval/asr.py` changes.
 
-**Waiting on you:** say "use faster-whisper" (or name another option) and step 2.3 proceeds.
+**Outcome:** implemented in `eval/asr.py` (step 2.3). `small` int8 downloaded 464 MB into
+`eval/models/` (gitignored), one clip pair transcribes in a few seconds on 2 vCPU, and the
+passthrough baseline returns +0.00 WER points on every clip, which is the calibration the
+harness needed.
+
+**Follow-up (planned, not built):** the user asked for a benchmark that compares ASR backends and
+shows which one is best in which situation. When it is built it must report, per backend and per
+language/category: WER on the same 50 clips, RTF on 2 vCPU, model size on disk, licence, and
+behaviour on the phone-band clips. Candidates: faster-whisper `small`/`medium`, whisper.cpp `base`,
+Vosk `en`/`ar` small. This is a *measurement harness* job (T3 or a T3 addendum), not an engine
+change — `eval/asr.py` is the only file that would move.

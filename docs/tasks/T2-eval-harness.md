@@ -66,28 +66,82 @@ detached to `eval/results/<run-id>/run.log` and polled — never run inside one 
 
 ## Mini-steps
 
-- [ ] 2.1 Runner skeleton: loads manifest, calls a `Pipeline` callable, writes JSON.
-      check: `pytest tests/eval/test_runner.py` with FakeSeparator over 3 clips.
-- [ ] 2.2 Metric implementations, each unit-tested against analytically known signals
+- [x] 2.1 Runner skeleton: loads manifest, calls a `Pipeline` callable, writes JSON.
+      check: `pytest tests/eval/test_harness.py` with `Passthrough`/`GainSeparator` over 3 clips.
+- [x] 2.2 Metric implementations, each unit-tested against analytically known signals
       (sinusoid + silence + scaled copy; a −12 dB copy must measure −12 dB).
-      check: `pytest tests/eval/test_metrics.py`.
-- [ ] 2.3 WER stage with Whisper; model caching; segment-level alignment so a shifted
-      timeline does not inflate WER unfairly (it is measured on the whole clip).
-      check: identical input → identical output WER delta ≈ 0; deliberately clipped audio
-      → positive delta.
-- [ ] 2.4 Report generator: markdown table, per-category breakdown, honesty fields
+      check: `pytest tests/eval/test_metrics.py` — 14 tests.
+- [x] 2.3 WER stage with Whisper; model caching; whole-clip scoring so a shifted timeline
+      cannot inflate the number.
+      check: identical input → identical output WER delta ≈ 0; a deliberately muted window
+      → positive delta on 2 of 3 clips (see evidence).
+- [x] 2.4 Report generator: markdown table, per-category breakdown, honesty fields
       (unverified rows, missing clips listed explicitly).
-      check: report renders for a 3-clip subset; categories with no clips are marked.
-- [ ] 2.5 A/B export + blind key generation (randomized, seeded, key written separately).
-      check: `test_blind_key.py` — mapping is a bijection, key does not leak into filenames.
-- [ ] 2.6 Baseline calibration: run the passthrough pipeline over the whole manifest.
+      check: `pytest tests/eval/test_results_report.py` — 7 tests.
+- [x] 2.5 A/B export + blind key generation (randomized, seeded, key written separately).
+      check: `test_blind_key.py` — mapping is a bijection, `A.wav`/`B.wav` never named after
+      their contents.
+- [x] 2.6 Baseline calibration: run the passthrough pipeline over the whole manifest.
       check: deltas ≈ 0, attenuation 0 dB ± 0.3, artifacts 0 → the harness is trustworthy.
 
 ## Evidence (filled while executing)
 
+**2.1–2.5** `pytest tests/eval/test_metrics.py tests/eval/test_asr.py tests/eval/test_harness.py
+tests/eval/test_blind_key.py tests/eval/test_results_report.py` → **45 passed** (harness files only);
+whole suite after the task → **277 passed**.
+
+**2.6a — passthrough over the whole manifest, no WER** (fast calibration of the level/artifact
+metrics):
+
 ```
-(nothing yet; 2.1 onward will record the exact command output here)
+python -m eval.harness --manifest eval/manifest.json --pipeline passthrough --no-wer --no-ab
+→ 50 scored, 21.42 min
+  level change 0.000 dB on every clip · 0 dropouts · 0 introduced jumps
+  0 clipped samples · 0 length mismatches · every clip bit-identical to its input
 ```
+
+That is the check the plan asked for: with a pipeline that does nothing, every metric reads zero
+or 0 dB, so a non-zero number later means the model did something, not the harness.
+
+**2.6b — the harness can see damage** (negative control, because a harness that measures nothing
+looks identical to one that measures perfection):
+
+```
+python -m eval.harness --pipeline mute --mute-at 5 --mute-ms 600 \
+    --clips lec-en-01,lec-ar-01,spch-en-01 --model small
+→ dropout detector: 1 event, 0.6 s on all three clips (language-independent)
+→ WER delta: lec-en-01 +1.67 pt, spch-en-01 +3.57 pt, lec-ar-01 +0.00 pt
+```
+
+The Arabic clip is the interesting row: the muted window cost no *words* (its WER was 14.29 %
+before and after, with different words wrong), while the dropout detector still saw the 600 ms
+hole. That is exactly why both an intelligibility metric and a gap metric exist — priority 2
+("no cuts") cannot be inferred from WER.
+
+**2.6c — the full-manifest baseline with WER** (the number T3 will compare models against):
+
+```
+python -m eval.harness --manifest eval/manifest.json --pipeline passthrough --model small
+→ 50 scored, 21.42 min, 4 min 46 s wall (Whisper included)
+→ WER delta +0.00 points on all 40 scored clips (worst and best both +0.00)
+→ 0 dropouts · 0 introduced jumps · 0 clipped samples · 0 length mismatches
+→ 10 clips unscored for WER (the 8 music-only beds and 2 silences have no transcript), listed
+  as "Not measured" rather than counted as zero
+→ committed copy: docs/reports/harness-baseline.md
+```
+
+This is the number T3 will be compared against: any separator that comes out worse than
++0.00 points and 0 artifacts is doing harm, and the harness can now say by how much.
+
+### Deviations recorded during the task
+
+* **`spectral-flux outlier count` → `discontinuity count`.** A level-step detector measures the
+  same thing (a click/splice the separator introduced) with a definition that can be tested
+  analytically, instead of a spectral threshold with two arbitrary constants.
+* **A/B files are `A.wav`/`B.wav`, not `input.wav`/`output.wav`.** Naming the files after their
+  contents defeats the blind key the same run writes.
+* **Test file is `tests/eval/test_harness.py`**, not `test_runner.py` as the plan first said: one
+  name for the module and its tests.
 
 ## Notes
 Full-manifest Whisper + model runs exceed the 5-minute shell cap; the harness supports

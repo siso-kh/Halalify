@@ -10,9 +10,12 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "jiwer>=3.0"]  # jiwer cross-checks the harness's own edit distance
 # Eval-only: reading the ClArTTS parquet corpus needs pyarrow (D-019). Never an engine dep.
 eval = ["pyarrow>=15"]
+# Eval-only: WER by transcription (T2 step 2.3, D-025). Development-time only; the app ships none
+# of it. Weights are downloaded to eval/models/ and never committed.
+eval-wer = ["faster-whisper>=1.1"]
 
 [project.scripts]
 voiceiso = "voiceiso.cli:main"
