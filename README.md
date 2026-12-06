@@ -24,6 +24,7 @@ receives `dev` only when the app runs end to end.
 | --- | --- | --- | --- |
 | T0 | `feat/T0-scaffolding` | `voiceiso` package, `probe` command, typed errors, CI, 23 tests | the app has to know what it was handed — container, codec, sample rate, duration, corrupt or unsupported — before it processes a single sample |
 | T1 | `feat/T1-eval-dataset` | a 50-clip evaluation set built from pinned corpora plus synthesised music, a committed manifest, and an audit report | every later claim ("removed 20 dB of music", "the words are still intelligible") is measured against known ground truth instead of an opinion |
+| T2 | `feat/T2-eval-harness` | one command that scores any separator on the set: WER delta via Whisper, music attenuation, speech preservation, dropouts, clipping, RTF — plus A/B audio and a blind key | the work statement's targets are comparative, so this is the instrument every model decision (T3), optimisation (T5) and app build (T6) is judged with |
 
 ### T1 — the evaluation set (`feat/T1-eval-dataset`, merged into `dev`)
 
@@ -69,6 +70,44 @@ clear, no gaps", and none of those three can be checked by ear at scale:
 From an empty `eval/data/` this takes ~47 s on 2 vCPU, produces 2 991 files (~1 GB), and ends
 with the same manifest checksum the repository holds. [`docs/reports/dataset.md`](docs/reports/dataset.md)
 is generated from the manifest and re-checks every file hash.
+
+### T2 — the measurement harness (`feat/T2-eval-harness`, merged into `dev`)
+
+**What it is.** `python -m eval.harness` scores a *pipeline* — anything with `run(samples, sr) →
+samples`, so a passthrough, a fake, Demucs or the Android export — over the manifest and writes
+`eval/results/<run-id>/`: `results.json` (per clip), `report.md` (the table), `ab/` (listening
+files) and `blind_key.json`.
+
+**What it measures, and why each one exists:**
+
+| Metric | What it answers |
+| --- | --- |
+| **WER delta** (Whisper `small`, int8) | priority 1: did the words survive? Transcribed input and output against the same reference; positive = worse |
+| **Music attenuation** | priority 3: on `music-only` clips, the level drop in dB *is* the removal |
+| **Speech preservation** | on `speech-only` clips the level must stay at 0 dB — a separator that "removes music" by turning everything down fails here |
+| **Dropouts / introduced jumps** | priority 2: audio present in the input, missing or spliced in the output |
+| **Clipping, DC offset, peak** | the damage a listener hears as crackle or thump |
+| **RTF + peak RSS** | priority 4: pipeline time over audio time, and memory |
+
+**Why this step matters for the app.** Every claim the product makes is comparative — "clearer
+than the raw recording", "music removed", "nothing cut". Without this harness those are opinions,
+and a model that merely turns the volume down could pass a listening test. The harness also
+produced the calibration that makes it trustworthy: a passthrough scores exactly +0.00 WER points,
+0.000 dB level change and zero artifacts on all 50 clips, while a deliberate 600 ms mute is caught
+by the dropout detector on every clip and raises WER where words were lost.
+
+**Reproduce it**
+
+```bash
+.venv/bin/pip install -e ".[dev,eval,eval-wer]"   # eval-wer pulls faster-whisper (D-025)
+.venv/bin/python -m eval.harness --manifest eval/manifest.json --pipeline passthrough
+.venv/bin/python -m eval.harness --clips lec-en-01 --pipeline mute --mute-at 5 --mute-ms 600
+```
+
+Weights download once into `eval/models/` (gitignored, 464 MB). The baseline report is committed
+at [`docs/reports/harness-baseline.md`](docs/reports/harness-baseline.md). A full-manifest run with
+Whisper takes ~5 minutes here; a real separator will take longer, so runs are resumable
+(`--resume`, per-clip cache).
 
 ## Setup
 

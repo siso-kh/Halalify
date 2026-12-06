@@ -234,3 +234,40 @@ scoring time (T2), so the two sides can never be normalised differently.
 **Consequence:** the reference stays verifiable against the corpus and the rules stay testable in
 one place; a change to normalisation changes every reported WER, so it is a versioned decision,
 not a local tweak.
+
+## D-025: WER backend for the harness — faster-whisper `small` (int8, CPU)
+**Status:** accepted (2026-12-06) — faster-whisper now; a backend comparison is planned as its own
+benchmark before T5 (see *Follow-up* at the end)
+**Context:** "speech clarity" is priority 1 in the work statement, and its metric is WER delta
+between the input and the output. That needs an automatic transcriber that handles both English
+and Arabic. The harness must be reproducible months later, and the weights must be legally usable
+for research now and re-examined before distribution (D-002).
+**Options:**
+
+| Option | Licence | Size | Why / why not |
+| --- | --- | --- | --- |
+| **a. `faster-whisper` + CTranslate2, Whisper `small` multilingual, int8** | MIT code, MIT weights | ~250–500 MB, downloaded once into `eval/models/` (gitignored) | same numbers as OpenAI Whisper, 4× faster on CPU, one model covers en + ar |
+| b. `whisper.cpp` + GGML weights | MIT | similar | needs a prebuilt binary or a compiler, and its segment output has to be re-plumbed for our API |
+| c. Vosk small models | Apache-2.0 | smallest | noticeably weaker on noisy/band-limited Arabic, so the WER would measure the recogniser rather than the separator |
+| d. proxy only (STOI/PESQ) | MIT | tiny | no WER at all; the work statement's acceptance criterion is a WER delta, so this cannot replace it |
+
+**Recommendation:** option **a**. `small` is the smallest Whisper size that is usable on both
+languages; int8 keeps it inside this machine's 4 GB. It is a **development-time** dependency
+only — the Android app never ships it and never needs the network at runtime.
+**Cost:** one ~250–500 MB download; about 90 minutes for a full 50-clip run on 2 vCPU
+(input + output at 21.4 min each), so runs are detached and resumable (T2 plan).
+**Consequence if accepted:** T2 pins the model name and revision in every run config, reports WER
+per clip and per category, and the same protocol lets T3 compare separation models without
+touching the metric code. If you prefer another backend, only `eval/asr.py` changes.
+
+**Outcome:** implemented in `eval/asr.py` (step 2.3). `small` int8 downloaded 464 MB into
+`eval/models/` (gitignored), one clip pair transcribes in a few seconds on 2 vCPU, and the
+passthrough baseline returns +0.00 WER points on every clip, which is the calibration the
+harness needed.
+
+**Follow-up (planned, not built):** the user asked for a benchmark that compares ASR backends and
+shows which one is best in which situation. When it is built it must report, per backend and per
+language/category: WER on the same 50 clips, RTF on 2 vCPU, model size on disk, licence, and
+behaviour on the phone-band clips. Candidates: faster-whisper `small`/`medium`, whisper.cpp `base`,
+Vosk `en`/`ar` small. This is a *measurement harness* job (T3 or a T3 addendum), not an engine
+change — `eval/asr.py` is the only file that would move.

@@ -8,7 +8,7 @@ end. See `docs/WORKFLOW.md`.
 | --- | --- | --- | --- |
 | [T0 Scaffolding](T0-scaffolding.md) | `feat/T0-scaffolding` | accepted (in `dev`) | `pytest -q` green (23), CLI runs |
 | [T1 Dataset](T1-eval-dataset.md) | `feat/T1-eval-dataset` | accepted (in `dev`) | manifest validates strict at 50 clips, one-command rebuild byte-identical |
-| [T2 Harness](T2-eval-harness.md) | `feat/T2-eval-harness` | planned | one command → table + A/B audio |
+| [T2 Harness](T2-eval-harness.md) | `feat/T2-eval-harness` | accepted (in `dev`) | one command → table + A/B audio; baseline calibrated at +0.00 pt / 0 artifacts |
 | [T3 Benchmark](T3-model-benchmark.md) | `feat/T3-model-benchmark` | planned | ranked report + sign-off |
 | [T4 Reference pipeline](T4-reference-pipeline.md) | `feat/T4-reference-pipeline` | planned | F1–F7 tested, §4 measured |
 | [T5 Optimization](T5-model-optimization.md) | `feat/T5-model-optimization` | planned | mobile model + ≤1 WER point delta |
