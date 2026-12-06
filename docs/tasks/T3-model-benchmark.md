@@ -80,10 +80,40 @@ distinction lives.
 
 ## Mini-steps
 
-- [ ] 3.0 **ASR backend comparison** (D-025 follow-up): faster-whisper `small`, whisper.cpp `base`,
-      Vosk `en`/`ar` on the 12-clip subset. Report WER per backend per language, RTF on 2 vCPU,
-      model size, licence — and state which backend the benchmark's WER column uses.
+- [x] 3.0 **ASR backend comparison** (D-025 follow-up): faster-whisper `small`, whisper.cpp `base`,
+      Vosk `en`/`ar` on the 12-clip subset. Report WER per backend per language, RTF, model size,
+      licence — and state which backend the benchmark's WER column uses.
       check: `docs/reports/asr-backends.md` with a table and a recommendation per language.
+
+      **Sub-steps (planned before code)**
+
+      - [x] 3.0.1 Toolchain + weights: no `cmake` on this host, so install the `cmake` wheel, then
+            build `pywhispercpp`; `vosk` from a wheel; fetch `ggml-base.bin` (whisper.cpp) and the
+            Vosk en/ar models into `eval/models/`. Record sizes, sha256 and licences.
+            check: each backend answers "what size am I" and imports cleanly.
+      - [x] 3.0.2 `eval/asr_backends.py`: one `AsrBackend` protocol (`id`, `languages`, `size_bytes`,
+            `licence`, `transcribe(samples, sr, language) -> text`) with three adapters —
+            faster-whisper (existing `Transcriber`), whisper.cpp (CLI subprocess, 16 kHz WAV in,
+            text out), Vosk (per-language `Model`/`KaldiRecognizer`). Registry raises a clear error
+            for an unknown or unavailable backend instead of silently skipping it.
+            check: `pytest tests/eval/test_asr_backends.py` with a fake backend; unknown name → error.
+      - [x] 3.0.3 `eval/asr_benchmark.py`: transcribes the selected clips, scores WER against the
+            reference with the existing `word_error_rate`, measures RTF and peak RSS (one backend
+            per process, so RSS is not shared), writes `eval/results/asr/<backend>.json`.
+            check: fake backend over synthetic clips → known WER; a clip without a transcript is
+            reported as unscored, never as 0.
+      - [x] 3.0.4 Report: `--report` merges every backend JSON into `docs/reports/asr-backends.md`
+            — WER per language and per category, RTF, size, licence verdict, and a recommendation
+            for "clean speech", "phone-band" and "music under talk".
+            check: report is deterministic for the same inputs; missing backend is listed as
+            *not run* with its reason.
+      - [x] 3.0.5 Real run: three backends over the 9 speech clips of the subset, detached to a log
+            (whisper.cpp `base` is the slow one). Any backend that cannot run is reported with the
+            exact error, not dropped.
+            check: `docs/reports/asr-backends.md` contains measured rows for every backend that ran.
+      - [x] 3.0.6 Record the outcome in `DECISIONS.md` (D-025 follow-up result) and state in the
+            report which backend the T3 benchmark's WER column will use.
+            check: numbers traceable to `eval/results/asr/<backend>.json`.
 - [ ] 3.1 `Separator` interface finalised (`chunk → chunk`, stateful-safe, streaming-friendly)
       plus `models/registry.py` (name → loader, license metadata, weights hash).
       check: `pytest tests/unit/test_registry.py`; unknown model → clear error.
@@ -104,9 +134,36 @@ distinction lives.
 
 ## Evidence (filled while executing)
 
+**3.0 — ASR backend comparison**
+
+Toolchain (3.0.1): no system `cmake`, so the wheel was used (`cmake 4.5.1`), then
+`pywhispercpp 1.5.1` built against it; `vosk` from a wheel. Weights into `eval/models/`
+(gitignored): `ggml-base.bin` 141 MiB, Vosk `small-en-us` 68 MB, Vosk `ar-mgb2` 666 MB,
+faster-whisper `small` cache 927 MB.
+
+Tests (3.0.2–3.0.4): `pytest tests/eval/test_asr_backends.py` → **14 passed** (pooled WER by
+words, unscored clips, backend failure reasons, missing-weights errors, registry names,
+report determinism, "not run" rows).
+
+Run (3.0.5):
+
 ```
-(nothing yet; each mini-step records its command and output here)
+python -m eval.asr_benchmark --all      # one process per backend, 3/3 ran
+python -m eval.asr_benchmark --report   # docs/reports/asr-backends.md
+→ 9/12 clips scored per backend (the 3 beds/silence have no transcript)
+→ faster-whisper small  en 16.33 %  ar 33.33 %  all 20.57 %  RTF 0.141  1625 MB
+→ whisper-cpp base      en 19.60 %  ar 53.03 %  all 27.92 %  RTF 0.067   722 MB
+→ vosk                  en 28.14 %  ar 41.67 %  all 31.51 %  RTF 0.093  1034 MB
 ```
+
+Findings recorded in D-025: faster-whisper `small` wins every category, so it stays the
+measuring instrument; whisper.cpp `base` is 2x faster and 6.5x smaller but loses 20 points of
+Arabic, so it is the mobile-path candidate, not the yardstick. Arabic absolute WER spans 20 points
+between backends, which is why WER is reported per language and never pooled into one headline.
+
+Host noted on 2026-12-06: 4 vCPU / 8 GB (the earlier 2 vCPU / 4 GB in `docs/ENVIRONMENT.md` no
+longer holds; that file is updated).
+
 
 ## Exits
 A chosen model, a documented license verdict, and a measurable reason — or a clear

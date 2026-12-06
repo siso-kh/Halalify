@@ -16,6 +16,9 @@ eval = ["pyarrow>=15"]
 # Eval-only: WER by transcription (T2 step 2.3, D-025). Development-time only; the app ships none
 # of it. Weights are downloaded to eval/models/ and never committed.
 eval-wer = ["faster-whisper>=1.1"]
+# Eval-only: the other two transcribers the backend comparison runs (T3 step 3.0). pywhispercpp
+# compiles whisper.cpp, so it needs a C++ toolchain and a cmake (the wheel is enough).
+eval-asr-compare = ["vosk>=0.3", "pywhispercpp>=1.5"]
 
 [project.scripts]
 voiceiso = "voiceiso.cli:main"

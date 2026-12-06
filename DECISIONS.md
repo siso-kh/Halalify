@@ -265,9 +265,26 @@ touching the metric code. If you prefer another backend, only `eval/asr.py` chan
 passthrough baseline returns +0.00 WER points on every clip, which is the calibration the
 harness needed.
 
-**Follow-up (planned, not built):** the user asked for a benchmark that compares ASR backends and
-shows which one is best in which situation. When it is built it must report, per backend and per
-language/category: WER on the same 50 clips, RTF on 2 vCPU, model size on disk, licence, and
-behaviour on the phone-band clips. Candidates: faster-whisper `small`/`medium`, whisper.cpp `base`,
-Vosk `en`/`ar` small. This is a *measurement harness* job (T3 or a T3 addendum), not an engine
-change — `eval/asr.py` is the only file that would move.
+**Follow-up (built and measured, T3 step 3.0 → `docs/reports/asr-backends.md`):** three backends
+compared on the 12-clip T3 subset (9 clips with transcripts), 4 vCPU / 8 GB, whole-clip decoding,
+WER normalised on both sides.
+
+| backend | WER en | WER ar | WER all | RTF p50 | load | peak RSS | disk |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **faster-whisper `small` int8** | **16.3 %** | **33.3 %** | **20.6 %** | 0.141 | 1.10 s | 1625 MB | 927 MB |
+| whisper.cpp `base` | 19.6 % | 53.0 % | 27.9 % | **0.067** | 0.10 s | 722 MB | 141 MB |
+| Vosk (en + ar models) | 28.1 % | 41.7 % | 31.5 % | 0.093 | 0.69 s | 1034 MB | 68 MB + 666 MB |
+
+**Result — faster-whisper `small` stays the harness's WER backend.** It has the lowest WER in every
+category measured (`news-bed` 1.6 %, `speech-only` 6.0 %, `lecture-music` 7.9 %, `phone-noisy`
+12.4 %, `conversation` 47.2 %, `spoken-instruments` 64.7 %), which matters because the harness
+measures *deltas*: a weaker recogniser injects its own errors into both sides and buries the
+separator's damage in noise. whisper.cpp `base` is the fastest (0.067 RTF) and smallest (141 MB)
+but costs 20 points of Arabic accuracy, so it is kept as the fallback runtime and the plausible
+mobile path for T5 — not as the measuring stick.
+
+**Consequence for reporting:** Arabic absolute WER differs by 20 points between backends, so WER is
+reported per language and never pooled into one headline number; an Arabic delta of a point or two
+is inside the recognisers' disagreement and is not evidence on its own.
+**What would change the choice:** a backend that beats faster-whisper `small` on both languages, or
+a `medium`/`large` that fits this machine's time budget and moves Arabic WER materially.

@@ -1,13 +1,13 @@
-# Environment (measured, 2026-12-05)
+# Environment (measured, 2026-12-05; re-measured 2026-12-06)
 
 Workspace `/workspace/chats/99b4e74f2dee34a8e3ba8744`, branch `freebuff/99b4e74f2dee34a8e3ba8744`,
 remote `siso-kh/Halalify`.
 
 | Item | Value | Impact |
 | --- | --- | --- |
-| CPU | 2 vCPU | Demucs-class inference is ~3–10× realtime; full 50-clip × N-model benchmark is hours |
-| RAM | 4 GB total | htdemucs must run with a small segment size; no model ensembles |
-| Disk | ~10 GB on `/`, 8 GB on `/workspace` | torch + models + clips fit, but not multiple full model sets |
+| CPU | **4 vCPU** (re-measured 2026-12-06; was 2 on 2026-12-05) | Demucs-class inference is still slower than realtime; the full 50-clip × N-model benchmark is tens of minutes, not hours |
+| RAM | **8 GB total** (re-measured 2026-12-06; was 4 GB) | htdemucs fits with a moderate segment size; no model ensembles |
+| Disk | 18 GB free on `/workspace` (re-measured 2026-12-06) | torch + models + clips fit; five ASR/model weight sets also fit |
 | GPU | none | CPU-only benchmarking; RTF numbers are desktop-CPU, not phone |
 | `/dev/kvm` | absent | **no Android emulator** |
 | Java / Android SDK | not installed | APK build needs ~2–3 GB and a Gradle bootstrap |
