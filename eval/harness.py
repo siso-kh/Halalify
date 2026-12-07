@@ -376,7 +376,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--manifest", default=str(MANIFEST_PATH))
     parser.add_argument("--data-dir", help="override the data directory holding the audio")
-    parser.add_argument("--pipeline", default="passthrough", choices=("passthrough", "gain", "mute"))
+    parser.add_argument(
+        "--pipeline",
+        default="passthrough",
+        choices=("passthrough", "gain", "mute", "product"),
+        help="product = the T4 chain at --preset (needs the separator's weights)",
+    )
+    parser.add_argument(
+        "--preset",
+        default="balanced",
+        choices=("gentle", "balanced", "strict"),
+        help="sensitivity level for --pipeline product",
+    )
+    parser.add_argument(
+        "--separator", default="htdemucs", help="registry model for --pipeline product"
+    )
     parser.add_argument("--gain-db", type=float, default=-12.0, help="used by --pipeline gain")
     parser.add_argument("--mute-at", type=float, default=0.5, help="seconds into the clip (--pipeline mute)")
     parser.add_argument("--mute-ms", type=float, default=400.0, help="window length (--pipeline mute)")
@@ -401,6 +415,10 @@ def _pipeline_for(args: argparse.Namespace) -> Pipeline:
         return GainSeparator(gain_db=args.gain_db)
     if args.pipeline == "mute":
         return MuteSeparator(at_s=args.mute_at, duration_ms=args.mute_ms)
+    if args.pipeline == "product":
+        from .product_pipeline import build_product_pipeline
+
+        return build_product_pipeline(args.preset, model=args.separator)
     return Passthrough()
 
 

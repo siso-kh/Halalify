@@ -7,16 +7,20 @@ so the CLI is exercised without downloading weights or installing torch.
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from voiceiso.audio.ffmpeg import ffprobe
 from voiceiso.cli import main
 from voiceiso.models.base import SeparatorSpec
 from voiceiso.output import inspect_output
 
 SR = 48_000
+#: One AAC frame at 48 kHz: the remuxed track may differ by that much of codec padding.
+AAC_FRAME_S = 1024 / 48_000
 
 
 class IdentitySeparator:
@@ -33,6 +37,26 @@ class IdentitySeparator:
 
 def _run(source, destination: Path, *extra: str) -> int:
     return main(["run", str(source), "-o", str(destination), *extra], separator=IdentitySeparator())
+
+
+def _probe_json(path: Path, *args: str) -> dict:
+    result = subprocess.run(
+        [str(ffprobe()), "-v", "error", *args, "-print_format", "json", str(path)],
+        capture_output=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", "replace")
+    return json.loads(result.stdout)
+
+
+def _video_packet_hashes(path: Path) -> list[str]:
+    payload = _probe_json(path, "-select_streams", "v:0", "-show_packets", "-show_data_hash", "md5")
+    return [packet["data_hash"] for packet in payload["packets"]]
+
+
+def _stream(path: Path, kind: str) -> dict:
+    streams = _probe_json(path, "-show_streams")["streams"]
+    return next(stream for stream in streams if stream["codec_type"] == kind)
 
 
 # --- golden paths ----------------------------------------------------------------------------
@@ -87,6 +111,31 @@ def test_json_summary_keeps_progress_off_stdout(
     assert payload["preset"] == "balanced"
     events = [json.loads(line) for line in captured.err.splitlines()]
     assert [event["event"] for event in events] == ["chunk", "done"]
+
+
+def test_run_video_to_video_keeps_the_picture_byte_identical(
+    video_with_audio: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The whole CLI on a video: the picture must come back packet for packet, the audio replaced."""
+    destination = tmp_path / "cleaned.mp4"
+    assert _run(video_with_audio, destination) == 0
+    capsys.readouterr()
+
+    assert destination.is_file()
+    assert _video_packet_hashes(destination) == _video_packet_hashes(video_with_audio)
+
+    source_video = _stream(video_with_audio, "video")
+    output_video = _stream(destination, "video")
+    assert output_video["codec_name"] == source_video["codec_name"]
+    assert output_video["nb_frames"] == source_video["nb_frames"]
+
+    audio = _stream(destination, "audio")
+    assert audio["codec_name"] == "aac"
+    assert int(audio["sample_rate"]) == SR
+    assert float(audio["start_time"]) == pytest.approx(0.0, abs=1e-6)
+    # The cleaned audio is the decoded original (identity separator), so its duration is the
+    # input's within one AAC frame; the pipeline's length contract is on the sample timeline.
+    assert float(audio["duration"]) == pytest.approx(float(_stream(video_with_audio, "audio")["duration"]), abs=AAC_FRAME_S)
 
 
 def test_compare_reports_both_sides_and_writes_the_ab_file(
