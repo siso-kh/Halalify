@@ -78,6 +78,11 @@ def mono16k(audio_dir: Path) -> Path:
 
 
 @pytest.fixture(scope="session")
+def phone_8k(audio_dir: Path) -> Path:
+    return audio_dir / "phone8k.wav"
+
+
+@pytest.fixture(scope="session")
 def silence_wav(audio_dir: Path) -> Path:
     return audio_dir / "silence.wav"
 
@@ -87,6 +92,36 @@ def mp3_stereo(tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("mp3")
     out = directory / "sample.mp3"
     _ffmpeg("-i", str(write_wav(directory / "src.wav")), "-c:a", "libmp3lame", "-q:a", "4", str(out))
+    return out
+
+
+@pytest.fixture(scope="session")
+def m4a_stereo(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    directory = tmp_path_factory.mktemp("m4a")
+    out = directory / "sample.m4a"
+    _ffmpeg("-i", str(write_wav(directory / "src.wav")), "-c:a", "aac", "-b:a", "128k", str(out))
+    return out
+
+
+@pytest.fixture(scope="session")
+def webm_with_audio(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("webm") / "clip.webm"
+    _ffmpeg(
+        "-f", "lavfi", "-i", "testsrc=size=64x64:rate=5:duration=1",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+        "-c:v", "libvpx", "-c:a", "libopus", "-shortest", str(out),
+    )
+    return out
+
+
+@pytest.fixture(scope="session")
+def long_mp3(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Ten minutes of audio, made by ffmpeg so the decode-memory test costs no disk churn."""
+    out = tmp_path_factory.mktemp("long") / "ten_minutes.mp3"
+    _ffmpeg(
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=600",
+        "-c:a", "libmp3lame", "-q:a", "9", str(out),
+    )
     return out
 
 

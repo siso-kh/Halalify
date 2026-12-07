@@ -25,9 +25,12 @@ probe → validate → decode (streaming, ffmpeg) → resample
 
 ## Mini-steps
 
-- [ ] 4.1 `AudioInfo` + decode path: video (mp4/webm) and audio (mp3/wav/m4a), mono/stereo,
+- [x] 4.1 `AudioInfo` + decode path: video (mp4/webm) and audio (mp3/wav/m4a), mono/stereo,
       16–48 kHz, 8 kHz phone recordings accepted via resample.
       check: `pytest tests/unit/test_decode.py` (format matrix), memory stays flat on a 10-min file.
+      done: `voiceiso/audio/decode.py` (`iter_decoded` streaming, 1 s blocks, ffmpeg does
+      downmix + resample). `pytest tests/unit/test_decode.py` → 14 passed in 4.52 s, including
+      wav/mp3/m4a/mp4/webm/8 kHz matrix and the 10-min peak-RSS bound (< 40 MB growth).
 - [ ] 4.2 Chunker + stitcher, sample-exact.
       check: `pytest tests/unit/test_chunker.py` — reconstructed passthrough equals input
       exactly (0-sample diff) for odd lengths; cross-fade sums to unity.
