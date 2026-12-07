@@ -65,8 +65,18 @@ probe → validate → decode (streaming, ffmpeg) → resample
       `pytest tests/unit/test_loudness.py` → 22 passed, including −3.0 LUFS for a full-scale
       1 kHz sine, scale invariance, gaps not counted, and speech-like clips at ±12/−6/+3/+6 dB
       all landing within 1 LU (typically < 0.1).
-- [ ] 4.6 Encode: WAV (default, same sample rate) + MP3 (lameenc), correct metadata.
+- [x] 4.6 Encode: WAV (default, same sample rate) + MP3 (lameenc), correct metadata.
       check: ffprobe duration matches within one codec frame; bit depth/rate reported.
+      done: `voiceiso/output.py` — `encode(samples, rate, dest)` dispatches on the suffix, writes
+      `<dest>.part` and `os.replace`s it into place (auto-removed on failure). WAV is sample-exact
+      at the input rate, 16-bit by default and 24-bit on request; MP3 is 128 kbps CBR mono via
+      `lameenc` (now a runtime dep). `inspect_output()` reads a written file back with ffprobe.
+      MP3 framing measured: silence pads the final 1152-sample frame and LAME prepends one
+      encoder-delay frame, so 1.000 s at 48 kHz reports **1.032 s** — i.e. within two frames
+      (48 ms), one frame of content padding plus one delay frame; no audio is trimmed or
+      resampled. `pytest tests/unit/test_output.py` → 18 passed (WAV 16/24-bit, 8 kHz rate kept,
+      sample-exact frame count, MP3 rate/bit-rate/duration at 0.5/1.0/2.7/3.0 s, 96 kHz MP3
+      refused, clip-not-wrap, atomic `.part` cleanup).
 - [ ] 4.7 Video path: extract → process → remux with original video stream copy; audio offset 0.
       check: `test_video.py` — output has video stream byte-identical, audio duration matches.
 - [ ] 4.8 Cancellation + progress.

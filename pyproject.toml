@@ -7,7 +7,8 @@ name = "voiceiso"
 version = "0.1.0"
 description = "Voice-only isolation engine: remove music and beats, keep speech intact."
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26"]
+# lameenc bundles libmp3lame: the mp3 writer needs no system codec (T4 step 4.6).
+dependencies = ["numpy>=1.26", "lameenc>=1.7"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "jiwer>=3.0"]  # jiwer cross-checks the harness's own edit distance
