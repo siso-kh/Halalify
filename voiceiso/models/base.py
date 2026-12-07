@@ -27,6 +27,8 @@ from typing import Protocol, runtime_checkable
 
 import numpy as np
 
+from ..cancel import CancelToken
+
 #: The product rate: the app decodes to 48 kHz mono before it separates (D-012).
 PRODUCT_SAMPLE_RATE = 48_000
 #: How much audio one `separate` call normally gets. 480 ms is 23 040 samples at 48 kHz: enough
@@ -113,11 +115,15 @@ def run_stream(
     *,
     chunk_ms: float = DEFAULT_CHUNK_MS,
     already_reset: bool = False,
+    cancel: CancelToken | None = None,
 ) -> np.ndarray:
     """Run a separator over a whole stream in chunks, as the app would.
 
     Chunk size is part of the measured configuration: a model whose quality depends on how much
     audio it sees at once must be benchmarked at the size the app will use, not at its favourite.
+
+    `cancel` is polled between model chunks, which is the finest granularity a model call allows:
+    a stop is honoured within one chunk instead of after the file.
     """
     audio = _check_input(samples, sample_rate, separator.spec)
     chunk = max(1, int(round(sample_rate * chunk_ms / 1000.0)))
@@ -127,6 +133,8 @@ def run_stream(
         return np.zeros(0, dtype=np.float32)
     output = np.empty_like(audio)
     for start in range(0, audio.size, chunk):
+        if cancel is not None:
+            cancel.check()
         stop = min(audio.size, start + chunk)
         output[start:stop] = separate_chunk(separator, audio[start:stop], sample_rate)
     return output

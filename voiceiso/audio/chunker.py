@@ -160,9 +160,14 @@ class Stitcher:
             self._out[start + shared : stop] = audio[shared:]
         self._written = max(self._written, stop)
 
-    def finish(self) -> np.ndarray:
-        """The stitched stream. Refuses to return a partial file."""
-        if self._written != self.total:
+    def finish(self, *, pad: bool = False) -> np.ndarray:
+        """The stitched stream. Refuses to return a partial file.
+
+        `pad=True` is for the one honest shortfall: the decoder delivered fewer samples than the
+        container's duration promised (codec framing). The tail stays silence rather than being
+        invented, and every other gap still raises — a hole in the middle is a bug.
+        """
+        if self._written < self.total and not pad:
             raise ChunkError(
                 f"stitch is incomplete: {self._written} of {self.total} samples were written"
             )
@@ -177,3 +182,57 @@ def stitch(
     for span, block in blocks:
         stitcher.add(span, block)
     return stitcher.finish()
+
+
+class StreamChunker:
+    """The same 10 s / 1 s grid, for audio that is still arriving.
+
+    A decoder cannot say how long a file is before it has decoded it, so the pipeline cannot build
+    a `ChunkGrid(total)`. This holds a buffer instead: emit a full window as soon as `frame` samples
+    are available, slide forward by `hop`, and emit the final partial window from `finish()`. The
+    spans are identical to `ChunkGrid`'s for the same total — tested — which is what lets the
+    streaming path share the stitcher and its exactness guarantees.
+
+    A final window that adds no new samples (the tail is entirely inside the previous chunk's
+    overlap) is dropped rather than reprocessed.
+    """
+
+    def __init__(
+        self,
+        sample_rate: int = PRODUCT_SAMPLE_RATE,
+        chunk_ms: float = DEFAULT_CHUNK_MS,
+        overlap_ms: float = DEFAULT_OVERLAP_MS,
+    ) -> None:
+        grid = ChunkGrid(total=0, sample_rate=sample_rate, chunk_ms=chunk_ms, overlap_ms=overlap_ms)
+        self.sample_rate = sample_rate
+        self.frame = grid.frame
+        self.hop = grid.hop
+        self.overlap = grid.overlap
+        self._buffer = np.zeros(0, dtype=np.float32)
+        self._base = 0
+        self._emitted_end = 0
+
+    def feed(self, block: np.ndarray) -> Iterator[tuple[tuple[int, int], np.ndarray]]:
+        """Consume the next decoded block, yielding every window it completes."""
+        audio = np.asarray(block, dtype=np.float32)
+        if audio.ndim != 1:
+            raise ChunkError(f"chunking takes mono audio, got shape {audio.shape}")
+        if audio.size:
+            self._buffer = (
+                np.concatenate([self._buffer, audio]) if self._buffer.size else audio.copy()
+            )
+        while self._buffer.size >= self.frame:
+            span = (self._base, self._base + self.frame)
+            yield span, self._buffer[: self.frame].copy()
+            self._emitted_end = span[1]
+            self._buffer = self._buffer[self.hop :]
+            self._base += self.hop
+
+    def finish(self) -> Iterator[tuple[tuple[int, int], np.ndarray]]:
+        """Yield the last partial window, if it carries samples the previous one did not."""
+        stop = self._base + self._buffer.size
+        if self._buffer.size and stop > self._emitted_end:
+            span = (self._base, stop)
+            yield span, self._buffer.copy()
+            self._emitted_end = stop
+        self._buffer = np.zeros(0, dtype=np.float32)

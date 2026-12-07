@@ -91,10 +91,30 @@ probe → validate → decode (streaming, ffmpeg) → resample
       sound is provably replaced (silence in → silence out, picture still moving), a muted video
       gains a track, and an audio-only source / non-video destination / corrupt track are refused
       with no `.part` or destination left behind.
-- [ ] 4.8 Cancellation + progress.
+- [x] 4.8 Cancellation + progress.
       check: cancel at 40 % → no destination file, temp cleaned, exit 130; progress JSON parses.
+      done: `voiceiso/cancel.py` (`CancelToken.check()` between chunks, `Cancelled` = exit 130,
+      `sigint_cancels` turns the first Ctrl-C into a token cancellation and the second into
+      `KeyboardInterrupt`), `voiceiso/progress.py` (JSONL on stderr, one object per chunk plus a
+      final `done`, percentages from audio processed so they never run backwards), `StreamChunker`
+      in `voiceiso/audio/chunker.py` (the 10 s / 1 s grid for audio that is still arriving; spans
+      and stitched audio identical to `ChunkGrid`, tested at four lengths), `Stitcher.finish(pad=True)`
+      for a decoder shortfall, and `voiceiso/run.py` (`run_file`: probe → streaming decode → chunk →
+      separate + blend → post-process → stitch → whole-file loudness → encode/remux; nothing is
+      written, not even `<dest>.part`, until the last step). The token is polled between file
+      chunks and between the model's own 480 ms chunks. CLI `run` (`-o`, `-s`, `--model`,
+      `--progress human|json`, `--overwrite`) is wired here; 4.9 still owns `--json` and `compare`.
+      `pytest tests/pipeline/test_run_cancel.py` → 10 passed: a token cancelled from inside the
+      separator once it has seen 40 % of a 35 s call exits **130**, leaves **no destination, no
+      `.part`, and only the input file** in the directory, reports the token's reason on stderr
+      (no traceback) and still prints the chunk events that completed; an up-front cancel writes
+      nothing; JSON progress parses line by line into chunk events then `done`; the output sample
+      count is exactly the promised 48 000 for a 1 s input; an existing destination is refused
+      without `--overwrite`. Full suite **501 passed, 3 skipped**.
 - [ ] 4.9 CLI UX: `voiceiso run in.mp4 -o out.wav -s balanced`, `--overwrite`, `--json`.
       check: `test_cli_run.py` golden-path + error paths (F7 messages).
+      note: `run` with `-o`/`-s`/`--overwrite`/`--progress` already works (4.8); remaining here is the
+      `--json` summary, `compare`, and the golden-path/error-path command tests.
 - [ ] 4.10 Full-harness evaluation in all three levels; write `docs/reports/phase1-quality.md`.
       check: §4 table filled with real harness numbers; any miss reported as achieved value + cause.
 

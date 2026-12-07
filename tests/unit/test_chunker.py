@@ -171,6 +171,17 @@ def test_stitcher_refuses_to_finish_a_partial_stream() -> None:
         stitcher.finish()
 
 
+def test_stitcher_can_pad_a_codec_shortfall_but_not_a_gap() -> None:
+    stitcher = Stitcher(100)
+    stitcher.add((0, 60), np.ones(60, dtype=np.float32))
+    with pytest.raises(ChunkError, match="incomplete"):
+        stitcher.finish()
+    padded = stitcher.finish(pad=True)
+    assert padded.size == 100
+    assert np.all(padded[:60] == 1.0)
+    assert np.all(padded[60:] == 0.0), "the shortfall stays silence, it is never invented"
+
+
 def test_grid_blocks_pairs_spans_with_the_right_audio() -> None:
     samples = np.arange(25 * SR, dtype=np.float32)
     g = grid(samples.size)

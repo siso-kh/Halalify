@@ -33,6 +33,12 @@ class UnknownPreset(VoiceIsoError):
     exit_code = 2
 
 
+class OutputExists(VoiceIsoError):
+    """The destination already exists and the caller did not ask to replace it."""
+
+    exit_code = 2
+
+
 class MissingTool(VoiceIsoError):
     """ffmpeg/ffprobe (or a model runtime) is not available."""
 

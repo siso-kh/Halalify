@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .cancel import CancelToken
 from .models.base import DEFAULT_CHUNK_MS, PRODUCT_SAMPLE_RATE, Separator, run_stream
 from .presets import Preset, get_preset
 
@@ -71,10 +72,18 @@ class SeparationStage:
         self.preset = get_preset(preset) if isinstance(preset, str) else preset
         self.chunk_ms = chunk_ms
 
-    def process(self, samples: np.ndarray, sample_rate: int = PRODUCT_SAMPLE_RATE) -> np.ndarray:
+    def process(
+        self,
+        samples: np.ndarray,
+        sample_rate: int = PRODUCT_SAMPLE_RATE,
+        *,
+        cancel: CancelToken | None = None,
+    ) -> np.ndarray:
         """Separate the buffer, then blend the stem back with it. Length is preserved exactly."""
         audio = np.asarray(samples, dtype=np.float32)
-        isolated = run_stream(self.separator, audio, sample_rate, chunk_ms=self.chunk_ms)
+        isolated = run_stream(
+            self.separator, audio, sample_rate, chunk_ms=self.chunk_ms, cancel=cancel
+        )
         return blend(audio, isolated, self.preset.blend)
 
 
@@ -85,6 +94,9 @@ def separate_and_blend(
     *,
     preset: Preset | str = "balanced",
     chunk_ms: float = DEFAULT_CHUNK_MS,
+    cancel: CancelToken | None = None,
 ) -> np.ndarray:
     """One-shot form of `SeparationStage` for callers that do not keep a stage around."""
-    return SeparationStage(separator, preset, chunk_ms=chunk_ms).process(samples, sample_rate)
+    return SeparationStage(separator, preset, chunk_ms=chunk_ms).process(
+        samples, sample_rate, cancel=cancel
+    )
