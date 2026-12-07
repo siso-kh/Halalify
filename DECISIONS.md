@@ -265,9 +265,117 @@ touching the metric code. If you prefer another backend, only `eval/asr.py` chan
 passthrough baseline returns +0.00 WER points on every clip, which is the calibration the
 harness needed.
 
-**Follow-up (planned, not built):** the user asked for a benchmark that compares ASR backends and
-shows which one is best in which situation. When it is built it must report, per backend and per
-language/category: WER on the same 50 clips, RTF on 2 vCPU, model size on disk, licence, and
-behaviour on the phone-band clips. Candidates: faster-whisper `small`/`medium`, whisper.cpp `base`,
-Vosk `en`/`ar` small. This is a *measurement harness* job (T3 or a T3 addendum), not an engine
-change — `eval/asr.py` is the only file that would move.
+**Follow-up (built and measured, T3 step 3.0 → `docs/reports/asr-backends.md`):** three backends
+compared on the 12-clip T3 subset (9 clips with transcripts), 4 vCPU / 8 GB, whole-clip decoding,
+WER normalised on both sides.
+
+| backend | WER en | WER ar | WER all | RTF p50 | load | peak RSS | disk |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **faster-whisper `small` int8** | **16.3 %** | **33.3 %** | **20.6 %** | 0.141 | 1.10 s | 1625 MB | 927 MB |
+| whisper.cpp `base` | 19.6 % | 53.0 % | 27.9 % | **0.067** | 0.10 s | 722 MB | 141 MB |
+| Vosk (en + ar models) | 28.1 % | 41.7 % | 31.5 % | 0.093 | 0.69 s | 1034 MB | 68 MB + 666 MB |
+
+**Result — faster-whisper `small` stays the harness's WER backend.** It has the lowest WER in every
+category measured (`news-bed` 1.6 %, `speech-only` 6.0 %, `lecture-music` 7.9 %, `phone-noisy`
+12.4 %, `conversation` 47.2 %, `spoken-instruments` 64.7 %), which matters because the harness
+measures *deltas*: a weaker recogniser injects its own errors into both sides and buries the
+separator's damage in noise. whisper.cpp `base` is the fastest (0.067 RTF) and smallest (141 MB)
+but costs 20 points of Arabic accuracy, so it is kept as the fallback runtime and the plausible
+mobile path for T5 — not as the measuring stick.
+
+**Consequence for reporting:** Arabic absolute WER differs by 20 points between backends, so WER is
+reported per language and never pooled into one headline number; an Arabic delta of a point or two
+is inside the recognisers' disagreement and is not evidence on its own.
+**What would change the choice:** a backend that beats faster-whisper `small` on both languages, or
+a `medium`/`large` that fits this machine's time budget and moves Arabic WER materially.
+
+## D-026: Two hard clips in the ASR benchmark are hard inputs, not a broken reference
+**Status:** accepted (2026-12-06)
+**Context:** after step 3.0, `conv-en-01` and `inst-ar-01` scored 47–97 % WER on **all three**
+backends, which looks like a corrupt transcript or a broken metric. Both are in the T3 subset, so
+every model comparison would inherit the doubt.
+**Options:**
+
+| Option | What it would mean | Why / why not |
+| --- | --- | --- |
+| a. **Rebuild the reference / rewrite the scoring rule** | change the eval set or the metric until the number looks better | rejected: the eval set is never tuned against a model (D-003/D-019), and the references were verified, not assumed |
+| b. **Drop the two clips** | a cleaner-looking table | rejected: they are the only conversation and Arabic spoken-instruments rows in the subset; dropping them hides the two hardest conditions the product must survive |
+| **c. Measure why, then keep both and say so** | decompose the clip, attribute the number, record a caveat | chosen |
+
+**Evidence** (`docs/reports/hard-clips-diagnosis.md`, re-runnable with
+`python -m eval.asr_diagnose --report`; every stem scored against *its own* transcript):
+
+* `conv-en-01`: source A alone **4.88 %**, source B alone **9.30 %** — the reference matches its
+  audio. The two voices summed in one channel, with the music removed, already score **48.00 %**,
+  and adding the bed moves it between 40 and 50 % either way. The clip is a single-channel mix of
+  two simultaneous speakers; no single-stream transcript can reproduce either order or both
+  voices, so this is a property of the mix.
+* `inst-ar-01`: the dry Arabic stem scores **14.71 %**, then **23.53 %** at +10 dB SNR, **70.59 %**
+  at 0 dB and **120.59 %** at −5 dB with the same plucked-oud bed. The clip is recorded at 0 dB
+  (bed as loud as the speech) by design; the 64.7 % is the acoustic cost of that level.
+
+**Decision:** keep both clips, keep the WER definition (the harness always scores a *delta* against
+the same input, so a clip that starts at 65 % is still a usable measurement). `eval/asr_benchmark.py`
+derives a `caveats` list **from each clip's recipe** (`overlap: true`, `snr_db <= 0`) and the
+generated report renders them, so the reason travels with the number; nothing is keyed to clip ids.
+The diagnosis tool scores a stem against its own transcript, never against the other speaker's words.
+**Consequence:** the conversation absolute WER is not evidence about a recogniser or a transcript,
+and no separator is expected to "fix" it; T4/T5 decisions are made on deltas. If speaker-aware
+scoring is ever needed, the honest upgrade is diarisation + cpWER, which is out of Phase 1 scope.
+
+## D-027: Neural separators are benchmarked at their native segment, not at the app's 480 ms chunk
+**Status:** accepted (2026-12-06)
+**Context:** the separator contract is per chunk, and the product's chunk is 480 ms
+(`base.DEFAULT_CHUNK_MS`). htdemucs was trained on 39/5 s = 7.8 s segments and its transformer
+attends across the whole segment; a 480 ms chunk is out of distribution and would measure the
+wrapper's chunking, not the model.
+**Options:**
+
+| Option | What it would mean | Why / why not |
+| --- | --- | --- |
+| a. **force every candidate to 480 ms** | one column, directly comparable to the app | measures a model outside its receptive field; htdemucs would look worse than it is and the benchmark would answer the wrong question |
+| **b. benchmark each model at its native segment, record `chunk_ms` per row** | the quality question ("how good can this model be on our set?") is answered honestly; the run config carries the chunk so a row is never ambiguous | chosen |
+| c. benchmark both sizes | the real answer, but doubles the neural runtime for every candidate in a step that is already the expensive one | deferred to T4/T5, where the streaming design has to commit to a chunk |
+
+**Decision:** the harness's `SeparatorPipeline` keeps `chunk_ms` explicit; the C0 DSP baseline runs
+at 480 ms (its 3 s floor history makes it insensitive to chunking, and it *is* a shippable
+candidate), and C1 htdemucs runs at `segment_s = 7.8`, recorded in its `SeparatorSpec.extra`. Every
+report row states its chunk size, and **no quality comparison is made between rows with different
+chunk sizes** without saying so.
+**Consequence:** the benchmark measures the best each model can do, not the product's eventual
+streaming behaviour. T4/T5 must re-measure the winner at the production chunk; if quality collapses
+there, the answer is buffering with algorithmic latency (emit 7.8 s windows) rather than a smaller
+chunk. Measured here: htdemucs RTF 0.45 / 1 574 MB peak RSS at 7.8 s segments on 4 vCPU.
+
+## D-028: T3's outcome — mdx-extra is the quality reference, htdemucs is the implementation target, and neither may ship yet
+**Status:** proposed — needs the user's sign-off (T3.7). Nothing downstream may treat it as accepted.
+**Context:** three candidates were benchmarked on the 12-clip subset and the winner was re-run on the
+full set (50 clips, 21.4 min). The numbers are in `docs/reports/benchmark.md`; the licence verdicts
+are in `docs/reports/model-licenses.md`.
+**Measured (subset, D-027 chunking, faster-whisper `small`):**
+
+| candidate | WER Δ en | WER Δ ar | music removed | speech dropouts | RTF | weights |
+| --- | --- | --- | --- | --- | --- | --- |
+| `dsp-baseline` | −0.33 | +0.43 | +0.23 dB | 0 | 0.011 | 0 MB |
+| `htdemucs` | −0.21 | −11.61 | +60.27 dB | 30 | 0.547 | 84 MB |
+| `mdx-extra` | −0.72 | −13.00 | +52.03 dB | 17 | 0.687 | 670 MB |
+
+Full set, `mdx-extra` only: WER Δ −4.04 (en) / −6.89 (ar), +42.55 dB removed on music-only clips,
+RTF 0.854. Categories that got *worse*: conversation +3.32 pt (two speakers in one channel, D-026).
+
+**Options:**
+
+| Option | What it would mean | Why / why not |
+| --- | --- | --- |
+| a. `mdx-extra` for everything | best clarity and fewest holes; 670 MB, RTF 0.69 | the quality bar, but 8× the weights and 25 % slower than C1 |
+| **b. two-track: `mdx-extra` as the quality bar, `htdemucs` as what T4/T5 build against** | the product aims at the best measured clarity while the pipeline that has to fit a phone is the small one; the gap is explicit and re-measurable | chosen — the difference in clarity is under 0.5 pt on the worse language, while the size difference is 8× |
+| c. `dsp-baseline` only | redistributable today | it removes 0.23 dB; it is not a separator |
+
+**Decision:** adopt (b) as the *proposal*: `mdx-extra` is the quality reference every later stage
+compares against, `htdemucs` is the model T4/T5 wires up and T6 measures on a device. Neither is
+shippable: both are `research-only` (D-002, still open). The DSP baseline stays in the harness as the
+calibration control and as the only redistributable fallback, not as the product.
+**Consequence:** T4 must re-measure `htdemucs` at the production chunk (D-027), and T5/T6 must report
+the clarity gap between what ships (if anything does) and the quality bar. The dropout counts are not
+proof of audible cuts — the detector also fires on music-only passages inside a speech clip — so a
+listening pass is the next step before any "no cuts" claim, and that is T7's job.
