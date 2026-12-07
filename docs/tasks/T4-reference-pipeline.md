@@ -56,8 +56,15 @@ probe → validate → decode (streaming, ffmpeg) → resample
       Butterworth in the frequency domain (no scipy in the engine). Silence is short-circuited and
       returned `array_equal`, so no stage can add a floor. `pytest tests/unit/test_postprocess.py`
       → 24 passed; full suite **442 passed, 3 skipped**.
-- [ ] 4.5 Loudness match: integrated LUFS of output within ±1 LU of input (speech-only controls).
+- [x] 4.5 Loudness match: integrated LUFS of output within ±1 LU of input (speech-only controls).
       check: `test_loudness.py` on synthetic speech-like signal.
+      done: `voiceiso/loudness.py` — real BS.1770-4: K-weighting (published 48 kHz coefficients,
+      bilinear design at other rates), 400 ms blocks / 100 ms hop, absolute −70 LUFS and relative
+      −10 LU gates, −0.691 offset. `match_loudness()` applies the measured difference with a
+      ±24 dB sanity bound and an optional peak ceiling; silence is left untouched.
+      `pytest tests/unit/test_loudness.py` → 22 passed, including −3.0 LUFS for a full-scale
+      1 kHz sine, scale invariance, gaps not counted, and speech-like clips at ±12/−6/+3/+6 dB
+      all landing within 1 LU (typically < 0.1).
 - [ ] 4.6 Encode: WAV (default, same sample rate) + MP3 (lameenc), correct metadata.
       check: ffprobe duration matches within one codec frame; bit depth/rate reported.
 - [ ] 4.7 Video path: extract → process → remux with original video stream copy; audio offset 0.
