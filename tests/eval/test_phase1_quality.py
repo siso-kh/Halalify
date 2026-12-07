@@ -18,6 +18,7 @@ from eval import phase1_quality as phase1
 from eval.product_pipeline import ProductPipeline
 from voiceiso.models.base import SeparatorSpec
 from voiceiso.presets import PRESET_ORDER
+from voiceiso.run import run_file
 
 SR = 48_000
 
@@ -131,6 +132,9 @@ def test_the_report_fills_measured_cells_and_leaves_the_rest_unmeasured(
     report = phase1.render(summaries, availability)
 
     assert "measured on this machine" in report
+    assert "Generated from 3 harness runs" in report
+    assert "three harness runs" not in report
+    assert "same `SampleChain` as `voiceiso run`" in report
     assert "| WER delta | ≤ 3 pt | not measured | not measured | not measured | not measured |" in report
     # Balanced measures 8.8 dB against a 20 dB target, so the gate must say so rather than pass.
     assert "missed (balanced" in report
@@ -202,6 +206,32 @@ def test_check_mode_writes_the_scaffold_report_without_weights(tmp_path: Path) -
     assert "scaffold" in text
     assert "Section 4 targets" in text
     assert "not measured" in text
+    # The file must not claim measurements it does not contain: `--check` runs no harness at all.
+    assert "No harness run produced this report" in text
+    assert "Generated from" not in text
+    assert "harness runs" not in text
+
+
+def test_the_eval_pipeline_runs_the_same_chain_as_the_cli(
+    tmp_path: Path,
+) -> None:
+    """A number from `ProductPipeline` is a number about `voiceiso run`, not about a copy of it."""
+    source = _write_tone(tmp_path / "clip.wav", 2.0, 220.0)
+    destination = tmp_path / "cleaned.wav"
+    run = run_file(source, destination, separator=GainSeparator(-6.0), preset="balanced")
+
+    with wave.open(str(source), "rb") as handle:
+        raw = np.frombuffer(handle.readframes(handle.getnframes()), dtype="<i2")
+    decoded = raw.astype(np.float32) / 32768.0
+    expected = ProductPipeline(GainSeparator(-6.0), "balanced").run(decoded, SR)
+
+    with wave.open(str(destination), "rb") as handle:
+        written = np.frombuffer(handle.readframes(handle.getnframes()), dtype="<i2")
+    actual = written.astype(np.float32) / 32768.0
+
+    assert actual.size == expected.size == run.sample_count
+    # 16-bit output: the only difference allowed is the encoder's quantisation.
+    assert np.max(np.abs(actual - expected)) <= 2e-4
 
 
 def test_the_report_is_deterministic(dataset: tuple[Path, Path], tmp_path: Path) -> None:

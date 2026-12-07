@@ -20,6 +20,10 @@ Three rules shape the code:
 Loudness is matched over the whole file, not per chunk: a per-chunk correction would pump the level
 at every seam. That means the decoded input and the processed stream are both held in memory — a
 ten-minute call is ~115 MB each, which is the price of a correct whole-file measurement.
+
+The stages themselves live in `voiceiso.chain.SampleChain`, which the evaluation harness also
+runs: this module adds the file I/O, the encode and the picture. There is no second copy of the
+chain for the report to drift from.
 """
 
 from __future__ import annotations
@@ -30,12 +34,11 @@ from pathlib import Path
 
 import numpy as np
 
-from .audio.chunker import StreamChunker, Stitcher
 from .audio.decode import decoded_seconds, iter_decoded
 from .audio.probe import probe
 from .cancel import CancelToken
+from .chain import SampleChain
 from .errors import OutputExists, UnsupportedInput
-from .loudness import match_loudness
 from .models.base import PRODUCT_SAMPLE_RATE, Separator
 from .output import (
     DEFAULT_BIT_DEPTH,
@@ -44,8 +47,6 @@ from .output import (
     encode,
     inspect_output,
 )
-from .pipeline import separate_and_blend
-from .postprocess import postprocess
 from .presets import DEFAULT_PRESET, PRESET_VERSION, get_preset
 from .progress import ProgressReporter
 from .video import SUPPORTED_VIDEO_SUFFIXES, remux_samples
@@ -80,17 +81,6 @@ class RunResult:
             "chunks": self.chunks,
             "output_info": self.output.as_dict(),
         }
-
-
-def _fit_span(
-    span: tuple[int, int], block: np.ndarray, total: int
-) -> tuple[tuple[int, int], np.ndarray] | None:
-    """Clip a decoded span to the promised length; None when it starts past the end."""
-    start, stop = span
-    if start >= total:
-        return None
-    stop = min(stop, total)
-    return (start, stop), block[: stop - start]
 
 
 def _fit_length(audio: np.ndarray, total: int) -> np.ndarray:
@@ -149,47 +139,29 @@ def run_file(
     total = decoded_seconds(info)
     rate = PRODUCT_SAMPLE_RATE
     total_s = total / rate
-    chunker = StreamChunker(rate)
-    stitcher = Stitcher(total)
+    chain = SampleChain(separator, level, total=total, sample_rate=rate, cancel=token)
     #: The decoded input, kept whole for the loudness reference at the end.
     original = np.zeros(total, dtype=np.float32)
     decoded = 0
-    chunks = 0
 
-    def process(span: tuple[int, int], block: np.ndarray) -> int:
-        """Clean one file chunk and stitch it; returns the span's end (0 when clipped away)."""
-        nonlocal chunks
-        clipped = _fit_span(span, block, total)
-        if clipped is None:
-            return 0
-        start, stop = clipped[0]
-        chunk = clipped[1]
-        chunks += 1
-        token.check()
-        separated = separate_and_blend(separator, chunk, rate, preset=level, cancel=token)
-        stitcher.add((start, stop), postprocess(separated, rate, level))
-        return stop
+    def report(spans: list[tuple[int, int]]) -> None:
+        for _, stop in spans:
+            if progress is not None:
+                progress.chunk(chain.chunks, stop / rate, total_s)
 
     for block in iter_decoded(info.path, sample_rate=rate):
         if decoded < total:
             take = min(block.size, total - decoded)
             original[decoded : decoded + take] = block[:take]
             decoded += take
-        for span, piece in chunker.feed(block):
-            reached = process(span, piece)
-            if reached and progress is not None:
-                progress.chunk(chunks, reached / rate, total_s)
+        report(chain.push(block))
         token.check()
 
-    for span, piece in chunker.finish():
-        reached = process(span, piece)
-        if reached and progress is not None:
-            progress.chunk(chunks, reached / rate, total_s)
+    report(chain.flush())
 
     token.check()
-    processed = stitcher.finish(pad=True)
     reference = original[:decoded] if decoded < total else original
-    cleaned = _fit_length(match_loudness(reference, processed, rate), total)
+    cleaned = _fit_length(chain.finish(reference), total)
 
     if video_output:
         remux_samples(cleaned, rate, info.path, dest)
@@ -198,7 +170,7 @@ def run_file(
 
     output = inspect_output(dest)
     if progress is not None:
-        progress.done(output=str(dest), sample_count=total, chunks=chunks)
+        progress.done(output=str(dest), sample_count=total, chunks=chain.chunks)
     return RunResult(
         input=info.path,
         destination=dest,
@@ -207,7 +179,7 @@ def run_file(
         model=separator.spec.id,
         sample_rate=rate,
         sample_count=total,
-        chunks=chunks,
+        chunks=chain.chunks,
         duration_s=total_s,
         output=output,
     )

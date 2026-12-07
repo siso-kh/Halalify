@@ -5,8 +5,9 @@ The harness already scores `run(samples, sr) -> samples` (T2). This adapter make
 480 ms chunk, blend per preset, post-process, stitch, then whole-file loudness matching.
 
 Why not call `run_file`: the harness hands over samples and wants samples back, with no file I/O
-and no encoder in the loop. The stages are the same functions `run_file` calls, in the same order,
-so a number here is a number about the shipped engine.
+and no encoder in the loop. But the stages are not re-implemented here — `run` builds the same
+`voiceiso.chain.SampleChain` the CLI runs and pushes the whole file through it, so a number here
+is a number about the shipped engine by construction, not by careful duplication.
 
 The preset is part of the pipeline identity (`product-balanced`, version = `PRESET_VERSION`), so
 the three levels get separate run directories and a report can never mix them up. It is stored as
@@ -17,17 +18,14 @@ config and a dataclass in there would make every run unrecordable.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from itertools import chain
 
 import numpy as np
 
 from voiceiso.audio.chunker import DEFAULT_CHUNK_MS as FILE_CHUNK_MS
-from voiceiso.audio.chunker import DEFAULT_OVERLAP_MS, StreamChunker, Stitcher
-from voiceiso.loudness import match_loudness
+from voiceiso.audio.chunker import DEFAULT_OVERLAP_MS
+from voiceiso.chain import SampleChain
 from voiceiso.models.base import DEFAULT_CHUNK_MS, Separator
 from voiceiso.models.registry import ModelUnavailable, UnknownModel, load
-from voiceiso.pipeline import separate_and_blend
-from voiceiso.postprocess import postprocess
 from voiceiso.presets import PRESET_VERSION, Preset, get_preset
 
 
@@ -75,25 +73,21 @@ class ProductPipeline:
         return get_preset(self.preset)
 
     def run(self, samples: np.ndarray, sample_rate: int) -> np.ndarray:
+        """The same `SampleChain` `voiceiso run` builds, fed the whole file at once."""
         audio = np.asarray(samples, dtype=np.float32)
         if audio.ndim != 1:
             raise ValueError(f"product pipeline takes mono audio, got shape {audio.shape}")
-        level = self.level
-        chunker = StreamChunker(sample_rate, self.file_chunk_ms, self.overlap_ms)
-        stitcher = Stitcher(audio.size)
-        for span, block in chain(chunker.feed(audio), chunker.finish()):
-            separated = separate_and_blend(
-                self._separator,
-                block,
-                sample_rate,
-                preset=level,
-                chunk_ms=self.chunk_ms,
-            )
-            stitcher.add(span, postprocess(separated, sample_rate, level))
-        cleaned = stitcher.finish(pad=True)
-        if not self.loudness_match:
-            return cleaned
-        return np.asarray(match_loudness(audio, cleaned, sample_rate), dtype=np.float32)
+        chain = SampleChain(
+            self._separator,
+            self.preset,
+            total=audio.size,
+            sample_rate=sample_rate,
+            chunk_ms=self.chunk_ms,
+            file_chunk_ms=self.file_chunk_ms,
+            overlap_ms=self.overlap_ms,
+        )
+        chain.push(audio)
+        return chain.finish(audio, loudness_match=self.loudness_match)
 
 
 def build_product_pipeline(

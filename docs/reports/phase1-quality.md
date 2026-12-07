@@ -4,7 +4,7 @@
 
 **Status: scaffold — section 4 targets not measured yet.**
 
-Generated from three harness runs — one per sensitivity level — over `eval/manifest.json`, with `ProductPipeline` (the same stages `voiceiso run` uses).
+No harness run produced this report: it was rendered from an availability check (`--check`), so every measured cell below is absent on purpose, not a zero.
 
 ## Availability
 
@@ -54,4 +54,4 @@ Generated from three harness runs — one per sensitivity level — over `eval/m
 python -m eval.phase1_quality --report docs/reports/phase1-quality.md
 ```
 
-Per-preset results stay under `eval/results/phase1-product-<preset>-v1/results.json`, so a number in this file can be traced back to its run config.
+Once it is run, per-preset results will stay under `eval/results/phase1-product-<preset>-v1/results.json`, so a number in this file can be traced back to its run config.
