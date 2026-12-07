@@ -111,10 +111,24 @@ probe → validate → decode (streaming, ffmpeg) → resample
       nothing; JSON progress parses line by line into chunk events then `done`; the output sample
       count is exactly the promised 48 000 for a 1 s input; an existing destination is refused
       without `--overwrite`. Full suite **501 passed, 3 skipped**.
-- [ ] 4.9 CLI UX: `voiceiso run in.mp4 -o out.wav -s balanced`, `--overwrite`, `--json`.
+- [x] 4.9 CLI UX: `voiceiso run in.mp4 -o out.wav -s balanced`, `--overwrite`, `--json`.
       check: `test_cli_run.py` golden-path + error paths (F7 messages).
-      note: `run` with `-o`/`-s`/`--overwrite`/`--progress` already works (4.8); remaining here is the
-      `--json` summary, `compare`, and the golden-path/error-path command tests.
+      done: `run --json` prints one summary document on stdout (input, output, preset +
+      `preset_version`, model id, sample rate/count, chunks, duration, and ffprobe's read-back of
+      what was written) while progress stays on stderr, so `run ... --json | jq` is clean.
+      `voiceiso/compare.py` adds `voiceiso compare original cleaned`: both sides' duration, rate,
+      channels and integrated LUFS, the level and length deltas, and with `-o` an alternating A/B
+      file — B matched to A's loudness, both cut from the same offsets, stopping at the shorter
+      file, written through the normal atomic encoder; `--segment` and `--json` included. Model
+      failures are now user-facing messages: an unknown `--model` exits 2, a known-but-unavailable
+      candidate exits 5 with the recorded reason.
+      `pytest tests/unit/test_cli_run.py tests/unit/test_compare.py` → 20 passed: golden paths for
+      both commands (JSON parsed, progress kept off stdout), A/B alternation and level matching
+      checked from the written file, and the F7 matrix — missing input 4, unsupported extension 2,
+      corrupt input 3, unknown preset 2 listing the levels, existing destination 2 with the file
+      untouched, video destination from an audio input 2, unsupported output 2, unknown model 2,
+      missing compare input 4; every message starts with `error:` and carries no traceback.
+      Full suite **521 passed, 3 skipped**.
 - [ ] 4.10 Full-harness evaluation in all three levels; write `docs/reports/phase1-quality.md`.
       check: §4 table filled with real harness numbers; any miss reported as achieved value + cause.
 

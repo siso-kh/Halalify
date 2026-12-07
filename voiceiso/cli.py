@@ -17,7 +17,8 @@ from collections.abc import Sequence
 from . import __version__
 from .audio.probe import describe, probe
 from .cancel import CancelToken, sigint_cancels
-from .errors import VoiceIsoError
+from .compare import DEFAULT_SEGMENT_S
+from .errors import UnsupportedInput, VoiceIsoError
 from .models.base import Separator
 from .presets import DEFAULT_PRESET
 
@@ -58,6 +59,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument(
         "--overwrite", action="store_true", help="replace the destination if it already exists"
     )
+    p_run.add_argument(
+        "--json", action="store_true", help="print a machine-readable summary on stdout"
+    )
+
+    p_compare = sub.add_parser(
+        "compare", help="compare an original and a cleaned file, and write an A/B file to listen to"
+    )
+    p_compare.add_argument("original", help="the file before cleaning")
+    p_compare.add_argument("cleaned", help="the file after cleaning")
+    p_compare.add_argument(
+        "-o", "--output", help="write an alternating A/B file (.wav or .mp3) to listen to"
+    )
+    p_compare.add_argument(
+        "--segment",
+        type=float,
+        default=DEFAULT_SEGMENT_S,
+        help=f"seconds per side in the A/B file (default: {DEFAULT_SEGMENT_S:g})",
+    )
+    p_compare.add_argument(
+        "--json", action="store_true", help="print a machine-readable summary on stdout"
+    )
     return parser
 
 
@@ -93,9 +115,15 @@ def _cmd_run(
 
     engine = separator
     if engine is None:
+        from .errors import MissingTool
         from .models import registry
 
-        engine = registry.load(args.model)
+        try:
+            engine = registry.load(args.model)
+        except registry.UnknownModel as exc:
+            raise UnsupportedInput(str(exc)) from None
+        except registry.ModelUnavailable as exc:
+            raise MissingTool(str(exc)) from None
 
     token = cancel if cancel is not None else CancelToken()
     reporter = ProgressReporter(mode=args.progress)
@@ -109,10 +137,24 @@ def _cmd_run(
             cancel=token,
             overwrite=args.overwrite,
         )
-    print(
-        f"wrote {result.destination} ({result.duration_s:.2f} s, {result.sample_count} samples, "
-        f"{result.preset} preset v{result.preset_version}, {result.model})"
-    )
+    if args.json:
+        print(json.dumps(result.as_dict(), indent=2))
+    else:
+        print(
+            f"wrote {result.destination} ({result.duration_s:.2f} s, {result.sample_count} "
+            f"samples, {result.preset} preset v{result.preset_version}, {result.model})"
+        )
+    return 0
+
+
+def _cmd_compare(args: argparse.Namespace) -> int:
+    from .compare import compare, describe
+
+    result = compare(args.original, args.cleaned, output=args.output, segment_s=args.segment)
+    if args.json:
+        print(json.dumps(result.as_dict(), indent=2))
+    else:
+        print(describe(result))
     return 0
 
 
@@ -129,6 +171,8 @@ def main(
             return _cmd_probe(args)
         if args.command == "run":
             return _cmd_run(args, separator=separator, cancel=cancel)
+        if args.command == "compare":
+            return _cmd_compare(args)
     except VoiceIsoError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return exc.exit_code

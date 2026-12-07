@@ -66,6 +66,21 @@ class RunResult:
     duration_s: float
     output: OutputInfo
 
+    def as_dict(self) -> dict[str, object]:
+        """The `--json` summary: what was made, from what, with which preset and model."""
+        return {
+            "input": str(self.input),
+            "output": str(self.destination),
+            "preset": self.preset,
+            "preset_version": self.preset_version,
+            "model": self.model,
+            "sample_rate": self.sample_rate,
+            "sample_count": self.sample_count,
+            "duration_s": round(self.duration_s, 6),
+            "chunks": self.chunks,
+            "output_info": self.output.as_dict(),
+        }
+
 
 def _fit_span(
     span: tuple[int, int], block: np.ndarray, total: int

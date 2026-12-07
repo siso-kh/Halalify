@@ -64,6 +64,18 @@ class OutputInfo:
     bits_per_sample: int | None
     bit_rate: int | None
 
+    def as_dict(self) -> dict[str, object]:
+        """The fields a `--json` summary reports, with the path as a string."""
+        return {
+            "path": str(self.path),
+            "codec": self.codec,
+            "sample_rate": self.sample_rate,
+            "channels": self.channels,
+            "duration_s": round(self.duration_s, 6),
+            "bits_per_sample": self.bits_per_sample,
+            "bit_rate": self.bit_rate,
+        }
+
 
 def _check_samples(samples: np.ndarray) -> np.ndarray:
     audio = np.asarray(samples)
