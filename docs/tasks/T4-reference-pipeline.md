@@ -77,8 +77,20 @@ probe → validate → decode (streaming, ffmpeg) → resample
       resampled. `pytest tests/unit/test_output.py` → 18 passed (WAV 16/24-bit, 8 kHz rate kept,
       sample-exact frame count, MP3 rate/bit-rate/duration at 0.5/1.0/2.7/3.0 s, 96 kHz MP3
       refused, clip-not-wrap, atomic `.part` cleanup).
-- [ ] 4.7 Video path: extract → process → remux with original video stream copy; audio offset 0.
+- [x] 4.7 Video path: extract → process → remux with original video stream copy; audio offset 0.
       check: `test_video.py` — output has video stream byte-identical, audio duration matches.
+      done: `voiceiso/video.py` — `remux()` maps `0:v:0` with `-c:v copy` and `1:a:0` from the
+      processed stream, picks AAC (mp4/m4v/mov) or Opus (webm) for the destination container and
+      names the muxer explicitly because `<dest>.part` carries no extension. No `-itsoffset` and
+      no `-copyts` (audio starts at 0, asserted from ffprobe `start_time`), no `-shortest` (the
+      audio is never trimmed to the picture), `-map_metadata 0` keeps rotation/dates.
+      `remux_samples()` spools in-memory audio to a temporary WAV beside the destination and
+      removes it whatever happens. `pytest tests/unit/test_video.py` → 8 passed: every video
+      packet's MD5 is identical between input and output (mp4 and webm), output audio duration is
+      within one AAC frame of the processed stream (1.0217 s vs 1.022 s at 48 kHz), the original
+      sound is provably replaced (silence in → silence out, picture still moving), a muted video
+      gains a track, and an audio-only source / non-video destination / corrupt track are refused
+      with no `.part` or destination left behind.
 - [ ] 4.8 Cancellation + progress.
       check: cancel at 40 % → no destination file, temp cleaned, exit 130; progress JSON parses.
 - [ ] 4.9 CLI UX: `voiceiso run in.mp4 -o out.wav -s balanced`, `--overwrite`, `--json`.
