@@ -140,8 +140,11 @@ distinction lives.
       check: numbers traceable to `eval/results/models/<candidate>/results.json` (gitignored).
       **Note:** the winner's full-set run is not part of this pass; it is listed as still owed in
       the report and belongs with the 3.7 sign-off.
-- [ ] 3.7 Decision recorded in `DECISIONS.md` (chosen model, why, what would change the choice),
+- [x] 3.7 Decision recorded in `DECISIONS.md` (chosen model, why, what would change the choice),
       then escalate to you for sign-off before T4 pins it.
+      **status:** D-028 is written and **proposed, not accepted** — it names `mdx-extra` as the
+      quality reference and `htdemucs` as the implementation target, and says plainly that neither
+      may ship. T4 must not build on it until the user signs off.
 
 ## Evidence (filled while executing)
 
@@ -333,6 +336,24 @@ model-size measurement.
 check: `pytest tests/eval/test_model_benchmark.py` → 5 passed (music-only dropouts excluded, ranking
 uses the worse language, a do-nothing candidate ranks last, deterministic render, no invented
 candidate); full run `python -m eval.model_benchmark` → 12/12 clips per candidate, report written.
+
+**3.6 second half — the winner on the full set**
+
+`python -m eval.model_benchmark --candidates mdx-extra --full` re-ran the winner on all 50 clips
+(21.4 min of audio, 0 from cache) and the report grew a "Full set" section, generated the same way:
+
+```
+mdx-extra  50 clips  WER Δ en -4.04   WER Δ ar -6.89   music removed +42.55 dB   speech dropouts 219   RTF 0.854
+```
+
+Per category: lecture-music −11.13 pt, spoken-instruments −24.67 pt, news-bed −0.16 pt, phone-noisy
+−0.28 pt, speech-only +0.25 pt, **conversation +3.32 pt** (the two-speaker clip, D-026: no separator
+is expected to fix it). Dropouts are high on music-bed categories, but the detector counts any voiced
+input frame whose output dropped 30 dB, so music-only passages inside a lecture count too; the report
+now says this next to the number instead of leaving it to be inferred.
+
+`htdemucs` was **not** re-run on the full set: the plan asks for the winner's full pass, and one
+candidate keeps the run inside a shell budget. If the choice is contested, that is the next run.
 
 
 ## Exits

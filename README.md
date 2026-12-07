@@ -11,6 +11,7 @@ System-wide capture and real-time playback are Phase 2.
 - [Plan](docs/PLAN.md) — phases, gates, branch and test policy
 - [Tasks](docs/tasks/README.md) — per-task mini-steps, executed in order
 - [Workflow](docs/WORKFLOW.md) — branch per feature, definition of done
+- [Handoff](docs/HANDOFF.md) — where the work stands right now and what the next session does first
 - [Decisions](DECISIONS.md) — assumptions, deviations, open questions
 - [Environment](docs/ENVIRONMENT.md) — what this machine can and cannot verify
 

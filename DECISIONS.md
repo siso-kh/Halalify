@@ -346,3 +346,36 @@ chunk sizes** without saying so.
 streaming behaviour. T4/T5 must re-measure the winner at the production chunk; if quality collapses
 there, the answer is buffering with algorithmic latency (emit 7.8 s windows) rather than a smaller
 chunk. Measured here: htdemucs RTF 0.45 / 1 574 MB peak RSS at 7.8 s segments on 4 vCPU.
+
+## D-028: T3's outcome — mdx-extra is the quality reference, htdemucs is the implementation target, and neither may ship yet
+**Status:** proposed — needs the user's sign-off (T3.7). Nothing downstream may treat it as accepted.
+**Context:** three candidates were benchmarked on the 12-clip subset and the winner was re-run on the
+full set (50 clips, 21.4 min). The numbers are in `docs/reports/benchmark.md`; the licence verdicts
+are in `docs/reports/model-licenses.md`.
+**Measured (subset, D-027 chunking, faster-whisper `small`):**
+
+| candidate | WER Δ en | WER Δ ar | music removed | speech dropouts | RTF | weights |
+| --- | --- | --- | --- | --- | --- | --- |
+| `dsp-baseline` | −0.33 | +0.43 | +0.23 dB | 0 | 0.011 | 0 MB |
+| `htdemucs` | −0.21 | −11.61 | +60.27 dB | 30 | 0.547 | 84 MB |
+| `mdx-extra` | −0.72 | −13.00 | +52.03 dB | 17 | 0.687 | 670 MB |
+
+Full set, `mdx-extra` only: WER Δ −4.04 (en) / −6.89 (ar), +42.55 dB removed on music-only clips,
+RTF 0.854. Categories that got *worse*: conversation +3.32 pt (two speakers in one channel, D-026).
+
+**Options:**
+
+| Option | What it would mean | Why / why not |
+| --- | --- | --- |
+| a. `mdx-extra` for everything | best clarity and fewest holes; 670 MB, RTF 0.69 | the quality bar, but 8× the weights and 25 % slower than C1 |
+| **b. two-track: `mdx-extra` as the quality bar, `htdemucs` as what T4/T5 build against** | the product aims at the best measured clarity while the pipeline that has to fit a phone is the small one; the gap is explicit and re-measurable | chosen — the difference in clarity is under 0.5 pt on the worse language, while the size difference is 8× |
+| c. `dsp-baseline` only | redistributable today | it removes 0.23 dB; it is not a separator |
+
+**Decision:** adopt (b) as the *proposal*: `mdx-extra` is the quality reference every later stage
+compares against, `htdemucs` is the model T4/T5 wires up and T6 measures on a device. Neither is
+shippable: both are `research-only` (D-002, still open). The DSP baseline stays in the harness as the
+calibration control and as the only redistributable fallback, not as the product.
+**Consequence:** T4 must re-measure `htdemucs` at the production chunk (D-027), and T5/T6 must report
+the clarity gap between what ships (if anything does) and the quality bar. The dropout counts are not
+proof of audible cuts — the detector also fires on music-only passages inside a speech clip — so a
+listening pass is the next step before any "no cuts" claim, and that is T7's job.

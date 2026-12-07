@@ -38,6 +38,8 @@ from .schema import CATEGORY_LIST
 
 MANIFEST_PATH = Path("eval/manifest.json")
 RESULTS_ROOT = Path("eval/results/models")
+#: The winner's full-50 run is kept apart so the subset table stays comparable.
+FULL_RESULTS_ROOT = Path("eval/results/models-full")
 REPORT_PATH = Path("docs/reports/benchmark.md")
 
 #: The stratified subset agreed in the T3 plan: every category, both languages, both controls.
@@ -254,7 +256,12 @@ def _num(value: Any, unit: str = "", digits: int = 2, signed: bool = False) -> s
     return f"{text} {unit}".strip()
 
 
-def render(payloads: Sequence[dict[str, Any]], *, report_path: Path) -> str:
+def render(
+    payloads: Sequence[dict[str, Any]],
+    *,
+    report_path: Path,
+    full_payloads: Sequence[dict[str, Any]] = (),
+) -> str:
     summaries = [candidate_summary(payload) for payload in payloads]
     ranked = rank_candidates(summaries)
     winner = ranked[0]
@@ -416,6 +423,45 @@ def render(payloads: Sequence[dict[str, Any]], *, report_path: Path) -> str:
     )
     lines.append("")
 
+    if full_payloads:
+        lines.append("## Full set (all clips with a speech track)\n")
+        lines.append(
+            "The winner re-run on every clip in the manifest, so the subset table above is not the "
+            "only evidence. Same harness, same chunking, same backend.\n"
+        )
+        lines.append(
+            "| candidate | clips | WER Δ en | WER Δ ar | music removed | speech preserved | speech dropouts | RTF median | weights |"
+        )
+        lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        for payload in full_payloads:
+            summary = candidate_summary(payload)
+            lines.append(
+                f"| `{summary['id']}` | {payload['summary']['clips']} | "
+                f"{_num(summary['wer_delta_en'], 'pt', signed=True)} | "
+                f"{_num(summary['wer_delta_ar'], 'pt', signed=True)} | "
+                f"{_num(summary['music_attenuation_db'], 'dB', signed=True)} | "
+                f"{_num(summary['speech_preservation_db'], 'dB', signed=True)} | "
+                f"{summary['speech_dropouts']} | {_num(summary['rtf_median'], '', 3)} | "
+                f"{_num(summary['weights_mb'], 'MB', 1)} |"
+            )
+        lines.append("")
+        lines.append("| category | clips | level Δ | WER Δ | dropouts |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for payload in full_payloads:
+            for category in [
+                item.name for item in CATEGORY_LIST if any(
+                    row["category"] == item.name for row in payload["clips"]
+                )
+            ]:
+                rows = _rows(payload, category)
+                lines.append(
+                    f"| {category} `{payload['model']['id']}` | {len(rows)} | "
+                    f"{_num(_level_change(rows), 'dB', signed=True)} | "
+                    f"{_num(_wer_delta(rows), 'pt', signed=True)} | "
+                    f"{sum(int(row['artifacts']['dropouts']) for row in rows)} |"
+                )
+        lines.append("")
+
     lines.append("## What these numbers do not say\n")
     lines.append(
         "* **No listening test.** Everything here is a proxy: WER for clarity, level and frame "
@@ -432,6 +478,13 @@ def render(payloads: Sequence[dict[str, Any]], *, report_path: Path) -> str:
         "* **Two absolute-WER clips are hard inputs by construction** — `conv-en-01` (two speakers "
         "in one channel) and `inst-ar-01` (bed at 0 dB SNR); see `docs/reports/hard-clips-diagnosis.md`. "
         "They are kept because they are the hardest conditions, and the columns above are deltas."
+    )
+    lines.append(
+        "* **A dropout is a level hole, not a proof of a cut.** The detector flags frames whose input "
+        "was above the voiced floor and whose output dropped by 30 dB or more; on clips with a "
+        "continuous music bed it also counts passages where only the bed was playing. Read the "
+        "per-category rows with that in mind, and treat a listening pass as the next step, not an "
+        "optional one."
     )
     lines.append(
         "* **Research-only weights.** C1 and C4 are benchmark instruments, not shippable artefacts "
@@ -475,6 +528,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--data-dir")
     parser.add_argument("--out", default=str(RESULTS_ROOT), help="results root")
     parser.add_argument("--report", default=str(REPORT_PATH))
+    parser.add_argument(
+        "--full",
+        action="store_true",
+        help=f"also run the named candidates on every manifest clip -> {FULL_RESULTS_ROOT}",
+    )
+    parser.add_argument("--full-out", default=str(FULL_RESULTS_ROOT))
     parser.add_argument("--report-only", action="store_true", help="re-render from existing results")
     parser.add_argument("--no-wer", action="store_true", help="skip transcription (no WER columns)")
     parser.add_argument("--no-resume", action="store_true")
@@ -507,9 +566,21 @@ def main(argv: Sequence[str] | None = None) -> int:
                 resume=not args.no_resume,
                 transcriber=transcriber,
             )
+            if args.full:
+                # `clips=None` means the whole manifest; run_suite orders it as the manifest does.
+                run_candidate(
+                    name,
+                    manifest=manifest,
+                    data_dir=data_dir,
+                    clips=[clip["id"] for clip in manifest["clips"]],
+                    out_root=Path(args.full_out),
+                    resume=not args.no_resume,
+                    transcriber=transcriber,
+                )
 
     payloads = collect(out_root, names)
-    render(payloads, report_path=Path(args.report))
+    full_payloads = collect(Path(args.full_out), names) if Path(args.full_out).is_dir() else []
+    render(payloads, report_path=Path(args.report), full_payloads=full_payloads)
     print(f"report: {args.report}")
     return 0
 
