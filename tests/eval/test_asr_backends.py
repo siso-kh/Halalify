@@ -132,6 +132,9 @@ def test_missing_whisper_cpp_weights_are_an_error_not_a_silent_skip(tmp_path: Pa
 
 
 def test_missing_vosk_models_are_an_error(tmp_path: Path) -> None:
+    # The message under test is the *missing models* one, which only exists when vosk imports;
+    # without the extra the constructor correctly fails earlier with "vosk is not installed".
+    pytest.importorskip("vosk", reason="vosk not installed (pip install -e '.[eval-asr-compare]')")
     with pytest.raises(BackendError, match="missing"):
         VoskBackend(models={"en": tmp_path / "nope", "ar": tmp_path / "nope2"})
 
