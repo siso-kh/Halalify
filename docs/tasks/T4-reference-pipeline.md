@@ -47,9 +47,15 @@ probe → validate → decode (streaming, ffmpeg) → resample
       `pytest tests/pipeline` → 27 passed; full suite **418 passed, 3 skipped**.
       Gains checked arithmetically: identity is bit-identical at every level, deletion gives
       `1 − blend` (−9.1 / −16.5 / −∞ dB), a 6 dB separator gives `1 + b(g − 1)`.
-- [ ] 4.4 Post-processing: residual-music gate with smooth fades (no hard cuts), gain floor,
+- [x] 4.4 Post-processing: residual-music gate with smooth fades (no hard cuts), gain floor,
       optional high-pass; silence passthrough.
       check: gate never produces a > X dB step within 5 ms; silence stays silent (no noise floor boost).
+      done: `voiceiso/postprocess.py` — downward expander on a 20 ms window / 5 ms hop, closed
+      toward `min_gain` with 8 ms close / 40 ms open smoothing and a **0.2 dB/ms rate cap**, so no
+      5 ms window can move more than 1 dB (task bound: 3). High-pass is a zero-phase 2nd-order
+      Butterworth in the frequency domain (no scipy in the engine). Silence is short-circuited and
+      returned `array_equal`, so no stage can add a floor. `pytest tests/unit/test_postprocess.py`
+      → 24 passed; full suite **442 passed, 3 skipped**.
 - [ ] 4.5 Loudness match: integrated LUFS of output within ±1 LU of input (speech-only controls).
       check: `test_loudness.py` on synthetic speech-like signal.
 - [ ] 4.6 Encode: WAV (default, same sample rate) + MP3 (lameenc), correct metadata.
