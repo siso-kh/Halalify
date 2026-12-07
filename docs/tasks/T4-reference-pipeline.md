@@ -38,9 +38,15 @@ probe → validate → decode (streaming, ffmpeg) → resample
       `out += (new - out) * t` so a passthrough is bit-exact, not merely close; gaps and partial
       finishes raise `ChunkError`). `pytest tests/unit/test_chunker.py` → 23 passed, including
       `array_equal` passthrough at 35 s + 7 samples and 28 s + 1 sample, unity on constant audio.
-- [ ] 4.3 Separator invocation per preset; blend between original and isolated voice.
+- [x] 4.3 Separator invocation per preset; blend between original and isolated voice.
       check: `tests/pipeline/test_pipeline_fake.py` with FakeSeparator (identity, silence,
       attenuate-by-6 dB) asserting expected gains.
+      done: `voiceiso/presets.py` (the D-005 table, `PRESET_VERSION = 1`: blend 0.65/0.85/1.0,
+      gate −25/−35/−45 dBFS, floor −6/−12/−24 dB, targets 12/20/30 dB) and `voiceiso/pipeline.py`
+      (`SeparationStage` runs the model at 480 ms, then `blend()` = `original + (stem − original)·b`).
+      `pytest tests/pipeline` → 27 passed; full suite **418 passed, 3 skipped**.
+      Gains checked arithmetically: identity is bit-identical at every level, deletion gives
+      `1 − blend` (−9.1 / −16.5 / −∞ dB), a 6 dB separator gives `1 + b(g − 1)`.
 - [ ] 4.4 Post-processing: residual-music gate with smooth fades (no hard cuts), gain floor,
       optional high-pass; silence passthrough.
       check: gate never produces a > X dB step within 5 ms; silence stays silent (no noise floor boost).

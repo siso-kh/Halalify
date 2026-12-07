@@ -27,6 +27,12 @@ class CorruptInput(VoiceIsoError):
     exit_code = 3
 
 
+class UnknownPreset(VoiceIsoError):
+    """A sensitivity level that is not in the table."""
+
+    exit_code = 2
+
+
 class MissingTool(VoiceIsoError):
     """ffmpeg/ffprobe (or a model runtime) is not available."""
 
