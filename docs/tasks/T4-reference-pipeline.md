@@ -31,9 +31,13 @@ probe → validate → decode (streaming, ffmpeg) → resample
       done: `voiceiso/audio/decode.py` (`iter_decoded` streaming, 1 s blocks, ffmpeg does
       downmix + resample). `pytest tests/unit/test_decode.py` → 14 passed in 4.52 s, including
       wav/mp3/m4a/mp4/webm/8 kHz matrix and the 10-min peak-RSS bound (< 40 MB growth).
-- [ ] 4.2 Chunker + stitcher, sample-exact.
+- [x] 4.2 Chunker + stitcher, sample-exact.
       check: `pytest tests/unit/test_chunker.py` — reconstructed passthrough equals input
       exactly (0-sample diff) for odd lengths; cross-fade sums to unity.
+      done: `voiceiso/audio/chunker.py` (`ChunkGrid` 10 s / 1 s overlap, `Stitcher` written as
+      `out += (new - out) * t` so a passthrough is bit-exact, not merely close; gaps and partial
+      finishes raise `ChunkError`). `pytest tests/unit/test_chunker.py` → 23 passed, including
+      `array_equal` passthrough at 35 s + 7 samples and 28 s + 1 sample, unity on constant audio.
 - [ ] 4.3 Separator invocation per preset; blend between original and isolated voice.
       check: `tests/pipeline/test_pipeline_fake.py` with FakeSeparator (identity, silence,
       attenuate-by-6 dB) asserting expected gains.
