@@ -28,4 +28,7 @@ models/*.tflite
 # Local run logs (detached jobs)
 .logs/
 
+# Manual-test web app: uploaded files and generated output never enter git
+webapp/work/
+
 # eval/local/ is deliberately NOT ignored: user-recorded clips are committed (D-022)

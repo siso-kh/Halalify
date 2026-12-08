@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Voice Isolator — manual test</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #151b23;
+    --panel-2: #1b232d;
+    --line: #263040;
+    --text: #e6edf3;
+    --muted: #8b97a8;
+    --accent: #4cc2a6;
+    --accent-2: #2f8f7c;
+    --danger: #f2716a;
+    --warn: #e3b341;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 20% -10%, #17342e 0%, transparent 60%), var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  header h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.2px; }
+  header p { color: var(--muted); margin: 0 0 28px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .drop {
+    border: 1.5px dashed #33405280;
+    border-radius: 12px;
+    padding: 34px 18px;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+    cursor: pointer;
+  }
+  .drop.hover { border-color: var(--accent); background: #4cc2a60d; }
+  .drop strong { color: var(--accent); }
+  .drop small { display: block; color: var(--muted); margin-top: 6px; }
+  .file-line {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .file-line.visible { display: flex; }
+  .file-line .name { font-weight: 600; }
+  .file-line .meta { color: var(--muted); }
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  @media (max-width: 620px) { .options { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 7px; }
+  select, button { font: inherit; color: var(--text); }
+  select {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    appearance: none;
+  }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+  button.primary {
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    color: #05231c;
+    font-weight: 700;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 22px;
+    cursor: pointer;
+  }
+  button.primary:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .hint { color: var(--muted); font-size: 13px; }
+  progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; }
+  progress::-webkit-progress-bar { background: var(--panel-2); }
+  progress::-webkit-progress-value { background: var(--accent); }
+  progress::-moz-progress-bar { background: var(--accent); }
+  .status { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 14px; }
+  .status .state { color: var(--accent); font-weight: 600; }
+  .status .state.error { color: var(--danger); }
+  .status .timing { color: var(--muted); }
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 6px; }
+  @media (max-width: 620px) { .players { grid-template-columns: 1fr; } }
+  .player { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .player h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .player audio { width: 100%; }
+  .stats { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+  .stats b { color: var(--text); font-weight: 600; }
+  .error-box {
+    display: none;
+    border: 1px solid #f2716a55;
+    background: #f2716a14;
+    color: #ffc9c5;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 14px;
+    white-space: pre-wrap;
+  }
+  .error-box.visible { display: block; }
+  .hidden { display: none !important; }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 26px; line-height: 1.6; }
+  code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; font-size: 12.5px; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.warn { color: var(--warn); border-color: #e3b34155; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Voice Isolator <span class="badge warn">manual test</span></h1>
+    <p>Drop an audio or video file, get the same file back with the music taken out. This page runs
+      the real <code>voiceiso run</code> engine, not a copy of it.</p>
+  </header>
+
+  <section class="card">
+    <div class="drop" id="drop">
+      <div id="dropPrompt">
+        <div style="font-size:17px">Drop a file here, or <strong>choose a file</strong></div>
+        <small>MP3, WAV, M4A, FLAC, OGG, MP4, MOV, WEBM · up to 60 MB</small>
+      </div>
+      <div class="file-line" id="fileLine">
+        <span class="name" id="fileName"></span>
+        <span class="meta" id="fileMeta"></span>
+      </div>
+      <input id="picker" type="file" accept="audio/*,video/*" hidden />
+    </div>
+
+    <div class="options">
+      <div>
+        <label for="preset">How hard to clean</label>
+        <select id="preset">
+          <option value="gentle">Gentle — keep it natural</option>
+          <option value="balanced" selected>Balanced — recommended</option>
+          <option value="strict">Strict — remove the most</option>
+        </select>
+      </div>
+      <div>
+        <label for="model">Separator</label>
+        <select id="model"></select>
+      </div>
+      <div>
+        <label for="format">Audio output</label>
+        <select id="format">
+          <option value="wav" selected>WAV — lossless</option>
+          <option value="mp3">MP3 — smaller</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="primary" id="go" disabled>Clean this file</button>
+      <button class="ghost hidden" id="reset">New file</button>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div class="error-box" id="errorBox"></div>
+  </section>
+
+  <section class="card hidden" id="runCard">
+    <div class="status">
+      <span class="state" id="state">queued</span>
+      <span class="timing" id="timing"></span>
+    </div>
+    <progress id="bar" value="0" max="100"></progress>
+    <div class="stats" id="runStats"></div>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <div class="players">
+      <div class="player">
+        <h3>Original</h3>
+        <audio id="origAudio" controls preload="none"></audio>
+      </div>
+      <div class="player">
+        <h3>Music removed</h3>
+        <audio id="outAudio" controls preload="none"></audio>
+      </div>
+    </div>
+    <div class="stats" id="resultStats"></div>
+    <div class="row">
+      <a class="ghost" id="download" href="#">Download result</a>
+    </div>
+  </section>
+
+  <footer>
+    Every request is one <code>voiceiso run &lt;input&gt; -o &lt;output&gt; -s &lt;preset&gt; --model &lt;model&gt;</code>
+    subprocess, so anything odd here is a pipeline bug, not a web-app one. Jobs are single-file and
+    single-concurrency; uploads live in <code>webapp/work/jobs/</code> and are cleared after 12 hours.
+    This is a testing harness — the shippable app is T6 (Android), and the model shown as
+    <em>research-only</em> may not be redistributed.
+  </footer>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const drop = $("drop"), picker = $("picker");
+  const dropPrompt = $("dropPrompt"), fileLine = $("fileLine");
+  const fileName = $("fileName"), fileMeta = $("fileMeta");
+  const modelSelect = $("model"), presetSelect = $("preset"), formatSelect = $("format");
+  const go = $("go"), reset = $("reset"), hint = $("hint"), errorBox = $("errorBox");
+  const runCard = $("runCard"), resultCard = $("resultCard");
+  const stateEl = $("state"), timing = $("timing"), bar = $("bar"), runStats = $("runStats");
+  const resultStats = $("resultStats");
+  const origAudio = $("origAudio"), outAudio = $("outAudio"), download = $("download");
+
+  let file = null;
+  let poll = null;
+  let job = null;
+  let started = 0;
+
+  // ---------- models ----------
+  fetch("/api/models")
+    .then((r) => r.json())
+    .then(({ models }) => {
+      modelSelect.innerHTML = "";
+      for (const m of models) {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        const size = m.weights_bytes ? ` · ${(m.weights_bytes / 1048576).toFixed(0)} MB` : "";
+        const licence = m.license ? ` · ${m.license}` : "";
+        opt.textContent = `${m.name}${size}${licence}` + (m.available ? "" : " (unavailable)");
+        opt.disabled = !m.available;
+        opt.title = m.available ? m.name : (m.unavailable_reason || "not available here");
+        if (m.available) opt.selected = true;
+        modelSelect.appendChild(opt);
+      }
+      const usable = models.filter((m) => m.available);
+      if (!usable.length) {
+        hint.textContent = "No separator is usable here — the model weights or runtime are missing.";
+        go.disabled = true;
+      }
+    })
+    .catch(() => { hint.textContent = "Could not list models."; });
+
+  // ---------- file selection ----------
+  function fmtBytes(n) {
+    if (n == null) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n / 1024).toFixed(0) + " KB";
+    return (n / 1048576).toFixed(1) + " MB";
+  }
+
+  function pick(f) {
+    if (!f) return;
+    file = f;
+    hideError();
+    dropPrompt.classList.add("hidden");
+    fileLine.classList.add("visible");
+    fileName.textContent = f.name;
+    fileMeta.textContent = fmtBytes(f.size);
+    go.disabled = false;
+    reset.classList.remove("hidden");
+    hint.textContent = "";
+  }
+
+  drop.addEventListener("click", () => picker.click());
+  picker.addEventListener("change", () => pick(picker.files[0]));
+  ["dragenter", "dragover"].forEach((ev) =>
+    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("hover"); })
+  );
+  ["dragleave", "drop"].forEach((ev) =>
+    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("hover"); })
+  );
+  drop.addEventListener("drop", (e) => pick(e.dataTransfer.files[0]));
+
+  function resetAll() {
+    if (poll) { clearInterval(poll); poll = null; }
+    file = null;
+    picker.value = "";
+    dropPrompt.classList.remove("hidden");
+    fileLine.classList.remove("visible");
+    go.disabled = true;
+    reset.classList.add("hidden");
+    runCard.classList.add("hidden");
+    resultCard.classList.add("hidden");
+    hideError();
+  }
+  reset.addEventListener("click", resetAll);
+
+  // ---------- errors ----------
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.add("visible");
+  }
+  function hideError() {
+    errorBox.classList.remove("visible");
+    errorBox.textContent = "";
+  }
+
+  // ---------- run ----------
+  go.addEventListener("click", () => {
+    if (!file) return;
+    const body = new FormData();
+    body.append("file", file, file.name);
+    body.append("preset", presetSelect.value);
+    body.append("model", modelSelect.value);
+    body.append("format", formatSelect.value);
+
+    hideError();
+    go.disabled = true;
+    go.textContent = "Uploading…";
+    runCard.classList.remove("hidden");
+    resultCard.classList.add("hidden");
+    stateEl.textContent = "uploading";
+    stateEl.className = "state";
+    bar.value = 0;
+    timing.textContent = "";
+    runStats.textContent = "";
+    resultStats.textContent = "";
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/jobs");
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        const pct = Math.min(99, (e.loaded / e.total) * 100);
+        bar.value = pct;
+        timing.textContent = `upload ${Math.round(pct)}%`;
+      }
+    };
+    xhr.onload = () => {
+      go.textContent = "Clean this file";
+      let payload = {};
+      try { payload = JSON.parse(xhr.responseText); } catch (_) {}
+      if (xhr.status !== 202) {
+        showError(payload.error || `upload failed (${xhr.status})`);
+        stateEl.textContent = "failed";
+        stateEl.className = "state error";
+        go.disabled = false;
+        return;
+      }
+      job = payload;
+      started = performance.now();
+      stateEl.textContent = "queued";
+      bar.value = 0;
+      timing.textContent = "";
+      poll = setInterval(tick, 700);
+      tick();
+    };
+    xhr.onerror = () => {
+      go.textContent = "Clean this file";
+      showError("Could not reach the server.");
+      go.disabled = false;
+    };
+    xhr.send(body);
+  });
+
+  async function tick() {
+    if (!job) return;
+    let snap;
+    try {
+      const r = await fetch(`/api/jobs/${job.id}`);
+      snap = await r.json();
+    } catch (_) { return; }
+    if (!snap || snap.error) return;
+    job = snap;
+
+    bar.value = snap.percent || (snap.state === "queued" ? 0 : bar.value);
+    const secs = ((performance.now() - started) / 1000).toFixed(0);
+    timing.textContent = `${secs}s`;
+
+    if (snap.state === "queued") {
+      stateEl.textContent = "waiting for the current job";
+      stateEl.className = "state";
+    } else if (snap.state === "running") {
+      stateEl.textContent = snap.percent > 0 ? `cleaning — ${snap.percent.toFixed(0)}%` : "loading model…";
+      stateEl.className = "state";
+      runStats.innerHTML = [
+        `processed <b>${snap.processed_s.toFixed(1)}s</b> of <b>${(snap.duration_s || 0).toFixed(1)}s</b>`,
+        `model <b>${snap.model}</b>`,
+        `preset <b>${snap.preset}</b>`,
+      ].join(" · ");
+    } else if (snap.state === "done") {
+      clearInterval(poll); poll = null;
+      stateEl.textContent = "done";
+      stateEl.className = "state";
+      bar.value = 100;
+      showResult(snap);
+    } else if (snap.state === "error") {
+      clearInterval(poll); poll = null;
+      stateEl.textContent = "failed";
+      stateEl.className = "state error";
+      showError(snap.message || "the run failed");
+      go.disabled = false;
+    }
+  }
+
+  function showResult(snap) {
+    resultCard.classList.remove("hidden");
+    const s = snap.summary || {};
+    origAudio.src = `${snap.input_url}`;
+    outAudio.src = `${snap.output_url}?v=${Date.now()}`;
+    download.href = `${snap.output_url}&download=1`;
+    download.setAttribute("download", snap.output_name || "cleaned");
+    const bits = [];
+    if (s.rtf != null) bits.push(`speed <b>${s.rtf.toFixed(2)}× realtime</b>`);
+    if (s.chunks != null) bits.push(`chunks <b>${s.chunks}</b>`);
+    if (snap.output_bytes != null) bits.push(`size <b>${fmtBytes(snap.output_bytes)}</b>`);
+    if (s.duration_s != null) bits.push(`length <b>${Number(s.duration_s).toFixed(2)}s</b>`);
+    bits.push(`preset <b>${snap.preset}</b> v${s.preset_version ?? "?"}`);
+    bits.push(`model <b>${snap.model}</b>`);
+    resultStats.innerHTML = bits.join(" · ");
+    go.disabled = false;
+    stateEl.textContent = "done";
+    runStats.innerHTML = "";
+  }
+})();
+</script>
+</body>
+</html>
