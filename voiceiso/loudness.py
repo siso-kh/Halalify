@@ -57,6 +57,11 @@ RELATIVE_GATE_LU = -10.0
 #: The -0.691 dB offset that makes a full-scale 1 kHz sine read 0 LUFS.
 CHANNEL_OFFSET = -0.691
 
+#: How much louder than its input a delivered file may be made (D-029). A correction larger than a
+#: few dB does not mean "the voice came out quiet", it means the cleaning removed the content, and
+#: amplifying what is left is how an emptied music-only file would come back at full level.
+MAX_MATCH_BOOST_DB = 6.0
+
 
 class LoudnessError(Exception):
     """Loudness was asked for something it cannot measure."""
@@ -183,19 +188,47 @@ def loudness_gain_db(reference: np.ndarray, audio: np.ndarray, sample_rate: int 
     return float(target - current)
 
 
+def match_gain_db(
+    reference: np.ndarray,
+    audio: np.ndarray,
+    sample_rate: int = PRODUCT_RATE,
+    *,
+    limit_db: float = 24.0,
+    boost_limit_db: float | None = None,
+) -> float:
+    """The dB a match would apply to `audio`, or 0.0 when either side is unmeasurable.
+
+    `limit_db` bounds the correction in both directions; `boost_limit_db` additionally bounds it
+    upwards (never cut), so a delivery can restore a level the separation cost without undoing the
+    removal itself (D-029). Silence and near-silence resolve to 0.0, so nothing is amplified by an
+    arbitrary amount.
+    """
+    target = integrated_lufs(np.asarray(reference, dtype=np.float32), sample_rate)
+    current = integrated_lufs(np.asarray(audio, dtype=np.float32), sample_rate)
+    if not np.isfinite(target) or not np.isfinite(current):
+        return 0.0
+    delta = float(np.clip(target - current, -abs(limit_db), abs(limit_db)))
+    if boost_limit_db is not None:
+        delta = min(delta, abs(boost_limit_db))
+    return delta
+
+
 def match_loudness(
     reference: np.ndarray,
     audio: np.ndarray,
     sample_rate: int = PRODUCT_RATE,
     *,
     limit_db: float = 24.0,
+    boost_limit_db: float | None = None,
     peak_ceiling: float | None = None,
 ) -> np.ndarray:
     """Trim `audio` to the loudness of `reference`, preserving its length and shape.
 
     `limit_db` bounds the correction: beyond it the measurement is more likely to be a silence
     gate disagreeing with the separator than a real level difference, and an unbounded gain would
-    turn a quiet recording's noise floor into the loudest thing in the file.
+    turn a quiet recording's noise floor into the loudest thing in the file. `boost_limit_db`
+    bounds only the upward correction (D-029): the shipped chain passes `MAX_MATCH_BOOST_DB` so a
+    file the separator emptied stays quiet instead of being restored to its input level.
 
     `peak_ceiling` (e.g. 0.999) trades the loudness target for headroom when the correction would
     push the material into clipping; it is off by default because the §4 loudness target is the
@@ -209,10 +242,11 @@ def match_loudness(
     if not np.any(source):
         return source.copy()
 
-    delta = loudness_gain_db(np.asarray(reference, dtype=np.float32), source, sample_rate)
+    delta = match_gain_db(
+        reference, source, sample_rate, limit_db=limit_db, boost_limit_db=boost_limit_db
+    )
     if delta == 0.0:
         return source.copy()
-    delta = float(np.clip(delta, -abs(limit_db), abs(limit_db)))
 
     if peak_ceiling is not None:
         peak = float(np.max(np.abs(source)))

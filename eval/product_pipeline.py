@@ -24,6 +24,7 @@ import numpy as np
 from voiceiso.audio.chunker import DEFAULT_CHUNK_MS as FILE_CHUNK_MS
 from voiceiso.audio.chunker import DEFAULT_OVERLAP_MS
 from voiceiso.chain import SampleChain
+from voiceiso.loudness import MAX_MATCH_BOOST_DB
 from voiceiso.models.base import DEFAULT_CHUNK_MS, Separator
 from voiceiso.models.registry import ModelUnavailable, UnknownModel, load
 from voiceiso.presets import PRESET_VERSION, Preset, get_preset
@@ -41,6 +42,8 @@ class ProductPipeline:
     #: The shipped chain matches the file's loudness to the input. Off is only useful to a
     #: measurement that has to see the separator's own attenuation (see the 4.10 plan).
     loudness_match: bool = True
+    #: Ceiling on the upward part of that match (D-029); it is part of the pipeline's identity.
+    max_boost_db: float = MAX_MATCH_BOOST_DB
     name: str = field(init=False)
     version: str = field(init=False)
     spec: dict[str, object] = field(init=False)
@@ -56,6 +59,7 @@ class ProductPipeline:
             "file_chunk_ms": self.file_chunk_ms,
             "overlap_ms": self.overlap_ms,
             "loudness_match": self.loudness_match,
+            "max_boost_db": self.max_boost_db,
             "preset": level.name,
             "preset_version": PRESET_VERSION,
             "blend": level.blend,
@@ -85,6 +89,7 @@ class ProductPipeline:
             chunk_ms=self.chunk_ms,
             file_chunk_ms=self.file_chunk_ms,
             overlap_ms=self.overlap_ms,
+            max_boost_db=self.max_boost_db,
         )
         chain.push(audio)
         return chain.finish(audio, loudness_match=self.loudness_match)

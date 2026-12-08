@@ -13,7 +13,7 @@ calls the product "Voice Isolation App".
 application id use `voiceiso`. If you want the product named differently, one commit changes it.
 
 ## D-002: Model weight licensing is a gating risk, not a footnote
-**Status:** open — needs your decision
+**Status:** decided (2026-12-08, delegated): option (a) — research/benchmark now, licence pass is a release gate
 **Evidence:** Demucs source is MIT, but the author states (facebookresearch/demucs#327) that
 the *pretrained weights* are "provided only for scientific purposes" and are not covered by
 MIT; htdemucs was trained partly on MUSDB18-HQ (non-commercial) plus undocumented internal
@@ -24,6 +24,27 @@ legally unsafe.
 **Options:** (a) Phase 1 research only, revisit licensing before any release (recommended for
 now); (b) restrict candidates to weights with an explicit redistribution grant, accepting
 lower quality; (c) plan a fine-tune on permissively licensed mixtures later (new scope).
+
+**Decided: option (a)**, with the gate made concrete instead of trusting good intentions:
+* Every model row already carries a licence verdict (`docs/reports/model-licenses.md`), and the
+  release build variant (T6.8) does not exist until the pass is done — a `research-only` weight
+  cannot reach an APK that is described as publishable, and no APK is published before it.
+* The release path is a **swap**, not a rewrite: the separator sits behind the registry and the
+  `Separator` protocol, so replacing htdemucs with a permissively licensed checkpoint is one
+  registry entry plus a re-run of the same harness. The MIT DSP baseline stays as the only
+  always-shippable fallback.
+* The licensing pass is a **release blocker**, not a Phase-1 blocker: Phase 1 is research, its
+  numbers are comparative, and a lower-quality permissive model would make them describe a product
+  nobody would ship.
+
+**Why (a) over (b):** (b) would give up 40–60 dB of measured music removal today for a licence the
+Phase-1 build cannot use yet (there is no release), and every later number would be measured on a
+model already chosen for legal rather than quality reasons. (c) — fine-tuning on permissively
+licensed mixtures — is the most defensible end state but is new scope and needs licensed mixture
+data we do not have; it is recorded as the Phase-2 candidate, and nothing in T4–T6 depends on it.
+**Consequence for the app:** D-028/T6 build against `htdemucs` (research-only) as the *engineering*
+target, and T6.8 leaves signing and publishing out of scope until the pass is done. If the pass
+fails, the app ships the DSP baseline or waits — that is stated in the T6 exit criteria now.
 
 ## D-003: Evaluation audio cannot be committed
 **Status:** adopted
@@ -348,7 +369,7 @@ there, the answer is buffering with algorithmic latency (emit 7.8 s windows) rat
 chunk. Measured here: htdemucs RTF 0.45 / 1 574 MB peak RSS at 7.8 s segments on 4 vCPU.
 
 ## D-028: T3's outcome — mdx-extra is the quality reference, htdemucs is the implementation target, and neither may ship yet
-**Status:** proposed — needs the user's sign-off (T3.7). Nothing downstream may treat it as accepted.
+**Status:** accepted (2026-12-08, delegated) — option (b), the two-track outcome. T3.7 is signed off; T4/T5/T6 may build on it.
 **Context:** three candidates were benchmarked on the 12-clip subset and the winner was re-run on the
 full set (50 clips, 21.4 min). The numbers are in `docs/reports/benchmark.md`; the licence verdicts
 are in `docs/reports/model-licenses.md`.
@@ -371,11 +392,84 @@ RTF 0.854. Categories that got *worse*: conversation +3.32 pt (two speakers in o
 | **b. two-track: `mdx-extra` as the quality bar, `htdemucs` as what T4/T5 build against** | the product aims at the best measured clarity while the pipeline that has to fit a phone is the small one; the gap is explicit and re-measurable | chosen — the difference in clarity is under 0.5 pt on the worse language, while the size difference is 8× |
 | c. `dsp-baseline` only | redistributable today | it removes 0.23 dB; it is not a separator |
 
-**Decision:** adopt (b) as the *proposal*: `mdx-extra` is the quality reference every later stage
-compares against, `htdemucs` is the model T4/T5 wires up and T6 measures on a device. Neither is
-shippable: both are `research-only` (D-002, still open). The DSP baseline stays in the harness as the
-calibration control and as the only redistributable fallback, not as the product.
+**Decision:** adopt (b): `mdx-extra` is the quality reference every later stage compares against,
+`htdemucs` is the model T4/T5 wires up and T6 measures on a device. Neither is shippable: both are
+`research-only` (D-002 — now decided as "research now, licence pass before release"). The DSP
+baseline stays in the harness as the calibration control and as the only redistributable fallback,
+not as the product.
 **Consequence:** T4 must re-measure `htdemucs` at the production chunk (D-027), and T5/T6 must report
 the clarity gap between what ships (if anything does) and the quality bar. The dropout counts are not
 proof of audible cuts — the detector also fires on music-only passages inside a speech clip — so a
 listening pass is the next step before any "no cuts" claim, and that is T7's job.
+
+**Signed off (2026-12-08, delegated: "choose what is best in terms of quality and future app
+implementation") — option (b).** The rationale is a trade, not a preference: `mdx-extra` is ahead by
+0.51 pt of WER on English and 1.39 pt on Arabic (subset), which is inside the Arabic recogniser's
+own disagreement (D-025) — so the quality bar is real but the *clarity* difference is small, while the
+size difference is 8× (670 MB vs 84 MB). A phone build has to fit a model in an APK and a RAM
+budget; the bar is what keeps it honest on the days that is uncomfortable.
+
+Commitments that follow from accepting it:
+* T4 (4.10) measures the **product** chain with htdemucs at the shipped 480 ms chunk and reports it as
+the section 4 numbers; mdx-extra is re-run only when a change has to be judged against the bar.
+* T5 reports its quantised/exported model against **both** its own baseline and the mdx-extra bar, so
+  "we optimised" can never mean "we compared against ourselves".
+* T6 builds one APK against htdemucs only. The 670 MB checkpoint never enters the mobile path, and
+  the app's claim is the htdemucs number, not the bar's.
+* Neither model is shippable until D-002's pass is done; the APK this task produces is a research
+  build (D-002, T6.8).
+
+## D-029: The level match may boost by at most 6 dB, and §4 attenuation is measured on the shipped file
+**Status:** adopted (2026-12-08, delegated) — closes the open question in `docs/tasks/T4-4.10-plan.md`
+**Context:** the chain matches each file's loudness to *its input* so the isolated voice sounds as
+loud as the recording did. On a `music-only` clip that correction restores exactly the level the
+separator removed, so the §4 attenuation target and the loudness match pulled against each other.
+The 4.10 plan offered two readings. Reading (1) was also a **product defect**, not only a reporting
+question: a user who uploads a clip with no voice would get the music back at full level, because
+the match lifted whatever residue the separator left.
+**Options:**
+
+| Option | What it would mean | Why / why not |
+| --- | --- | --- |
+| a. keep the ±24 dB match, report the shipped level | one number, no new rule | a 12 dB removal comes back at 0 dB; gentle/balanced presets would measure as if they removed nothing, and the app would amplify an emptied file |
+| **b. cap the boost at 6 dB, report the shipped level, print the cap in the report** | the promise "you hear your voice at the level you recorded it" survives for real speech, and removal survives for everything else; the unseen part of the difference is bounded and stated | chosen |
+| c. report only the separator's attenuation (`loudness_match=False`) | clean separation of concerns | never measures what a listener actually receives, and would need a second run per clip to pair with it |
+| d. skip the match when the file is mostly silent | closest to "do the right thing" | a threshold on top of a threshold: an arbitrary cliff that a quiet recording can fall off; the cap is continuous and testable |
+
+**Decision:**
+* `voiceiso.loudness.match_loudness`/`match_gain_db` take `boost_limit_db`; cuts stay free up to 24 dB.
+* The shipped chain (`SampleChain`, therefore `voiceiso run` **and** the harness) delivers with
+  `max_boost_db = MAX_MATCH_BOOST_DB = 6.0` and records `applied_gain_db`.
+* **§4 "music attenuation" is the shipped output's level drop on `music-only` clips.** The report
+  prints the 6 dB cap next to the column, so a reader can bound the hidden part: the separator's own
+  removal is at most 6 dB larger than the number shown.
+* `loudness_match=False` stays as a diagnostic for the separator alone (a test asserts the two
+  differ by exactly the cap), never as the §4 cell.
+
+**Why 6 dB:** step 4.5 requires speech-only controls within ±1 LU, i.e. the real speech cases need a
+correction near 0 dB (measured: typically < 1 LU on syllabic speech-like audio). A correction larger
+than a few dB therefore does not describe "the voice came out quiet", it describes a file the
+cleaning emptied — and it is the emptying we must not undo. 6 dB is large enough to cover a mix whose
+music was loud relative to the voice, small enough that htdemucs's measured 60 dB removal still ships
+as > 50 dB (targets: 20/30 dB), and small enough that the §4 gate cannot be passed by a level match
+alone.
+**Consequence:** T6.3's Kotlin port must implement the same rule (constant, direction, and the
+`applied_gain_db` it implies), and any future change to the cap changes the §4 numbers, so it is a
+versioned decision like D-005, not a tuning knob.
+
+## D-030: Offline device verification runs on one phone, with emulator profiles as separate smoke checks
+**Status:** adopted (2026-12-08; you have one phone and no second device in scope)
+**Context:** the work statement's T6 acceptance says "works offline in airplane mode on 3 reference
+devices". Three physical devices are not available, and inventing them is not an option (D-007).
+**Decision:** T6 verifies in three labelled tiers and never merges their evidence:
+1. **Your phone, offline (airplane mode)** — the full checklist: install, pick, process, A/B, save,
+   no network, RTF/memory/thermal observations. Only this row may read "offline device test passed".
+2. **Two AVD profiles on your own computer** (API 26 low-RAM and API 34) — smoke checks: installs,
+   launches, processes a bundled clip, UI not clipped, no crash. Reported as *emulator, not a device*;
+   an emulator cannot support an RTF, memory or battery claim.
+3. **Additional physical devices** — deferred. `docs/reports/device-test.md` states "1 of 3 physical
+   devices" with the tier-2 rows marked as emulator smoke tests, so the report never implies three.
+**Why:** the acceptance criterion exists to catch per-device variation (API level, codec support, RAM),
+and a tiered record distinguishes what was actually seen from what was inferred. One honest row plus
+two labelled emulators is stronger evidence than three rows that were not run, and it can be extended
+to three real devices later without changing the document's structure.

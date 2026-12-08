@@ -10,7 +10,7 @@ No harness run produced this report: it was rendered from an availability check 
 
 | what | state |
 | --- | --- |
-| separator weights (`htdemucs`) | weights missing at models/955717e8-8726e21a.th (fetch https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th) |
+| separator weights (`htdemucs`) | ready |
 | evaluation audio (`eval/data`) | 50 of 50 clips missing (first: eval/data/mixes/lec-ar-01.wav); run `python -m eval.make_dataset` |
 | ASR for WER (`faster-whisper`) | faster-whisper not installed (pip install -e '.[eval-wer]') |
 
@@ -26,7 +26,7 @@ No harness run produced this report: it was rendered from an availability check 
 
 ## Per preset
 
-`music attenuation` is the mean level drop on `music-only` clips (positive = quieter). `speech change` is the mean level change on `speech-only` clips, where the target is ~0 dB. `WER Δ` is in points, positive = worse. Rows that are absent from the manifest are not in the mean.
+`music attenuation` is the mean level drop on `music-only` clips (positive = quieter), measured on the file a listener receives. The delivery's level match may boost at most 6 dB and may cut freely (D-029), so the separator's own removal can be up to that much larger than the number printed here; `speech change` is the mean level change on `speech-only` clips, where the target is ~0 dB. `WER Δ` is in points, positive = worse. Rows that are absent from the manifest are not in the mean.
 
 | preset | clips | music attenuation | speech change | WER Δ (clips) | RTF p50 | dropouts | length mismatches |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,7 +36,6 @@ No harness run produced this report: it was rendered from an availability check 
 
 ## Not measured, and why
 
-- separator weights unavailable: weights missing at models/955717e8-8726e21a.th (fetch https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th)
 - evaluation audio unavailable: 50 of 50 clips missing (first: eval/data/mixes/lec-ar-01.wav); run `python -m eval.make_dataset`
 - WER: faster-whisper not installed (pip install -e '.[eval-wer]')
 - RTF and peak memory: the section 4 numbers are for the reference phone; desktop values above are informational only (T5 measures the device).

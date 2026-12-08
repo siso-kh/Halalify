@@ -149,11 +149,34 @@ probe → validate → decode (streaming, ffmpeg) → resample
       printing a zero. `pytest tests/eval/test_phase1_quality.py` → 8 passed with deterministic
       separators: three presets run, attenuation follows the blend (≈5.8 / 8.8 / 12.4 dB), a miss
       renders as `missed (…)`, WER/device cells say `not measured`, the report is byte-stable
-      across two renders, the scaffold does not claim runs it never made, and `ProductPipeline.run`
-      agrees with `run_file` to 16-bit quantisation on the same clip. Open decision in the plan:
-      whole-file loudness matching restores the level on music-only clips, so 4.10 must state which
-      attenuation number it reports. Full suite **530 passed, 3 skipped, 7 deselected**.
+      across two renders,       the scaffold does not claim runs it never made, and `ProductPipeline.run`
+      agrees with `run_file` to 16-bit quantisation on the same clip. The plan's open decision is
+      settled as **D-029** (2026-12-08): the delivery's level match may boost at most 6 dB
+      (`MAX_MATCH_BOOST_DB`, `SampleChain.applied_gain_db` records what was applied), and 4.10
+      reports the **shipped file's** attenuation with that cap printed beside the column, so the
+      separator's own removal is bounded to at most 6 dB more. Full suite **532 passed, 2 skipped,
+      7 deselected**.
 
 ## Notes
 `voiceiso probe`, `run`, `compare` (A/B two files for your listening) are the whole CLI.
-No GUI on desktop — the app is the UI.
+No shipped GUI on desktop — the app is the UI. `webapp/` is a manual-test front-end only (below).
+
+## Deviation — manual-test web app (2026-12-08)
+
+Asked for during 4.10: a browser page that takes an audio/video file and returns the music-free
+version, so the pipeline can be exercised by hand while the measurements are blocked.
+
+* **Scope.** `webapp/server.py` (stdlib HTTP server) + `webapp/index.html`; no audio code. Each job
+  shells out to the real `voiceiso run … --progress json --json`, so the page cannot drift from
+  the engine. Uploads and outputs live in gitignored `webapp/work/jobs/` and expire after 12 h.
+* **Not the plan's app.** T5 (mobile model) and T6 (Android app) are unchanged; this is a testing
+  harness, and htdemucs is research-only (D-002) so it is not a shipping path.
+* **Check run:** server on `:8801`; `GET /` → 200, `GET /api/models` lists `dsp-baseline` and
+  `htdemucs` available, `mdx-extra` unavailable with its reason. `POST /api/jobs` with a 12 s
+  synthesised music file (`-s balanced --model htdemucs`, MP3 out) → 2 chunks, 576000 samples,
+  12.00 s, `htdemucs:4.0.1`, 91 s wall time, output downloadable (192 KB, decodes).
+* **Not checked:** real music-with-speech material (no speech clips in this workspace), the video
+  remux path through the browser, and the page's JS in a browser (only the HTTP endpoints were
+  exercised). Synthetic sine chords are a poor separation test — htdemucs was not trained on them,
+  and the loudness match restores level, so the 4.9 dB mean-volume drop measured here is not a
+  quality number and is not the §4 attenuation.

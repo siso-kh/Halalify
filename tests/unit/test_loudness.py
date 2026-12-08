@@ -199,6 +199,23 @@ def test_the_correction_is_bounded() -> None:
     assert loudness_gain_db(tiny, matched, SR) == pytest.approx(-6.0, abs=0.05)
 
 
+def test_a_boost_can_be_capped_while_a_cut_stays_free() -> None:
+    """D-029: restoring a level is allowed in small amounts; undoing the removal is not.
+
+    On a file whose music was removed, the match would otherwise lift the residue back to the
+    input's level and the exported file would sound as loud as the original.
+    """
+    reference = sine(1_000.0, seconds=2.0, amplitude=0.5)
+    quiet = (reference * 10 ** (-20 / 20)).astype(np.float32)
+    capped = match_loudness(reference, quiet, SR, boost_limit_db=6.0)
+    # 20 dB down, at most 6 given back: the copy is still 6 dB below where it was in the file.
+    assert loudness_gain_db(quiet, capped, SR) == pytest.approx(-6.0, abs=0.1)
+
+    loud = (reference * 10 ** (10 / 20)).astype(np.float32)
+    cut = match_loudness(reference, loud, SR, boost_limit_db=6.0)
+    assert loudness_gain_db(loud, cut, SR) == pytest.approx(10.0, abs=0.1)
+
+
 def test_a_peak_ceiling_can_trade_loudness_for_headroom() -> None:
     reference = sine(1_000.0, amplitude=0.9)
     loud = (reference * 0.2).astype(np.float32)

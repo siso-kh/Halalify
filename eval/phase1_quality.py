@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
+from voiceiso.loudness import MAX_MATCH_BOOST_DB
 from voiceiso.models import registry
 from voiceiso.presets import PRESET_ORDER
 
@@ -330,7 +331,10 @@ def render(
         "",
         "## Per preset",
         "",
-        "`music attenuation` is the mean level drop on `music-only` clips (positive = quieter). "
+        "`music attenuation` is the mean level drop on `music-only` clips (positive = quieter), "
+        "measured on the file a listener receives. The delivery's level match may boost at most "
+        f"{MAX_MATCH_BOOST_DB:g} dB and may cut freely (D-029), so the separator's own removal can "
+        "be up to that much larger than the number printed here; "
         "`speech change` is the mean level change on `speech-only` clips, where the target is ~0 dB. "
         "`WER Δ` is in points, positive = worse. Rows that are absent from the manifest are not in the mean.",
         "",

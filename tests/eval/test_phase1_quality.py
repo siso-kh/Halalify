@@ -142,10 +142,11 @@ def test_the_report_fills_measured_cells_and_leaves_the_rest_unmeasured(
     assert "| speech preservation |" in report
     strict = next(summary for summary in summaries if summary["preset"] == "strict")
     assert f"{strict['music_attenuation_db']:.1f} dB" in report  # strict's value reaches the table
+    assert "may boost at most 6 dB" in report  # the level-match contract is printed, not assumed
 
 
-def test_loudness_matching_undoes_the_separator_attenuation() -> None:
-    """The design tension the 4.10 plan records: matching a file to its input restores the level."""
+def test_loudness_match_is_capped_so_it_cannot_undo_the_removal() -> None:
+    """D-029: the delivery match returns the voice's level, but never resurrects an emptied file."""
     audio = (0.2 * np.sin(2 * np.pi * 220.0 * np.arange(10 * SR) / SR)).astype(np.float32)
     matched = ProductPipeline(GainSeparator(), "strict").run(audio, SR)
     unmatched = _pipeline("strict").run(audio, SR)
@@ -155,7 +156,8 @@ def test_loudness_matching_undoes_the_separator_attenuation() -> None:
 
     # The preset's high-pass adds ~0.4 dB at 220 Hz on top of the separator's 12 dB.
     assert level_db(unmatched) - level_db(audio) == pytest.approx(-12.0, abs=0.6)
-    assert level_db(matched) - level_db(audio) == pytest.approx(0.0, abs=0.3)
+    # 12 dB were removed and at most 6 may be given back, so the shipped file stays 6 dB down.
+    assert level_db(matched) - level_db(audio) == pytest.approx(-6.0, abs=0.6)
 
 
 def test_product_pipeline_keeps_the_length_and_records_its_configuration() -> None:
@@ -169,6 +171,7 @@ def test_product_pipeline_keeps_the_length_and_records_its_configuration() -> No
     assert pipeline.spec["preset"] == "strict"
     assert pipeline.spec["blend"] == 1.0
     assert pipeline.spec["loudness_match"] is False
+    assert pipeline.spec["max_boost_db"] == 6.0
     assert pipeline.spec["separator"] == "fake-gain:1"
 
 
