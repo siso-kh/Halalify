@@ -237,10 +237,37 @@ def measure_clip(
     if wer and transcriber is not None:
         payload["wer"] = _wer_block(clip, source, output, sample_rate, transcriber)
 
-    cache_key = hashlib.sha256(
+    return ClipMeasurement(payload=payload, cache_key=clip_cache_key(config_key, clip, source, sample_rate))
+
+
+def clip_cache_key(
+    config_key: str, clip: dict[str, Any], source: np.ndarray, sample_rate: int
+) -> str:
+    """What makes a cached clip row reusable: the configuration, the clip, and the audio itself."""
+    return hashlib.sha256(
         f"{config_key}:{clip['id']}:{audio_sha256(source, sample_rate)}".encode("ascii")
     ).hexdigest()
-    return ClipMeasurement(payload=payload, cache_key=cache_key)
+
+
+def cached_clip_row(
+    cache_path: Path,
+    *,
+    config_key: str,
+    clip: dict[str, Any],
+    data_dir: Path,
+) -> dict[str, Any] | None:
+    """A previous result for this clip, without running the pipeline.
+
+    `--resume` used to read the cache only *after* scoring the clip, so an interrupted run saved no
+    work at all — it re-ran the separator and discarded the result. Decoding the clip just to hash
+    its audio is the price of knowing whether it can be skipped, and it is ~1000x cheaper than the
+    separation it replaces.
+    """
+    if not cache_path.is_file():
+        return None
+    sample_rate = int(clip["sample_rate"])
+    source = load_clip(clip_path(clip, data_dir), sample_rate)
+    return _read_cache(cache_path, clip_cache_key(config_key, clip, source, sample_rate))
 
 
 # -- the suite ---------------------------------------------------------------
@@ -318,19 +345,23 @@ def run_suite(
 
     for position, clip in enumerate(selected, start=1):
         cache_path = cache_dir / f"{clip['id']}.json"
-        measurement = measure_clip(
-            clip,
-            data_dir=data_dir,
-            pipeline=pipeline,
-            transcriber=transcriber,
-            wer=bool(config["wer"]),
-            config_key=key,
+        cached = (
+            cached_clip_row(cache_path, config_key=key, clip=clip, data_dir=data_dir)
+            if resume
+            else None
         )
-        cached = _read_cache(cache_path, measurement.cache_key) if resume else None
         if cached is not None:
             row = cached
             reused += 1
         else:
+            measurement = measure_clip(
+                clip,
+                data_dir=data_dir,
+                pipeline=pipeline,
+                transcriber=transcriber,
+                wer=bool(config["wer"]),
+                config_key=key,
+            )
             row = measurement.payload
             _write_json(cache_path, {"key": measurement.cache_key, "payload": row})
             scored_now += 1
@@ -346,6 +377,7 @@ def run_suite(
             "run_id": run_id,
             "started_utc": started_utc,
             "updated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "peak_rss_mb": peak_rss_mb(),
             "config": config,
             "clips_requested": [clip["id"] for clip in selected],
             "clips": rows,
@@ -358,6 +390,26 @@ def run_suite(
     _write_json(out_dir / CONFIG_NAME, payload)
     emit(f"results: {out_dir / CONFIG_NAME}  ({scored_now} scored, {reused} from cache)")
     return payload
+
+
+def write_results(payload: dict[str, Any], out_dir: Path) -> Path:
+    """Rewrite a run's `results.json` (a caller that annotated the payload afterwards)."""
+    return _write_json(out_dir / CONFIG_NAME, payload)
+
+
+def peak_rss_mb() -> float | None:
+    """Peak RSS of the process that ran the clips, in MB — a desktop figure, never a phone one.
+
+    Recorded in the results so a report rendered later (or on another machine) still says what the
+    run cost instead of reporting the renderer's own footprint.
+    """
+    try:
+        import resource
+    except ImportError:  # pragma: no cover - not available on Windows
+        return None
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    # Linux reports kilobytes, macOS bytes; both are positive, and this harness runs on Linux.
+    return round(peak / 1024.0, 1)
 
 
 def load_results(path: Path) -> dict[str, Any]:

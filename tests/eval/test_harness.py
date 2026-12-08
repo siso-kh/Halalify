@@ -136,6 +136,65 @@ def test_the_mute_control_is_detected_as_a_dropout(tmp_path: Path) -> None:
     assert payload["summary"]["dropouts_total"] >= 3
 
 
+def test_resume_does_not_run_the_pipeline_for_clips_it_already_scored(tmp_path: Path) -> None:
+    """A resume must save the expensive step, not just re-label its result.
+
+    The cache was read *after* the pipeline ran, so an interrupted 50-clip run recomputed every
+    clip it had already scored before reusing the number — the opposite of resuming.
+    """
+
+    class Counting(Passthrough):
+        calls: int = 0
+
+        def run(self, samples: np.ndarray, sample_rate: int) -> np.ndarray:
+            type(self).calls += 1
+            return super().run(samples, sample_rate)
+
+    manifest_path, data_dir, manifest = make_set(tmp_path)
+    out_dir = tmp_path / "run"
+
+    first = Counting()
+    run_suite(
+        manifest,
+        manifest_path=manifest_path,
+        data_dir=data_dir,
+        pipeline=first,
+        out_dir=out_dir,
+        wer=False,
+        progress=lambda line: None,
+    )
+    assert first.calls == 3
+
+    second = Counting()
+    Counting.calls = 0
+    lines: list[str] = []
+    run_suite(
+        manifest,
+        manifest_path=manifest_path,
+        data_dir=data_dir,
+        pipeline=second,
+        out_dir=out_dir,
+        wer=False,
+        progress=lines.append,
+    )
+    assert second.calls == 0  # nothing re-separated
+    assert any("0 scored, 3 from cache" in line for line in lines)
+
+    third = Counting()
+    Counting.calls = 0
+    run_suite(
+        manifest,
+        manifest_path=manifest_path,
+        data_dir=data_dir,
+        pipeline=third,
+        out_dir=out_dir,
+        wer=False,
+        resume=False,
+        progress=lambda line: None,
+    )
+    assert third.calls == 3  # --no-resume still means what it says
+
+
 def test_resume_reuses_cached_clip_results(tmp_path: Path) -> None:
     manifest_path, data_dir, manifest = make_set(tmp_path)
     run(manifest_path, data_dir, manifest, pipeline=Passthrough(), wer=False)

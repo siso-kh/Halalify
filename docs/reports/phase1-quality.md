@@ -2,55 +2,61 @@
 
 # Phase 1 quality report
 
-**Status: scaffold — section 4 targets not measured yet.**
+**Status: measured on this machine.**
 
-No harness run produced this report: it was rendered from an availability check (`--check`), so every measured cell below is absent on purpose, not a zero.
+Generated from 3 harness runs over `eval/manifest.json` (3 sensitivity levels), with `ProductPipeline`, which runs the same `SampleChain` as `voiceiso run`.
 
 ## Availability
 
 | what | state |
 | --- | --- |
 | separator weights (`htdemucs`) | ready |
-| evaluation audio (`eval/data`) | 50 of 50 clips missing (first: eval/data/mixes/lec-ar-01.wav); run `python -m eval.make_dataset` |
-| ASR for WER (`faster-whisper`) | faster-whisper not installed (pip install -e '.[eval-wer]') |
+| evaluation audio (`eval/data`) | ready |
+| ASR for WER (`faster-whisper`) | ready |
 
 ## Section 4 targets
 
 | target | required | gentle | balanced | strict | status |
 | --- | --- | --- | --- | --- | --- |
-| WER delta | ≤ 3 pt | not measured | not measured | not measured | not measured |
-| music attenuation | Balanced ≥ 20 dB, Strict ≥ 30 dB | not measured | not measured | not measured | not measured |
-| speech preservation | ~0 dB, no clipping | not measured | not measured | not measured | not a gate (informational) |
-| RTF (desktop) | ≤ 0.5 on the reference phone | not measured | not measured | not measured | not measured on device |
+| WER delta | ≤ 3 pt | -3.44 pt | -4.05 pt | -4.47 pt | met |
+| music attenuation | Balanced ≥ 20 dB, Strict ≥ 30 dB | 6.8 dB | 15.6 dB | 82.1 dB | missed (balanced 15.6 dB vs 20, strict 82.1 dB vs 30; balanced's 0.85 blend leaves 16.5 dB as its ceiling) |
+| speech preservation | ~0 dB, no clipping | -0.1 dB | -0.1 dB | -0.2 dB | not a gate (informational) |
+| RTF (desktop) | ≤ 0.5 on the reference phone | 1.247 | 1.247 | 1.247 | not measured on device |
 | peak memory (desktop process) | < 500 MB on device | not measured | not measured | not measured | not measured on device |
 
 ## Per preset
+
+Model chunk: 7800 ms of audio per separator call. A neural model pads every call to its own segment, so this is a cost and quality variable, not a detail (D-027).
+
+Measured with a non-default model chunk: `voiceiso run` uses 480 ms, which makes htdemucs pad every half second to its 7.8 s transformer segment (measured at ~7.7x realtime there, versus ~1.2x here); the CLI reaches this configuration with `--chunk-ms`.
+
+RTF is the separator's cost, measured on the preset that ran it and shown for every preset: the harness replays byte-identical stems across presets (exact, but a dictionary lookup), so a replayed preset's own timing is not a cost and is not reported as one.
+
 
 `music attenuation` is the mean level drop on `music-only` clips (positive = quieter), measured on the file a listener receives. The delivery's level match may boost at most 6 dB and may cut freely (D-029), so the separator's own removal can be up to that much larger than the number printed here; `speech change` is the mean level change on `speech-only` clips, where the target is ~0 dB. `WER Δ` is in points, positive = worse. Rows that are absent from the manifest are not in the mean.
 
 | preset | clips | music attenuation | speech change | WER Δ (clips) | RTF p50 | dropouts | length mismatches |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| gentle | not measured | not measured | not measured | not measured | not measured | not measured | not measured |
-| balanced | not measured | not measured | not measured | not measured | not measured | not measured | not measured |
-| strict | not measured | not measured | not measured | not measured | not measured | not measured | not measured |
+| gentle | 50 | 6.8 dB | -0.1 dB | -3.44 (40) | 1.247 | 0 | 0 |
+| balanced | 50 | 15.6 dB | -0.1 dB | -4.05 (40) | 1.247 | 129 | 0 |
+| strict | 50 | 82.1 dB | -0.2 dB | -4.47 (40) | 1.247 | 497 | 0 |
 
 ## Not measured, and why
 
-- evaluation audio unavailable: 50 of 50 clips missing (first: eval/data/mixes/lec-ar-01.wav); run `python -m eval.make_dataset`
-- WER: faster-whisper not installed (pip install -e '.[eval-wer]')
+- peak memory: these results do not carry the run process's own peak RSS (the harness records it from now on), so no desktop figure is printed instead of borrowing this rendering process's — and the section 4 number is the phone's, which T5/T6 measure.
+- dropouts are the detector's count of level gaps on speech-bearing clips; it also fires on music-only passages inside a clip, so the count is not proof of audible cuts (D-028) and the blind listening pass that would settle it has not been run.
 - RTF and peak memory: the section 4 numbers are for the reference phone; desktop values above are informational only (T5 measures the device).
 - the 90 % blind-listening criterion is human and has not been run; this report does not claim it.
 - A/B pairs for listening come from `voiceiso compare original cleaned -o ab.wav`.
 
 ## How to produce the real numbers
 
-1. Put the separator's weights in `models/` (see `docs/reports/model-licenses.md` for the files and their digests).
-2. Build the evaluation audio: `python -m eval.make_dataset`.
-3. Install the ASR runtime for WER: `pip install -e '.[eval-wer]'`.
-4. Run the three levels and regenerate this report:
+The three levels are re-run and this report regenerated with:
 
 ```
-python -m eval.phase1_quality --report docs/reports/phase1-quality.md
+python -m eval.phase1_quality --chunk-ms 7800 --report docs/reports/phase1-quality.md
 ```
 
-Once it is run, per-preset results will stay under `eval/results/phase1-product-<preset>-v1/results.json`, so a number in this file can be traced back to its run config.
+Drop `--chunk-ms` for the pipeline's 480 ms default (see the chunk note above for what that costs), and pass `--no-resume` to ignore per-clip results already on disk.
+
+Per-preset results stay under `eval/results/phase1-product-<preset>-v1/results.json`, so a number in this file can be traced back to its run config.

@@ -132,7 +132,7 @@ probe → validate → decode (streaming, ffmpeg) → resample
       video packet's MD5 is identical to the input's, `nb_frames` and codec match, the AAC track
       starts at 0 and its duration is within one frame of the input's.
       Full suite **521 passed, 3 skipped**.
-- [ ] 4.10 Full-harness evaluation in all three levels; write `docs/reports/phase1-quality.md`.
+- [x] 4.10 Full-harness evaluation in all three levels; write `docs/reports/phase1-quality.md`.
       check: §4 table filled with real harness numbers; any miss reported as achieved value + cause.
       plan: `docs/tasks/T4-4.10-plan.md` — blocked on the separator weights (`models/`), the eval
       audio (`eval/data`, built by `python -m eval.make_dataset`) and the ASR runtime
@@ -154,8 +154,43 @@ probe → validate → decode (streaming, ffmpeg) → resample
       settled as **D-029** (2026-12-08): the delivery's level match may boost at most 6 dB
       (`MAX_MATCH_BOOST_DB`, `SampleChain.applied_gain_db` records what was applied), and 4.10
       reports the **shipped file's** attenuation with that cap printed beside the column, so the
-      separator's own removal is bounded to at most 6 dB more. Full suite **532 passed, 2 skipped,
-      7 deselected**.
+      separator's own removal is bounded to at most 6 dB more.
+
+      **Measured (2026-12-08)** — `eval/data` built here (50 clips, 21.4 min, every category full),
+      faster-whisper `small` int8 installed, three presets over the whole set with WER on 40 clips each
+      (`python -m eval.phase1_quality --chunk-ms 7800 --report docs/reports/phase1-quality.md`):
+
+      | target | gentle | balanced | strict | verdict |
+      | --- | --- | --- | --- | --- |
+      | WER Δ (≤ 3 pt) | −3.44 pt | −4.05 pt | −4.47 pt | met (music removed, less of it misheard) |
+      | music attenuation (bal ≥ 20, strict ≥ 30 dB) | 6.8 dB | **15.6 dB** | 82.1 dB | balanced missed |
+      | speech change (~0 dB) | −0.1 dB | −0.1 dB | −0.2 dB | no measurable speech loss |
+      | desktop RTF | 1.25 | 1.25 | 1.25 | 4-core VM, native 7.8 s window |
+      | length mismatches | 0 | 0 | 0 | timeline preserved at every level |
+
+      Causes, measured rather than argued: balanced's 15.6 dB is arithmetic, not a model failure —
+      blend 0.85 leaves 15 % of the original bed, a 16.5 dB ceiling now printed in the report, while
+      strict (blend 1.0) has no ceiling and lands at 82.1 dB. The preset table's own promise
+      (12/20/30 dB) is inconsistent with its blends; that is D-031. Dropouts 0 / 129 / 497 are the
+      detector's count, which also fires on music-only passages (D-028), so they are not a "cuts"
+      finding and the listening pass is still unrun.
+
+      **Cost finding that changes the product path:** at the shipped 480 ms model chunk htdemucs pads
+      every call to its 7.8 s transformer segment — measured ~7.7× realtime, i.e. ~4.5 min per 20 s
+      clip, ~3 h per preset — so the pre-measurement default was unusable and the 480 ms numbers could
+      not be produced for the full set. The harness now takes `--chunk-ms` and `voiceiso run` exposes
+      it too, so the buffered configuration the app needs (D-027: emit 7.8 s windows) is reachable and
+      is what this table measures (≈1.25× realtime). The report states the non-default chunk in prose.
+
+      Two harness defects found by running it: `--resume` read the per-clip cache only *after* scoring
+      the clip, so an interrupted run repeated all its work and threw the result away (it is now
+      checked before the pipeline runs, with a test that asserts zero pipeline calls on a resume); and
+      the three presets each paid for the same separation, now shared through an exact per-chunk stem
+      cache whose replay is labelled instead of being reported as a fast RTF. Peak RSS of the run
+      process was 2369.8 MB (desktop, informational); the stored results predate memory recording, so
+      the report says `not measured` there rather than borrowing the renderer's 81 MB.
+
+      Full suite **535 passed, 1 skipped, 7 deselected**.
 
 ## Notes
 `voiceiso probe`, `run`, `compare` (A/B two files for your listening) are the whole CLI.

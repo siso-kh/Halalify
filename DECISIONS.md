@@ -473,3 +473,25 @@ devices". Three physical devices are not available, and inventing them is not an
 and a tiered record distinguishes what was actually seen from what was inferred. One honest row plus
 two labelled emulators is stronger evidence than three rows that were not run, and it can be extended
 to three real devices later without changing the document's structure.
+
+## D-031: The §4 attenuation target is unreachable at Balanced as the preset is versioned
+**Status:** proposed — needs a decision before the preset table is touched
+**Evidence** (`docs/reports/phase1-quality.md`, htdemucs, whole 50-clip set, native 7.8 s window):
+music-only attenuation **gentle 6.8 dB, balanced 15.6 dB, strict 82.1 dB**; WER Δ −3.44 / −4.05 /
+−4.47 pt; speech change −0.1 / −0.1 / −0.2 dB.
+**Cause, and it is arithmetic rather than a model failing:** `blend` mixes the stem back over the
+original, so on a music-only clip the untouched share `1 − blend` survives and caps the level drop at
+`−20·log10(1 − blend)` — 9.1 dB at 0.65, **16.5 dB at 0.85**, unbounded at 1.0. Balanced cannot reach
+20 dB with a 0.85 blend, whatever the separator does; the report now prints that ceiling beside the
+miss.
+**Options:**
+
+| Option | What it would mean | Why / why not |
+| --- | --- | --- |
+| **a. raise Balanced's blend to ~0.95 (26 dB ceiling) and re-measure that row** | the 20 dB target becomes reachable, the preset keeps a small safety margin of original audio | the measured clarity cost of *removing* that margin was negative (strict, blend 1.0, has the best WER), so this is the smallest change that meets the stated target; one preset re-run (~50 min here) confirms it |
+| b. keep 0.85 and say §4 attenuation is met by Strict only | no preset retune, an honest miss | leaves a stated acceptance target unmet in the delivered preset table, which is what the work statement asked to meet |
+| c. lower the §4 target to what Balanced achieves | the table matches reality | rewrites the requirement rather than meeting it — the one move D-026 rejected for the eval set |
+
+**Recommendation:** (a), with (b) as the fallback if the re-measured Balanced row loses clarity or the
+listening pass hears cuts. Until it is decided, the preset table stays at `PRESET_VERSION = 1` and the
+report's "missed" line is the record — no preset was retuned to make a table green.

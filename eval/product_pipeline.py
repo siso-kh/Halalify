@@ -17,6 +17,7 @@ config and a dataclass in there would make every run unrecordable.
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -93,6 +94,67 @@ class ProductPipeline:
         )
         chain.push(audio)
         return chain.finish(audio, loudness_match=self.loudness_match)
+
+
+class StemCache:
+    """Replays separator calls that are byte-identical, so three presets pay for the model once.
+
+    The three presets differ only in blend and post-process settings (D-005); the separator sees the
+    same file chunks, at the same model chunk, in the same order, so its stem for a given chunk has
+    the same value every time. Caching it is an exact optimisation, not an approximation — the
+    position in the stream is part of the key, so even a separator that keeps state between calls is
+    replayed at the same point of its remembered history.
+
+    This is a harness concern and lives in `eval/`; the shipped chain never caches, because a phone's
+    memory is the reason the stream is chunked in the first place. It is also what makes a
+    50-clip, three-preset run affordable: the measured cost of htdemucs at the shipped 480 ms chunk
+    is ~7.7x realtime, so separation is ~97 % of the run.
+    """
+
+    def __init__(self, separator: Separator) -> None:
+        self._separator = separator
+        self.spec = separator.spec
+        self._stems: dict[tuple[bytes, int, int], np.ndarray] = {}
+        self._index = 0
+        self.hits = 0
+        self.misses = 0
+
+    def reset(self) -> None:
+        """Start a new stream: the separator's own state and this cache's position both restart."""
+        self._separator.reset()
+        self._index = 0
+
+    def separate(self, chunk: np.ndarray, sample_rate: int) -> np.ndarray:
+        audio = np.ascontiguousarray(chunk, dtype=np.float32)
+        key = (
+            hashlib.blake2b(audio.tobytes(), digest_size=16).digest(),
+            sample_rate,
+            self._index,
+        )
+        self._index += 1
+        stem = self._stems.get(key)
+        if stem is None:
+            stem = np.asarray(self._separator.separate(audio, sample_rate), dtype=np.float32)
+            self._stems[key] = stem
+            self.misses += 1
+        else:
+            self.hits += 1
+        # A copy: a caller that edits its chunk must not edit the cached stem.
+        return stem.copy()
+
+    def __len__(self) -> int:
+        return len(self._stems)
+
+
+def separator_of(pipeline: ProductPipeline) -> Separator:
+    """The model behind a pipeline (`__post_init__` keeps it out of `vars()` for the run config)."""
+    return pipeline._separator  # noqa: SLF001 - same module owns both names
+
+
+def replace_separator(pipeline: ProductPipeline, separator: Separator) -> ProductPipeline:
+    """Point an already-built pipeline at another separator, keeping its configuration."""
+    pipeline._separator = separator  # noqa: SLF001 - same module owns both names
+    return pipeline
 
 
 def build_product_pipeline(

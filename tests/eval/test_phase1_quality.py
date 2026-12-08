@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 
 from eval import phase1_quality as phase1
-from eval.product_pipeline import ProductPipeline
+from eval.product_pipeline import ProductPipeline, StemCache
 from voiceiso.models.base import SeparatorSpec
 from voiceiso.presets import PRESET_ORDER
 from voiceiso.run import run_file
@@ -158,6 +158,36 @@ def test_loudness_match_is_capped_so_it_cannot_undo_the_removal() -> None:
     assert level_db(unmatched) - level_db(audio) == pytest.approx(-12.0, abs=0.6)
     # 12 dB were removed and at most 6 may be given back, so the shipped file stays 6 dB down.
     assert level_db(matched) - level_db(audio) == pytest.approx(-6.0, abs=0.6)
+
+
+def test_the_stem_cache_replays_a_stream_and_counts_what_it_saved() -> None:
+    """Exact, not approximate: a second preset gets the identical stem without calling the model."""
+
+    class Counting:
+        spec = SeparatorSpec(name="counting", version="1")
+
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def reset(self) -> None:
+            self.calls += 1  # counted so the test sees the stream restart, not just the calls
+
+        def separate(self, chunk: np.ndarray, sample_rate: int) -> np.ndarray:
+            return (np.asarray(chunk, dtype=np.float32) * np.float32(0.5)).astype(np.float32)
+
+    base = Counting()
+    cache = StemCache(base)
+    chunks = [np.full(7_680, 0.2, dtype=np.float32), np.full(7_680, -0.3, dtype=np.float32)]
+
+    cache.reset()  # as a stream starts
+    first = [cache.separate(chunk, SR) for chunk in chunks]
+    assert cache.misses == 2 and cache.hits == 0
+
+    cache.reset()  # the next preset starts the same stream from the beginning
+    second = [cache.separate(chunk, SR) for chunk in chunks]
+    assert cache.hits == 2 and cache.misses == 2 and len(cache) == 2
+    assert all(np.array_equal(a, b) for a, b in zip(first, second))
+    assert base.calls == 2  # reset() per stream, separate() only twice: the model ran once per chunk
 
 
 def test_product_pipeline_keeps_the_length_and_records_its_configuration() -> None:

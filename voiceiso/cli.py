@@ -19,7 +19,7 @@ from .audio.probe import describe, probe
 from .cancel import CancelToken, sigint_cancels
 from .compare import DEFAULT_SEGMENT_S
 from .errors import UnsupportedInput, VoiceIsoError
-from .models.base import Separator
+from .models.base import DEFAULT_CHUNK_MS, Separator
 from .presets import DEFAULT_PRESET
 
 
@@ -50,6 +50,16 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"how hard to separate: gentle, balanced or strict (default: {DEFAULT_PRESET})",
     )
     p_run.add_argument("--model", default="htdemucs", help="separator to run (default: htdemucs)")
+    p_run.add_argument(
+        "--chunk-ms",
+        type=float,
+        default=DEFAULT_CHUNK_MS,
+        help=(
+            "audio per model call in ms (default: {default:g}). A neural model whose receptive "
+            "field is longer than this pads every call to its segment: run htdemucs with "
+            "--chunk-ms 7800 for its native 7.8 s window (D-027)"
+        ).format(default=DEFAULT_CHUNK_MS),
+    )
     p_run.add_argument(
         "--progress",
         choices=("human", "json"),
@@ -136,6 +146,7 @@ def _cmd_run(
             progress=reporter,
             cancel=token,
             overwrite=args.overwrite,
+            chunk_ms=args.chunk_ms,
         )
     if args.json:
         print(json.dumps(result.as_dict(), indent=2))

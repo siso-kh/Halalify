@@ -39,7 +39,7 @@ from .audio.probe import probe
 from .cancel import CancelToken
 from .chain import SampleChain
 from .errors import OutputExists, UnsupportedInput
-from .models.base import PRODUCT_SAMPLE_RATE, Separator
+from .models.base import DEFAULT_CHUNK_MS, PRODUCT_SAMPLE_RATE, Separator
 from .output import (
     DEFAULT_BIT_DEPTH,
     SUPPORTED_OUTPUT_SUFFIXES,
@@ -105,6 +105,7 @@ def run_file(
     cancel: CancelToken | None = None,
     bit_depth: int = DEFAULT_BIT_DEPTH,
     overwrite: bool = False,
+    chunk_ms: float = DEFAULT_CHUNK_MS,
 ) -> RunResult:
     """Clean `source` into `destination`; raises `Cancelled` (exit 130) if stopped.
 
@@ -139,7 +140,9 @@ def run_file(
     total = decoded_seconds(info)
     rate = PRODUCT_SAMPLE_RATE
     total_s = total / rate
-    chain = SampleChain(separator, level, total=total, sample_rate=rate, cancel=token)
+    chain = SampleChain(
+        separator, level, total=total, sample_rate=rate, cancel=token, chunk_ms=chunk_ms
+    )
     #: The decoded input, kept whole for the loudness reference at the end.
     original = np.zeros(total, dtype=np.float32)
     decoded = 0
