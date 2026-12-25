@@ -35,9 +35,9 @@ jobs:
     name: JS syntax + engine host tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -49,25 +49,17 @@ jobs:
             echo "ok $f"
           done
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
-        run: |
-          set -e
-          yes | sdkmanager --licenses > /dev/null || true
-          PLATFORM=$(sdkmanager --list | grep -oE 'platforms;android-37[^ ]*' | head -1 || true)
-          if [ -z "$PLATFORM" ]; then
-            echo "::error::No Android 37 platform found in the SDK repository."
-            exit 1
-          fi
-          sdkmanager "$PLATFORM" "build-tools;36.0.0" "platform-tools"
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Engine host tests
         working-directory: mobile/android
@@ -75,7 +67,7 @@ jobs:
 
       - name: Upload test report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: engine-test-report
           path: mobile/android/app/build/reports/tests/testDebugUnitTest
@@ -87,31 +79,23 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
-        run: |
-          set -e
-          yes | sdkmanager --licenses > /dev/null || true
-          PLATFORM=$(sdkmanager --list | grep -oE 'platforms;android-37[^ ]*' | head -1 || true)
-          if [ -z "$PLATFORM" ]; then
-            echo "::error::No Android 37 platform found in the SDK repository."
-            exit 1
-          fi
-          sdkmanager "$PLATFORM" "build-tools;36.0.0" "platform-tools"
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Install Capacitor packages
         working-directory: mobile
@@ -147,7 +131,7 @@ jobs:
           cp mobile/android/app/build/outputs/apk/debug/app-debug.apk VoiceIso-research-debug.apk
           sha256sum VoiceIso-research-debug.apk > VoiceIso-research-debug.apk.sha256
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: voiceiso-research-debug-apk
           path: |
@@ -160,7 +144,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check release is allowed
         run: bash scripts/check-release-allowed.sh
@@ -171,31 +155,23 @@ jobs:
     needs: [release-gate]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
-        run: |
-          set -e
-          yes | sdkmanager --licenses > /dev/null || true
-          PLATFORM=$(sdkmanager --list | grep -oE 'platforms;android-37[^ ]*' | head -1 || true)
-          if [ -z "$PLATFORM" ]; then
-            echo "::error::No Android 37 platform found in the SDK repository."
-            exit 1
-          fi
-          sdkmanager "$PLATFORM" "build-tools;36.0.0" "platform-tools"
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Install Capacitor packages
         working-directory: mobile
@@ -219,7 +195,7 @@ jobs:
       - name: Build release APK (unsigned)
         run: bash scripts/build-android.sh release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: voiceiso-release-unsigned-apk
           path: mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk
