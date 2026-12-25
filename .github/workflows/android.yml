@@ -61,6 +61,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # The Gradle project includes the Capacitor Android module from mobile/node_modules.
+      - name: Install Capacitor packages
+        working-directory: mobile
+        run: npm ci
+
       - name: Engine host tests
         working-directory: mobile/android
         run: ./gradlew :app:testDebugUnitTest --no-daemon --console=plain
