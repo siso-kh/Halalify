@@ -1,0 +1,226 @@
+name: android
+
+# Check JS syntax and engine host tests on every push and pull request.
+# Build the debug APK on demand (Actions -> android -> Run workflow).
+# Release stays blocked while the htdemucs weights are research-only (D-002).
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - "webapp/**"
+      - "scripts/**"
+      - "models/MODELS.md"
+      - "models/MODELS.json"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "webapp/**"
+      - "scripts/**"
+      - "models/MODELS.md"
+      - "models/MODELS.json"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: JS syntax + engine host tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JS syntax
+        run: |
+          set -e
+          for f in webapp/*.js; do
+            node --input-type=module --check < "$f"
+            echo "ok $f"
+          done
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          set -e
+          yes | sdkmanager --licenses > /dev/null || true
+          PLATFORM=$(sdkmanager --list | grep -oE 'platforms;android-37[^ ]*' | head -1 || true)
+          if [ -z "$PLATFORM" ]; then
+            echo "::error::No Android 37 platform found in the SDK repository."
+            exit 1
+          fi
+          sdkmanager "$PLATFORM" "build-tools;36.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Engine host tests
+        working-directory: mobile/android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --console=plain
+
+      - name: Upload test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-test-report
+          path: mobile/android/app/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+
+  build-debug:
+    name: Debug APK (on demand)
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          set -e
+          yes | sdkmanager --licenses > /dev/null || true
+          PLATFORM=$(sdkmanager --list | grep -oE 'platforms;android-37[^ ]*' | head -1 || true)
+          if [ -z "$PLATFORM" ]; then
+            echo "::error::No Android 37 platform found in the SDK repository."
+            exit 1
+          fi
+          sdkmanager "$PLATFORM" "build-tools;36.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Capacitor packages
+        working-directory: mobile
+        run: npm ci
+
+      # The model file is not in git (300 MB, research-only weights).
+      # Add MODEL_URL (and optionally MODEL_SHA256) as repository secrets.
+      - name: Fetch the mobile model
+        env:
+          MODEL_URL: ${{ secrets.MODEL_URL }}
+          MODEL_SHA256: ${{ secrets.MODEL_SHA256 }}
+        run: |
+          set -e
+          if [ -z "$MODEL_URL" ]; then
+            echo "::warning::MODEL_URL secret is not set. The APK will be built WITHOUT the htdemucs model."
+            {
+              echo "### Debug APK built without the htdemucs model"
+              echo "Set the repository secret MODEL_URL to a direct link to \`htdemucs_fp16.onnx\` (and MODEL_SHA256 for a hash check) and run again."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mkdir -p models
+          curl -fL --retry 3 --retry-delay 5 -o models/htdemucs_fp16.onnx "$MODEL_URL"
+          WANT="${MODEL_SHA256:-d05c269d0178d2a72ad484b10b11dd370193fc923201c3b27a99f848745db70a}"
+          echo "$WANT  models/htdemucs_fp16.onnx" | sha256sum -c -
+
+      - name: Build debug APK
+        run: bash scripts/build-android.sh debug
+
+      - name: Name APK and write checksum
+        run: |
+          set -e
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk VoiceIso-research-debug.apk
+          sha256sum VoiceIso-research-debug.apk > VoiceIso-research-debug.apk.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voiceiso-research-debug-apk
+          path: |
+            VoiceIso-research-debug.apk
+            VoiceIso-research-debug.apk.sha256
+          retention-days: 14
+
+  release-gate:
+    name: Release gate (model licence)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check release is allowed
+        run: bash scripts/check-release-allowed.sh
+
+  release-apk:
+    name: Release APK (runs only when the gate allows it)
+    if: github.event_name == 'workflow_dispatch'
+    needs: [release-gate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          set -e
+          yes | sdkmanager --licenses > /dev/null || true
+          PLATFORM=$(sdkmanager --list | grep -oE 'platforms;android-37[^ ]*' | head -1 || true)
+          if [ -z "$PLATFORM" ]; then
+            echo "::error::No Android 37 platform found in the SDK repository."
+            exit 1
+          fi
+          sdkmanager "$PLATFORM" "build-tools;36.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Capacitor packages
+        working-directory: mobile
+        run: npm ci
+
+      - name: Fetch the mobile model
+        env:
+          MODEL_URL: ${{ secrets.MODEL_URL }}
+          MODEL_SHA256: ${{ secrets.MODEL_SHA256 }}
+        run: |
+          set -e
+          if [ -z "$MODEL_URL" ]; then
+            echo "::error::MODEL_URL secret is not set; a release APK needs the model it ships with."
+            exit 1
+          fi
+          mkdir -p models
+          curl -fL --retry 3 --retry-delay 5 -o models/htdemucs_fp16.onnx "$MODEL_URL"
+          WANT="${MODEL_SHA256:-d05c269d0178d2a72ad484b10b11dd370193fc923201c3b27a99f848745db70a}"
+          echo "$WANT  models/htdemucs_fp16.onnx" | sha256sum -c -
+
+      - name: Build release APK (unsigned)
+        run: bash scripts/build-android.sh release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voiceiso-release-unsigned-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 14

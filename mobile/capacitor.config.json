@@ -1,0 +1,7 @@
+{
+  "appId": "com.voiceiso.app",
+  "appName": "Voice Isolator",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": false }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "voice-isolator-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline Android shell for the Voice Isolator Studio Console UI (research build).",
+  "scripts": {
+    "sync:web": "bash ../scripts/sync-web.sh",
+    "sync:android": "cap sync android",
+    "build:debug": "bash ../scripts/build-android.sh debug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  }
+}

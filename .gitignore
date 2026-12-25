@@ -18,7 +18,11 @@ eval/results/
 eval/models/
 # Separator checkpoints (T3): fetched at build time, hashed in the registry, never committed.
 # Root only: `voiceiso/models/` is source code and must stay tracked.
-/models/
+/models/*
+!/models/MODELS.md
+!/models/MODELS.json
+# Release guard (D-002): added only after a licence review allows shipping the model.
+!/models/RELEASE_OK
 models/*.onnx
 models/*.th
 models/*.pt
@@ -32,3 +36,12 @@ models/*.tflite
 webapp/work/
 
 # eval/local/ is deliberately NOT ignored: user-recorded clips are committed (D-022)
+
+# Offline Android shell (Capacitor): dependencies and build output never enter git
+mobile/node_modules/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/capacitor-cordova-android-plugins/build/
+mobile/android/local.properties
+mobile/android/app/src/main/assets/models/

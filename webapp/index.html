@@ -3,150 +3,151 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Voice Isolator — manual test</title>
-<style>
-  :root {
-    --bg: #0d1117;
-    --panel: #151b23;
-    --panel-2: #1b232d;
-    --line: #263040;
-    --text: #e6edf3;
-    --muted: #8b97a8;
-    --accent: #4cc2a6;
-    --accent-2: #2f8f7c;
-    --danger: #f2716a;
-    --warn: #e3b341;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: radial-gradient(1200px 600px at 20% -10%, #17342e 0%, transparent 60%), var(--bg);
-    color: var(--text);
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    min-height: 100vh;
-  }
-  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
-  header h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.2px; }
-  header p { color: var(--muted); margin: 0 0 28px; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 20px;
-    margin-bottom: 16px;
-  }
-  .drop {
-    border: 1.5px dashed #33405280;
-    border-radius: 12px;
-    padding: 34px 18px;
-    text-align: center;
-    transition: border-color .15s, background .15s;
-    cursor: pointer;
-  }
-  .drop.hover { border-color: var(--accent); background: #4cc2a60d; }
-  .drop strong { color: var(--accent); }
-  .drop small { display: block; color: var(--muted); margin-top: 6px; }
-  .file-line {
-    display: none;
-    align-items: center;
-    gap: 10px;
-    justify-content: center;
-    font-size: 14px;
-  }
-  .file-line.visible { display: flex; }
-  .file-line .name { font-weight: 600; }
-  .file-line .meta { color: var(--muted); }
-  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
-  @media (max-width: 620px) { .options { grid-template-columns: 1fr; } }
-  label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 7px; }
-  select, button { font: inherit; color: var(--text); }
-  select {
-    width: 100%;
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 12px;
-    appearance: none;
-  }
-  .row { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
-  button.primary {
-    background: linear-gradient(180deg, var(--accent), var(--accent-2));
-    color: #05231c;
-    font-weight: 700;
-    border: 0;
-    border-radius: 10px;
-    padding: 12px 22px;
-    cursor: pointer;
-  }
-  button.primary:disabled { opacity: .45; cursor: not-allowed; }
-  button.ghost {
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 16px;
-    cursor: pointer;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .hint { color: var(--muted); font-size: 13px; }
-  progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; }
-  progress::-webkit-progress-bar { background: var(--panel-2); }
-  progress::-webkit-progress-value { background: var(--accent); }
-  progress::-moz-progress-bar { background: var(--accent); }
-  .status { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 14px; }
-  .status .state { color: var(--accent); font-weight: 600; }
-  .status .state.error { color: var(--danger); }
-  .status .timing { color: var(--muted); }
-  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 6px; }
-  @media (max-width: 620px) { .players { grid-template-columns: 1fr; } }
-  .player { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .player h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-  .player audio { width: 100%; }
-  .stats { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
-  .stats b { color: var(--text); font-weight: 600; }
-  .error-box {
-    display: none;
-    border: 1px solid #f2716a55;
-    background: #f2716a14;
-    color: #ffc9c5;
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-top: 14px;
-    font-size: 14px;
-    white-space: pre-wrap;
-  }
-  .error-box.visible { display: block; }
-  .hidden { display: none !important; }
-  footer { color: var(--muted); font-size: 12.5px; margin-top: 26px; line-height: 1.6; }
-  code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; font-size: 12.5px; }
-  .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
-  .badge.warn { color: var(--warn); border-color: #e3b34155; }
-</style>
+<meta name="theme-color" content="#0b0d12" />
+<title>Voice Isolator</title>
+<link rel="stylesheet" href="/styles.css?v=26" />
 </head>
 <body>
-<main>
-  <header>
-    <h1>Voice Isolator <span class="badge warn">manual test</span></h1>
-    <p>Drop an audio or video file, get the same file back with the music taken out. This page runs
-      the real <code>voiceiso run</code> engine, not a copy of it.</p>
-  </header>
+<a class="skip-link" href="#main">Skip to content</a>
+<script>
+  // Set before first paint so app-only and web-only parts do not flash.
+  try {
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+      document.documentElement.classList.add("native-app");
+    }
+  } catch (_) {}
+</script>
 
-  <section class="card">
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <h1>Voice Isolator</h1>
+      <span class="tag warn">research build</span>
+    </div>
+    <div class="topbar-right">
+      <span class="top-meta web-only">manual test harness</span>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme (t)">
+        <span aria-hidden="true">◐</span>
+      </button>
+      <button id="shortcutsBtn" class="icon-btn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="studio">
+  <section class="stage" aria-label="File and result">
     <div class="drop" id="drop">
       <div id="dropPrompt">
-        <div style="font-size:17px">Drop a file here, or <strong>choose a file</strong></div>
+        <div class="step-tag native-only">Step 1 · Pick a file</div>
+        <div class="drop-title web-only">Drop a file here</div>
+        <div class="drop-title native-only">Pick a file to clean</div>
+        <button id="pickBtn" class="primary" type="button">Choose a file</button>
         <small>MP3, WAV, M4A, FLAC, OGG, MP4, MOV, WEBM · up to 60 MB</small>
       </div>
       <div class="file-line" id="fileLine">
         <span class="name" id="fileName"></span>
         <span class="meta" id="fileMeta"></span>
       </div>
-      <input id="picker" type="file" accept="audio/*,video/*" hidden />
+    </div>
+    <input id="picker" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.flac,.ogg,.mp4,.mov,.webm" class="visually-hidden" />
+
+    <details class="url-row disclosure web-only">
+      <summary>Or use a link (works on phones)</summary>
+      <label class="sr-only" for="urlInput">Audio URL</label>
+      <input id="urlInput" type="url" placeholder="https://example.com/song.mp3" />
+    </details>
+
+    <details class="trim disclosure hidden" id="trimSection">
+      <summary>Trim input — optional</summary>
+      <div class="trim-head">
+        <span class="viz-title">Trim input</span>
+        <span class="muted" id="trimHint">drag the handles</span>
+      </div>
+      <canvas id="trimCanvas" width="600" height="80" aria-label="Trim input audio"></canvas>
+      <div class="trim-readout">
+        <span>Start <b id="trimStartLabel">0.00</b>s</span>
+        <span>End <b id="trimEndLabel">0.00</b>s</span>
+        <span>Length <b id="trimDurLabel">0.00</b>s</span>
+      </div>
+    </details>
+
+    <section class="scope hidden" id="runCard" aria-labelledby="run-heading">
+      <h2 id="run-heading" class="sr-only">Progress</h2>
+      <div class="status">
+        <span class="state" id="state" aria-live="polite">queued</span>
+        <span class="timing" id="timing"></span>
+      </div>
+      <progress id="bar" value="0" max="100" aria-label="Cleaning progress"></progress>
+      <div class="row">
+        <button class="ghost" id="cancelBtn" type="button">Cancel</button>
+      </div>
+      <div class="stats" id="runStats"></div>
+    </section>
+
+    <section class="scope hidden" id="resultCard" aria-labelledby="result-heading">
+      <div class="step-tag native-only">Step 4 · Result</div>
+      <div class="scope-head">
+        <h2 id="result-heading" class="scope-title">Result</h2>
+        <div class="player-toggle" role="tablist" aria-label="Choose track">
+          <button id="tabOrig" class="tab" role="tab" aria-selected="true" type="button">Original</button>
+          <button id="tabClean" class="tab" role="tab" aria-selected="false" type="button">Cleaned</button>
+        </div>
+      </div>
+      <div class="player">
+        <audio id="origAudio" controls preload="auto" class="audio-el"></audio>
+        <audio id="outAudio" controls preload="auto" class="audio-el hidden"></audio>
+      </div>
+      <div class="viz" id="viz">
+        <div class="viz-head">
+          <span class="viz-title">Waveform</span>
+          <div class="viz-toggle" role="tablist" aria-label="Visualization">
+            <button id="vizWave" class="tab small active" role="tab" aria-selected="true" type="button">Waveform</button>
+            <button id="vizSpec" class="tab small" role="tab" aria-selected="false" type="button">Spectrogram</button>
+          </div>
+        </div>
+        <canvas id="vizCanvas" width="800" height="160" aria-label="Audio waveform comparison"></canvas>
+        <div class="viz-legend">
+          <span class="leg orig">Original</span>
+          <span class="leg clean">Cleaned</span>
+        </div>
+      </div>
+      <div class="stats" id="resultStats"></div>
+      <div class="row">
+        <a class="ghost" id="download" href="#">Download result</a>
+        <button class="ghost" id="copyLink" type="button">Copy link</button>
+      </div>
+    </section>
+
+    <div class="preview hidden" id="previewResult">
+      <audio id="previewAudio" controls preload="auto" class="audio-el"></audio>
+      <span class="muted" id="previewHint">DSP quick preview — removes steady noise, not music.</span>
     </div>
 
-    <div class="options">
-      <div>
+    <div class="error-box" id="errorBox" role="alert"></div>
+
+    <section class="info-card native-only" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works</h2>
+      <ul>
+        <li><b>Separator</b> removes music and keeps the voice. A song takes about as long as the song itself — about 3 minutes for a 3-minute song.</li>
+        <li><b>Quick preview</b> is faster, but it removes only steady noise, not music.</li>
+        <li>Everything runs on this phone. Nothing is sent off it. You can cancel a long run at any time.</li>
+      </ul>
+    </section>
+
+    <p class="footnote web-only">
+      Demucs is the real separator and removes music. It runs on the server CPU and takes about as
+      long as the song itself (about 3 minutes for a 3-minute song). The DSP baseline is faster but
+      removes only steady background noise, not music. You can cancel a long run at any time.
+    </p>
+  </section>
+
+  <aside class="inspector" aria-labelledby="settings-heading">
+    <div class="step-tag native-only" id="step2">Step 2 · Settings</div>
+    <h2 id="settings-heading" class="insp-title">Settings</h2>
+
+    <div class="fields">
+      <div class="field">
         <label for="preset">How hard to clean</label>
         <select id="preset">
           <option value="gentle">Gentle — keep it natural</option>
@@ -154,276 +155,221 @@
           <option value="strict">Strict — remove the most</option>
         </select>
       </div>
-      <div>
+      <div class="field">
         <label for="model">Separator</label>
         <select id="model"></select>
       </div>
-      <div>
+      <div class="field web-only">
         <label for="format">Audio output</label>
         <select id="format">
           <option value="wav" selected>WAV — lossless</option>
           <option value="mp3">MP3 — smaller</option>
         </select>
       </div>
+      <details class="advanced disclosure web-only">
+        <summary>Advanced</summary>
+        <div class="field">
+          <label for="backend">Backend</label>
+          <select id="backend">
+            <option value="torch" selected>Torch (htdemucs)</option>
+            <option value="onnx">ONNX (fp32)</option>
+          </select>
+        </div>
+      </details>
     </div>
 
-    <div class="row">
-      <button class="primary" id="go" disabled>Clean this file</button>
-      <button class="ghost hidden" id="reset">New file</button>
-      <span class="hint" id="hint"></span>
-    </div>
-    <div class="error-box" id="errorBox"></div>
-  </section>
+    <div class="step-tag native-only" id="step3">Step 3 · Clean</div>
+    <button class="primary" id="go" type="button">Clean this file</button>
+    <span class="hint" id="hint" role="status" aria-live="polite"></span>
+    <button class="ghost block" id="previewBtn" type="button">Quick preview — noise only</button>
+    <button class="ghost block hidden" id="reset" type="button">New file</button>
 
-  <section class="card hidden" id="runCard">
-    <div class="status">
-      <span class="state" id="state">queued</span>
-      <span class="timing" id="timing"></span>
-    </div>
-    <progress id="bar" value="0" max="100"></progress>
-    <div class="stats" id="runStats"></div>
-  </section>
-
-  <section class="card hidden" id="resultCard">
-    <div class="players">
-      <div class="player">
-        <h3>Original</h3>
-        <audio id="origAudio" controls preload="none"></audio>
+    <details class="disclosure native-only" id="diag">
+      <summary>Self-test (diagnostics)</summary>
+      <p class="muted">Runs a 1.5 s test clip through the engine on this phone: read, DSP, model, htdemucs. Use it when a run stalls.</p>
+      <div class="row">
+        <button class="ghost inline" id="selfTestGo" type="button">Run self-test</button>
+        <button class="ghost inline" id="selfTestShare" type="button" disabled>Share log</button>
       </div>
-      <div class="player">
-        <h3>Music removed</h3>
-        <audio id="outAudio" controls preload="none"></audio>
-      </div>
-    </div>
-    <div class="stats" id="resultStats"></div>
-    <div class="row">
-      <a class="ghost" id="download" href="#">Download result</a>
-    </div>
-  </section>
-
-  <footer>
-    Every request is one <code>voiceiso run &lt;input&gt; -o &lt;output&gt; -s &lt;preset&gt; --model &lt;model&gt;</code>
-    subprocess, so anything odd here is a pipeline bug, not a web-app one. Jobs are single-file and
-    single-concurrency; uploads live in <code>webapp/work/jobs/</code> and are cleared after 12 hours.
-    This is a testing harness — the shippable app is T6 (Android), and the model shown as
-    <em>research-only</em> may not be redistributed.
-  </footer>
+      <span class="hint" id="selfTestHint" role="status" aria-live="polite"></span>
+      <ul id="selfTestSteps" class="st-list"></ul>
+    </details>
+  </aside>
 </main>
 
-<script>
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const drop = $("drop"), picker = $("picker");
-  const dropPrompt = $("dropPrompt"), fileLine = $("fileLine");
-  const fileName = $("fileName"), fileMeta = $("fileMeta");
-  const modelSelect = $("model"), presetSelect = $("preset"), formatSelect = $("format");
-  const go = $("go"), reset = $("reset"), hint = $("hint"), errorBox = $("errorBox");
-  const runCard = $("runCard"), resultCard = $("resultCard");
-  const stateEl = $("state"), timing = $("timing"), bar = $("bar"), runStats = $("runStats");
-  const resultStats = $("resultStats");
-  const origAudio = $("origAudio"), outAudio = $("outAudio"), download = $("download");
+<section class="recent-strip" id="recentCard" aria-labelledby="recent-heading">
+  <div class="strip-head">
+    <h2 id="recent-heading">Recent jobs</h2>
+    <span class="strip-note web-only">last 5</span>
+    <span class="strip-note native-only">last 5 · cleared when the app closes</span>
+    <button class="ghost small" id="clearRecent" type="button">Clear</button>
+  </div>
+  <ul id="recentList" class="recent-list"></ul>
+  <p id="recentEmpty" class="muted">No recent jobs yet.</p>
+</section>
 
-  let file = null;
-  let poll = null;
-  let job = null;
-  let started = 0;
+<section class="more-tools" aria-labelledby="tools-heading">
+  <div class="tools-head">
+    <h2 id="tools-heading">More tools</h2>
+    <span>optional extras — not needed for a normal clean</span>
+  </div>
 
-  // ---------- models ----------
-  fetch("/api/models")
-    .then((r) => r.json())
-    .then(({ models }) => {
-      modelSelect.innerHTML = "";
-      for (const m of models) {
-        const opt = document.createElement("option");
-        opt.value = m.id;
-        const size = m.weights_bytes ? ` · ${(m.weights_bytes / 1048576).toFixed(0)} MB` : "";
-        const licence = m.license ? ` · ${m.license}` : "";
-        opt.textContent = `${m.name}${size}${licence}` + (m.available ? "" : " (unavailable)");
-        opt.disabled = !m.available;
-        opt.title = m.available ? m.name : (m.unavailable_reason || "not available here");
-        if (m.available) opt.selected = true;
-        modelSelect.appendChild(opt);
-      }
-      const usable = models.filter((m) => m.available);
-      if (!usable.length) {
-        hint.textContent = "No separator is usable here — the model weights or runtime are missing.";
-        go.disabled = true;
-      }
-    })
-    .catch(() => { hint.textContent = "Could not list models."; });
+<details class="panel-details hidden" id="compareCard" aria-labelledby="compare-heading">
+  <summary><h2 id="compare-heading">Compare two runs</h2><span class="summary-note">run B side by side with run A</span></summary>
+  <p class="muted">Run A is the result above. Pick the settings for run B, then compare the two side by side.</p>
 
-  // ---------- file selection ----------
-  function fmtBytes(n) {
-    if (n == null) return "";
-    if (n < 1024) return n + " B";
-    if (n < 1048576) return (n / 1024).toFixed(0) + " KB";
-    return (n / 1048576).toFixed(1) + " MB";
-  }
+  <div class="options">
+    <div>
+      <label for="cmpPreset">How hard to clean (B)</label>
+      <select id="cmpPreset">
+        <option value="gentle">Gentle — keep it natural</option>
+        <option value="balanced" selected>Balanced — recommended</option>
+        <option value="strict">Strict — remove the most</option>
+      </select>
+    </div>
+    <div>
+      <label for="cmpModel">Separator (B)</label>
+      <select id="cmpModel"></select>
+    </div>
+    <div class="web-only">
+      <label for="cmpFormat">Audio output (B)</label>
+      <select id="cmpFormat">
+        <option value="wav" selected>WAV — lossless</option>
+        <option value="mp3">MP3 — smaller</option>
+      </select>
+    </div>
+  </div>
+  <details class="disclosure advanced web-only">
+    <summary>Advanced (B)</summary>
+    <div class="options one">
+      <div>
+        <label for="cmpBackend">Backend (B)</label>
+        <select id="cmpBackend">
+          <option value="torch" selected>Torch (htdemucs)</option>
+          <option value="onnx">ONNX (fp32)</option>
+        </select>
+      </div>
+    </div>
+  </details>
 
-  function pick(f) {
-    if (!f) return;
-    file = f;
-    hideError();
-    dropPrompt.classList.add("hidden");
-    fileLine.classList.add("visible");
-    fileName.textContent = f.name;
-    fileMeta.textContent = fmtBytes(f.size);
-    go.disabled = false;
-    reset.classList.remove("hidden");
-    hint.textContent = "";
-  }
+  <div class="row">
+    <button class="primary inline" id="cmpGo" type="button">Run comparison</button>
+    <span class="hint" id="cmpHint" role="status" aria-live="polite"></span>
+  </div>
+  <div class="error-box" id="cmpError" role="alert"></div>
 
-  drop.addEventListener("click", () => picker.click());
-  picker.addEventListener("change", () => pick(picker.files[0]));
-  ["dragenter", "dragover"].forEach((ev) =>
-    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("hover"); })
-  );
-  ["dragleave", "drop"].forEach((ev) =>
-    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("hover"); })
-  );
-  drop.addEventListener("drop", (e) => pick(e.dataTransfer.files[0]));
+  <div class="cmp-progress hidden" id="cmpProgress">
+    <div class="status">
+      <span class="state" id="cmpState" aria-live="polite">queued</span>
+      <span class="timing" id="cmpTiming"></span>
+    </div>
+    <progress id="cmpBar" value="0" max="100" aria-label="Comparison progress"></progress>
+    <div class="stats" id="cmpRunStats"></div>
+  </div>
 
-  function resetAll() {
-    if (poll) { clearInterval(poll); poll = null; }
-    file = null;
-    picker.value = "";
-    dropPrompt.classList.remove("hidden");
-    fileLine.classList.remove("visible");
-    go.disabled = true;
-    reset.classList.add("hidden");
-    runCard.classList.add("hidden");
-    resultCard.classList.add("hidden");
-    hideError();
-  }
-  reset.addEventListener("click", resetAll);
+  <div class="cmp-results hidden" id="cmpResults">
+    <div class="cmp-grid">
+      <div class="cmp-col">
+        <h3>Run A</h3>
+        <audio id="cmpAudioA" controls preload="auto" class="audio-el"></audio>
+        <div class="stats" id="cmpStatsA"></div>
+        <canvas id="cmpCanvasA" width="400" height="120" aria-label="Run A waveform"></canvas>
+      </div>
+      <div class="cmp-col">
+        <h3>Run B</h3>
+        <audio id="cmpAudioB" controls preload="auto" class="audio-el"></audio>
+        <div class="stats" id="cmpStatsB"></div>
+        <canvas id="cmpCanvasB" width="400" height="120" aria-label="Run B waveform"></canvas>
+      </div>
+    </div>
+    <div class="cmp-orig">
+      <h3>Original</h3>
+      <audio id="cmpAudioOrig" controls preload="auto" class="audio-el"></audio>
+    </div>
+  </div>
+</details>
 
-  // ---------- errors ----------
-  function showError(message) {
-    errorBox.textContent = message;
-    errorBox.classList.add("visible");
-  }
-  function hideError() {
-    errorBox.classList.remove("visible");
-    errorBox.textContent = "";
-  }
+<details class="panel-details" id="batchCard" aria-labelledby="batch-heading">
+  <summary><h2 id="batch-heading">Batch processing</h2><span class="summary-note">several files, one ZIP</span></summary>
+  <p class="muted">Process several files with the same settings, then download all results as one ZIP.</p>
+  <div class="picker-row">
+    <input id="batchPicker" type="file" accept="audio/*,video/*" multiple class="visually-hidden" />
+    <button id="batchPickBtn" class="ghost" type="button">Choose files</button>
+    <span id="batchPickerName" class="muted">No files chosen</span>
+  </div>
+  <ul id="batchFileList" class="recent-list"></ul>
+  <div class="options">
+    <div>
+      <label for="batchPreset">How hard to clean</label>
+      <select id="batchPreset">
+        <option value="gentle">Gentle — keep it natural</option>
+        <option value="balanced" selected>Balanced — recommended</option>
+        <option value="strict">Strict — remove the most</option>
+      </select>
+    </div>
+    <div>
+      <label for="batchModel">Separator</label>
+      <select id="batchModel"></select>
+    </div>
+    <div class="web-only">
+      <label for="batchFormat">Audio output</label>
+      <select id="batchFormat">
+        <option value="wav" selected>WAV — lossless</option>
+        <option value="mp3">MP3 — smaller</option>
+      </select>
+    </div>
+  </div>
+  <details class="disclosure advanced web-only">
+    <summary>Advanced</summary>
+    <div class="options one">
+      <div>
+        <label for="batchBackend">Backend</label>
+        <select id="batchBackend">
+          <option value="torch" selected>Torch (htdemucs)</option>
+          <option value="onnx">ONNX (fp32)</option>
+        </select>
+      </div>
+    </div>
+  </details>
+  <div class="row">
+    <button class="primary inline" id="batchGo" type="button">Run batch</button>
+    <button class="ghost" id="batchZip" type="button" disabled>Download all as ZIP</button>
+    <span class="hint" id="batchHint" role="status" aria-live="polite"></span>
+  </div>
+  <div class="error-box" id="batchError" role="alert"></div>
+  <div id="batchProgress" class="hidden"></div>
+</details>
+</section>
 
-  // ---------- run ----------
-  go.addEventListener("click", () => {
-    if (!file) return;
-    const body = new FormData();
-    body.append("file", file, file.name);
-    body.append("preset", presetSelect.value);
-    body.append("model", modelSelect.value);
-    body.append("format", formatSelect.value);
+<aside class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></aside>
 
-    hideError();
-    go.disabled = true;
-    go.textContent = "Uploading…";
-    runCard.classList.remove("hidden");
-    resultCard.classList.add("hidden");
-    stateEl.textContent = "uploading";
-    stateEl.className = "state";
-    bar.value = 0;
-    timing.textContent = "";
-    runStats.textContent = "";
-    resultStats.textContent = "";
+<div class="modal hidden" id="shortcuts" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+  <div class="modal-card">
+    <h2 id="scTitle">Keyboard shortcuts</h2>
+    <ul class="sc-list">
+      <li><kbd>Enter</kbd> on the Choose a file button opens the file picker</li>
+      <li><kbd>Space</kbd> toggles play / pause on the active player</li>
+      <li><kbd>Esc</kbd> cancels a running job</li>
+      <li><kbd>?</kbd> opens this dialog</li>
+      <li><kbd>t</kbd> toggles the theme</li>
+    </ul>
+    <button class="ghost" id="closeShortcuts" type="button">Close</button>
+  </div>
+</div>
 
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/jobs");
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) {
-        const pct = Math.min(99, (e.loaded / e.total) * 100);
-        bar.value = pct;
-        timing.textContent = `upload ${Math.round(pct)}%`;
-      }
-    };
-    xhr.onload = () => {
-      go.textContent = "Clean this file";
-      let payload = {};
-      try { payload = JSON.parse(xhr.responseText); } catch (_) {}
-      if (xhr.status !== 202) {
-        showError(payload.error || `upload failed (${xhr.status})`);
-        stateEl.textContent = "failed";
-        stateEl.className = "state error";
-        go.disabled = false;
-        return;
-      }
-      job = payload;
-      started = performance.now();
-      stateEl.textContent = "queued";
-      bar.value = 0;
-      timing.textContent = "";
-      poll = setInterval(tick, 700);
-      tick();
-    };
-    xhr.onerror = () => {
-      go.textContent = "Clean this file";
-      showError("Could not reach the server.");
-      go.disabled = false;
-    };
-    xhr.send(body);
-  });
+<footer class="web-only">
+  Every request is one <code>voiceiso run &lt;input&gt; -o &lt;output&gt; -s &lt;preset&gt; --model &lt;model&gt;</code>
+  subprocess, so anything odd here is a pipeline bug, not a web-app one. Jobs are single-file and
+  single-concurrency; uploads live in <code>webapp/work/jobs/</code> and are cleared after 12 hours.
+  This is a testing harness — the shippable app is T6 (Android), and the model shown as
+  <em>research-only</em> may not be redistributed.
+</footer>
 
-  async function tick() {
-    if (!job) return;
-    let snap;
-    try {
-      const r = await fetch(`/api/jobs/${job.id}`);
-      snap = await r.json();
-    } catch (_) { return; }
-    if (!snap || snap.error) return;
-    job = snap;
+<footer class="native-only">
+  Voice Isolator · offline research build · all processing runs on this device; nothing is sent
+  off it · separator htdemucs (research-only — not for redistribution) · WER delta: not measured.
+</footer>
 
-    bar.value = snap.percent || (snap.state === "queued" ? 0 : bar.value);
-    const secs = ((performance.now() - started) / 1000).toFixed(0);
-    timing.textContent = `${secs}s`;
-
-    if (snap.state === "queued") {
-      stateEl.textContent = "waiting for the current job";
-      stateEl.className = "state";
-    } else if (snap.state === "running") {
-      stateEl.textContent = snap.percent > 0 ? `cleaning — ${snap.percent.toFixed(0)}%` : "loading model…";
-      stateEl.className = "state";
-      runStats.innerHTML = [
-        `processed <b>${snap.processed_s.toFixed(1)}s</b> of <b>${(snap.duration_s || 0).toFixed(1)}s</b>`,
-        `model <b>${snap.model}</b>`,
-        `preset <b>${snap.preset}</b>`,
-      ].join(" · ");
-    } else if (snap.state === "done") {
-      clearInterval(poll); poll = null;
-      stateEl.textContent = "done";
-      stateEl.className = "state";
-      bar.value = 100;
-      showResult(snap);
-    } else if (snap.state === "error") {
-      clearInterval(poll); poll = null;
-      stateEl.textContent = "failed";
-      stateEl.className = "state error";
-      showError(snap.message || "the run failed");
-      go.disabled = false;
-    }
-  }
-
-  function showResult(snap) {
-    resultCard.classList.remove("hidden");
-    const s = snap.summary || {};
-    origAudio.src = `${snap.input_url}`;
-    outAudio.src = `${snap.output_url}?v=${Date.now()}`;
-    download.href = `${snap.output_url}&download=1`;
-    download.setAttribute("download", snap.output_name || "cleaned");
-    const bits = [];
-    if (s.rtf != null) bits.push(`speed <b>${s.rtf.toFixed(2)}× realtime</b>`);
-    if (s.chunks != null) bits.push(`chunks <b>${s.chunks}</b>`);
-    if (snap.output_bytes != null) bits.push(`size <b>${fmtBytes(snap.output_bytes)}</b>`);
-    if (s.duration_s != null) bits.push(`length <b>${Number(s.duration_s).toFixed(2)}s</b>`);
-    bits.push(`preset <b>${snap.preset}</b> v${s.preset_version ?? "?"}`);
-    bits.push(`model <b>${snap.model}</b>`);
-    resultStats.innerHTML = bits.join(" · ");
-    go.disabled = false;
-    stateEl.textContent = "done";
-    runStats.innerHTML = "";
-  }
-})();
-</script>
+<script type="module" src="/app.js?v=26"></script>
 </body>
 </html>

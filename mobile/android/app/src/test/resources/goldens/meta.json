@@ -1,0 +1,16 @@
+{
+  "chain": {
+    "sample_rate": 48000,
+    "samples": 144000,
+    "chunks": 1,
+    "applied_gain_db": 1.0426595805090635,
+    "input_lufs": -16.49319423305872,
+    "output_lufs": -16.4931945188903,
+    "preset_version": 1
+  },
+  "onnx": {
+    "samples": 120000,
+    "vocals_rms": 0.1404213011264801,
+    "weights": "htdemucs_fp16.onnx"
+  }
+}
